@@ -2,7 +2,7 @@
 
 ## 项目许可
 
-本项目由 AI 根据用户需求编写，项目自身的代码、界面资源、构建脚本和测试按 [GPL-3.0-only](LICENSE) 发布，仅适用第 3 版。收件人可依此使用、修改及再分发。组合程序按 GPLv3 分发，第三方库的原许可及版权声明保留。参见 [Apache 软件基金会的兼容性说明](https://www.apache.org/licenses/GPL-compatibility.html)。
+随听的代码、界面资源、构建脚本和测试按 [GPL-3.0-only](LICENSE) 发布，仅适用第 3 版。收件人可依此使用、修改及再分发。组合程序按 GPLv3 分发，第三方库的原许可及版权声明保留。参见 [Apache 软件基金会的兼容性说明](https://www.apache.org/licenses/GPL-compatibility.html)。
 
 ## 安装包中的第三方代码
 

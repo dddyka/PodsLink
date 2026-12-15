@@ -9,13 +9,12 @@
 | Monitor | 前台服务负责生命周期，按所选设备分发连接、播放和权限事件 | 交出耳机前停止本机电量服务、扫描与耳机控制，保留手机间通信。手动停止后不自动拉起。 |
 | Peer、PeerWire | 在已配对且互选的手机间建立加密 RFCOMM 连接。一条连接可双向传输固定长度的请求、应答和接入回执。并发拨号时两端按相同顺序保留连接。 | 读取和写入分开。新播放和设备出现可唤起连接。空闲无心跳，对端离线时有限退避。已发出的交接请求不重发。 |
 | Handoff、Players、Routes | 媒体会话和音轨检测触发交接。旧机暂停并确认断开，新机请求连接，使用 A2DP 状态确认。 | 通话、其他音频输出、暂停超时、耳机不一致、取消播放均有保护。旧机收到明确失败回执后尝试取回，丢失回执时避免盲目抢回。 |
-| HeadsetPort、ModeChannel、ModeIntent | 只对当前配对并已连接的目标耳机建立经典蓝牙控制通道。串行发送握手、订阅、密钥请求和用户选择的模式。 | 成功握手可以独立激活模式控制。断开清除旧命令，最后一次点按有效期 14 秒。仅真实模式回报更新勾选。 |
+| HeadsetPort、ModeChannel、ModeIntent | 只对当前配对并已连接的目标耳机建立经典蓝牙控制通道。依次发送握手、订阅、密钥请求和模式切换指令。 | 成功握手可以独立激活模式控制。断开清除旧命令，最后一次点按有效期 14 秒。仅真实模式回报更新勾选。 |
 | PowerReader、Radar、CaseFrame、Store | 每次连接都检查电量。分开处理耳机直读、标准服务、带部件标签的系统缓存、普通与加密广播。 | 按部件记录时间与来源。缓存不覆盖已存的耳机实测值。手机只上报整体电量时单列。控制失败不影响手机间交接。 |
 | Vault、PodKeys | 通过 Android Keystore 封装本机选中耳机的 IRK 和 ENC | 不在双机消息中传输密钥。仅在选中设备和密钥材料一致时使用精确数据，充电盒另做布局检查。 |
-| Home、BatteryWidget、SystemDetail | 原生界面、双机自检、诊断、色盘和五种桌面组件。直连失败时用户可主动打开系统详情。 | 无障碍辅助保留为可选操作，需用户手动启用并指定这副耳机及操作，有效 25 秒。没有向其他耳机控制应用转发指令的入口。 |
+| Home、BatteryWidget、SystemDetail | 原生界面、双机自检、诊断、色盘和五种桌面组件。直连失败时可手动打开系统耳机详情。 | 无障碍辅助需手动启用，选定耳机和操作后单次最多运行 25 秒。指令不会转发给其他耳机控制应用。 |
 
 双机自检传输所选耳机地址、权限和连接状态。蓝牙承载控制消息，音频由系统路由。安装包不声明互联网、网络状态和 Wi-Fi 权限。位置权限用于获取完整蓝牙扫描结果，无坐标查询。诊断只显示计数、状态和异常类型。
-
 
 ## 自动切换时序
 
@@ -47,7 +46,6 @@ sequenceDiagram
 蓝牙连接状态只能证明系统已连接设备。要判断播放器是否缓冲结束、声音是否走耳机，还需要实际试听。应答丢失时不会立即反复抢连。
 
 ## 参考资料
-
 
 - [Android BluetoothDevice](https://developer.android.com/reference/android/bluetooth/BluetoothDevice) 与 [BluetoothSocketSettings.Builder](https://developer.android.com/reference/android/bluetooth/BluetoothSocketSettings.Builder)
 - [CAPod 的控制通道兼容性记录](https://github.com/d4rken-org/capod/issues/538) 与 [Pro 3 报文样本](https://github.com/d4rken-org/capod/blob/5143b0607cedf9af2f50f1ca37558e517affb235/app/src/test/java/eu/darken/capod/pods/core/apple/aap/devices/airpods/AirPodsPro3AapSessionTest.kt)

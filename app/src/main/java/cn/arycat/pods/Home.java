@@ -246,7 +246,7 @@ public final class Home extends Activity {
     section.addView(
         label(
             "0.5.2 测试版 · 面向 Android 17（API 37）\n"
-                + "按用户需求由 AI（ChatGPT / Codex）制作，包含第三方组件。独立项目，未经设备厂商认证。",
+                + "独立开源项目，包含第三方组件，未经设备厂商认证。",
             14,
             DIM,
             false));
