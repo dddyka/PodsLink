@@ -2,9 +2,13 @@
 
 **由 AI（ChatGPT / Codex）根据用户需求制作的离线蓝牙耳机助手。** 面向 Android 17（API 37），主要适配目标是小米 14 Ultra、三星 Galaxy Z Flip6 与同一副 AirPods Pro 3。项目包含有独立许可的第三方库。
 
-[下载 0.5.2 测试版 APK](downloads/PodsLink-0.5.2.apk?raw=true) · [下载 0.5.2 对应源码](downloads/PodsLink-0.5.2-source.zip?raw=true) · [GPL-3.0-only](LICENSE)
+## 下载与安装
 
-[安装与双机设置](PodsLink-Setup.md) · [系统架构](docs/Architecture.md) · [代码来源与许可](THIRD_PARTY.md)
+**[直接下载 APK · 0.5.2 测试版](https://raw.githubusercontent.com/dddyka/PodsLink/84cbc23926c8334ccef09d38ba25dae0f3cf8f2c/downloads/PodsLink-0.5.2.apk)** · [备用下载 ZIP（含 APK）](https://codeload.github.com/dddyka/PodsLink/zip/84cbc23926c8334ccef09d38ba25dae0f3cf8f2c) · [对应源码](https://raw.githubusercontent.com/dddyka/PodsLink/84cbc23926c8334ccef09d38ba25dae0f3cf8f2c/downloads/PodsLink-0.5.2-source.zip)
+
+手机上请点上面的「直接下载 APK」。如果看到以 `PK` 开头的乱码，请用系统浏览器打开链接，或下载备用 ZIP，解压后打开 `downloads/PodsLink-0.5.2.apk`。
+
+[安装与双机设置](PodsLink-Setup.md) · [系统架构](docs/Architecture.md) · [开源许可](LICENSE) · [第三方声明](THIRD_PARTY.md)
 
 ## 真机测试
 
@@ -26,10 +30,10 @@
 | 降噪、通透、自适应 | 尝试直接连接耳机，收到模式回报后才显示勾选。若系统未开放通道，可尝试系统耳机详情或耳机柄。无需其他耳机控制应用。 |
 | 摘戴与媒体 | 尝试摘耳暂停、戴回继续。仅恢复本应用因摘耳而暂停的播放。效果取决于佩戴信息和播放器支持。 |
 
-## 安装
+## 双机设置
 
 1. 检查手机系统。最低、目标和编译 SDK 均为 37。Android 16 和更早版本无法安装。本项目没有验证更高版本。
-2. 在两部手机上安装同一份 [PodsLink-0.5.2.apk](downloads/PodsLink-0.5.2.apk?raw=true)。若 GitHub 显示文件页，点 **Download raw file**。可用 [SHA256SUMS](downloads/SHA256SUMS) 核对文件。该包使用测试签名，能覆盖同签名的 0.5.0、0.5.1。
+2. 在两部手机上安装同一份 [PodsLink-0.5.2.apk](https://raw.githubusercontent.com/dddyka/PodsLink/84cbc23926c8334ccef09d38ba25dae0f3cf8f2c/downloads/PodsLink-0.5.2.apk)。可用 [SHA256SUMS](downloads/SHA256SUMS) 核对文件。该包使用测试签名，能覆盖同签名的 0.5.0、0.5.1。
 3. 在系统蓝牙里将两部手机互相配对，再分别配对同一副耳机。打开随听，选择耳机与对端手机，按[双机测试指南](PodsLink-Setup.md)授权并运行“双机自检”。
 
 ## 权限与隐私
