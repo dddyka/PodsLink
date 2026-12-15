@@ -1,0 +1,333 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="app_name">"隨聽 Pods 17"</string>
+  <string name="brand">"隨聽 Pods"</string>
+  <string name="back">"返回"</string>
+  <string name="buds">"耳機"</string>
+  <string name="dual">"雙機"</string>
+  <string name="settings">"設定"</string>
+  <string name="details">"詳情"</string>
+  <string name="left">"左耳"</string>
+  <string name="right">"右耳"</string>
+  <string name="case_part">"充電盒"</string>
+  <string name="left_short">"左"</string>
+  <string name="right_short">"右"</string>
+  <string name="case_short">"盒"</string>
+  <string name="take">"切到本機"</string>
+  <string name="give">"交給另一台"</string>
+  <string name="refresh">"讀取電量"</string>
+  <string name="ambient_short">"通透"</string>
+  <string name="listening">"聽音模式"</string>
+  <string name="other_phone">"另一台手機"</string>
+  <string name="transfer_auto">"另一台開始播放時交出耳機"</string>
+  <string name="switching">"切換狀態"</string>
+  <string name="check">"檢查雙機連線與授權"</string>
+  <string name="device_access">"裝置與背景監聽"</string>
+  <string name="diagnostics">"連線診斷"</string>
+  <string name="control">"連線與播放"</string>
+  <string name="wear_media">"佩戴與播放"</string>
+  <string name="personalize">"個性化"</string>
+  <string name="widgets">"桌面小工具"</string>
+  <string name="interface_color">"介面顏色"</string>
+  <string name="about">"關於隨聽"</string>
+  <string name="manage_buds">"授權系統管理這副耳機"</string>
+  <string name="pair_peer">"授權對端手機出現時恢復監聽"</string>
+  <string name="background">"背景監聽"</string>
+  <string name="background_auto">"背景自動連線耳機"</string>
+  <string name="auto_open">"開啟應用程式時連線空閒耳機"</string>
+  <string name="restore">"系統回收或重新啟動後恢復監聽"</string>
+  <string name="background_hint">"耳機出現或本機開始播放時嘗試連線。關閉背景自動連線後，已開啟的雙機切換仍然有效。"</string>
+  <string name="system">"系統權限"</string>
+  <string name="scan_permission">"完整藍牙掃描"</string>
+  <string name="bt_settings">"系統藍牙設定"</string>
+  <string name="app_settings">"系統背景設定"</string>
+  <string name="pause">"摘下一隻耳機時暫停"</string>
+  <string name="resume">"戴回時繼續原播放器"</string>
+  <string name="media_hint">"開啟通知使用權後可控制受支援的播放器。僅在兩分鐘內恢復隨聽因摘耳暫停的播放。"</string>
+  <string name="inspect">"雙機自檢"</string>
+  <string name="diag_battery">"電量與聽音模式"</string>
+  <string name="system_read">"從系統詳情讀取電量"</string>
+  <string name="near">"近場偵測 12 秒"</string>
+  <string name="recheck">"重新偵測控制通道"</string>
+  <string name="system_mode">"用系統耳機詳情切換"</string>
+  <string name="keys">"廣播金鑰"</string>
+  <string name="get_keys">"從耳機讀取金鑰"</string>
+  <string name="enter_keys">"手動輸入 IRK / ENC"</string>
+  <string name="widget_size">"添加到桌面"</string>
+  <string name="widget_guide">"點選尺寸，向系統請求添加。數字表示列數 × 行數。1×3 是竪排，3×1 是橫排。"</string>
+  <string name="widget_color">"小工具顏色"</string>
+  <string name="widget_hint">"長按桌面小工具可調整大小。小尺寸用圓點標記上次讀數，ϟ 表示充電。點按可查看詳情。"</string>
+  <string name="widget_manual">"請長按桌面空白處，在小工具列表中選擇隨聽。"</string>
+  <string name="widget_desc">"左耳、右耳和充電盒的電量及充電狀態"</string>
+  <string name="about_text">"0.5.4 測試版 · Android 17\n由 AI 輔助開發。獨立項目，包含第三方元件。"</string>
+  <string name="license">"開源許可與源碼"</string>
+  <string name="license_text">"本程序可按 GPL 第 3 版使用、修改和再分發，在法律允許範圍內不提供擔保。第三方元件保留原許可。對應源碼隨安裝包提供。"</string>
+  <string name="third_party">"第三方元件與許可"</string>
+  <string name="battery_details">"電量詳情"</string>
+  <string name="language">"語言"</string>
+  <string name="system_default">"跟隨系統"</string>
+  <string name="no_device">"未選擇"</string>
+  <string name="connected">"耳機已連線本機"</string>
+  <string name="waiting">"監聽中 · 等待耳機連線"</string>
+  <string name="offline">"監聽已關閉"</string>
+  <string name="previous">"上次"</string>
+  <string name="select_buds">"選擇耳機"</string>
+  <string name="connected_short">"已連線"</string>
+  <string name="first_setup">"先在系統藍牙中配對耳機，再選擇耳機並開始監聽。"</string>
+  <string name="need_access">"請授權系統管理這副耳機以便自動連線。"</string>
+  <string name="need_monitor">"請開啟背景監聽"</string>
+  <string name="bg_ready">"背景監聽已開啟"</string>
+  <string name="dual_hint">"兩台手機需先通過藍牙配對，在兩邊選擇同一副耳機和對方手機，並開啟背景監聽。"</string>
+  <string name="change_phone">"更換對端手機"</string>
+  <string name="choose_phone">"選擇另一台手機"</string>
+  <string name="dual_off">"雙機切換已關閉"</string>
+  <string name="wait_play">"等待本機或對端開始播放"</string>
+  <string name="manage_short">"耳機管理"</string>
+  <string name="granted">"已授權"</string>
+  <string name="denied">"未授權"</string>
+  <string name="media_control">"媒體控制"</string>
+  <string name="location">"系統定位"</string>
+  <string name="on">"開啟"</string>
+  <string name="off">"關閉"</string>
+  <string name="selected">"當前模式"</string>
+  <string name="no_parts">"等待分項電量，可將充電盒靠近並開蓋"</string>
+  <string name="last_read">"最近分項讀數"</string>
+  <string name="total">"系統整體讀數"</string>
+  <string name="stop">"停止背景監聽"</string>
+  <string name="start">"開始背景監聽"</string>
+  <string name="media_manage">"管理媒體控制權限"</string>
+  <string name="media_allow">"開啟媒體控制權限"</string>
+  <string name="has_access">"已授權本機管理耳機"</string>
+  <string name="detail_name">"隨聽 · 系統耳機詳情"</string>
+  <string name="media_service">"隨聽 Pods · 控制媒體播放"</string>
+  <string name="detail_description">"僅在你點按後，在已選耳機的系統藍牙詳情頁讀取電量或選擇聽音模式。每次最多 25 秒，只儲存讀數與操作結果。"</string>
+  <string name="channel">"耳機監聽"</string>
+  <string name="help">"切換需要操作"</string>
+  <string name="stop_short">"停止監聽"</string>
+  <string name="help_title">"AirPods Pro 3 · 切換"</string>
+  <string name="license_error">"未能讀取許可檔案，請查看源碼中的 LICENSE 和 THIRD_PARTY.md。"</string>
+  <string name="close">"關閉"</string>
+  <string name="mode_pick">"選擇系統詳情中的模式"</string>
+  <string name="cancel">"取消"</string>
+  <string name="system_details">"使用系統耳機詳情"</string>
+  <string name="access_info">"開啟「隨聽 · 系統耳機詳情」後，返回隨聽再點一次。只在你點按後查看所選耳機的系統頁面，最多 25 秒。也可以直接打開系統頁面手動操作。"</string>
+  <string name="enable_access">"去開啟輔助"</string>
+  <string name="manual_view">"手動查看"</string>
+  <string name="confirm_pair">"請確認耳機已配對，並已允許附近裝置權限"</string>
+  <string name="tap_settings">"請點這副耳機旁的設定圖標"</string>
+  <string name="scan_info">"部分系統需要精確位置權限才會交付耳機廣播。隨聽只讀取藍牙廣播中的電量和佩戴狀態。"</string>
+  <string name="proceed">"繼續"</string>
+  <string name="key_format">"32 位十六進制或 Base64"</string>
+  <string name="irk">"身份金鑰 IRK"</string>
+  <string name="enc">"加密金鑰 ENC"</string>
+  <string name="key_title">"輸入這副耳機的金鑰"</string>
+  <string name="save">"儲存"</string>
+  <string name="remove_keys">"清除已存金鑰"</string>
+  <string name="confirm_delete">"清除本機為這副耳機儲存的 IRK 和 ENC？下次連線時會重新向耳機請求。"</string>
+  <string name="clear">"清除"</string>
+  <string name="invalid_key">"請輸入 16 字節的金鑰"</string>
+  <string name="one_key">"至少輸入一項"</string>
+  <string name="save_failed">"儲存失敗，請重試"</string>
+  <string name="scan_denied">"完整掃描需要精確位置權限，仍可使用耳機直讀。"</string>
+  <string name="nearby_required">"需要允許附近裝置，才能選擇和監聽耳機。"</string>
+  <string name="pair_first">"請先在系統設定中完成藍牙配對"</string>
+  <string name="bt_device">"藍牙裝置"</string>
+  <string name="choose_pro">"選擇你的 AirPods Pro 3"</string>
+  <string name="choose_peer_first">"請先選擇對端手機"</string>
+  <string name="choose_pod_first">"請先選擇耳機"</string>
+  <string name="no_cdm">"系統未提供伴生裝置管理"</string>
+  <string name="allow_other">"對端手機已獲得系統授權"</string>
+  <string name="allow_pod">"這副耳機已獲得系統授權"</string>
+  <string name="permission_error">"無法打開系統授權頁"</string>
+  <string name="other_ok">"對端手機已獲得授權"</string>
+  <string name="pod_ok">"耳機已獲得授權"</string>
+  <string name="visible_retry">"請讓另一台手機在系統藍牙頁保持可發現，再次授權"</string>
+  <string name="case_retry">"授權未完成，可將耳機靠近並開蓋後重試"</string>
+  <string name="bt_error">"系統未能開始授權，請檢查藍牙設定"</string>
+  <string name="hue">"色相"</string>
+  <string name="apply">"套用"</string>
+  <string name="palette_guide">"飽和度與明度色盤，左右調整飽和度，上下調整明度"</string>
+  <string name="widget_1_1">"隨聽電量 · 1×1"</string>
+  <string name="widget_1_2">"隨聽電量 · 1×2"</string>
+  <string name="widget_1_3">"隨聽電量 · 1×3"</string>
+  <string name="widget_1_4">"隨聽電量 · 1×4"</string>
+  <string name="widget_2_1">"隨聽電量 · 2×1"</string>
+  <string name="widget_3_1">"隨聽電量 · 3×1"</string>
+  <string name="widget_4_1">"隨聽電量 · 4×1"</string>
+  <string name="widget_5_1">"隨聽電量 · 5×1"</string>
+  <string name="widget_2_2">"隨聽電量 · 2×2"</string>
+  <string name="widget_3_2">"隨聽電量 · 3×2"</string>
+  <string name="widget_4_2">"隨聽電量 · 4×2"</string>
+  <string name="widget_5_2">"隨聽電量 · 5×2"</string>
+  <string name="widget_2_3">"隨聽電量 · 2×3"</string>
+  <string name="widget_2_4">"隨聽電量 · 2×4"</string>
+  <string name="widget_3_3">"隨聽電量 · 3×3"</string>
+  <string name="widget_4_4">"隨聽電量 · 4×4"</string>
+  <string-array name="status_display">
+    <item>"開啟雙機切換後，可在打開 App 時檢查對端是否空閒"</item>
+    <item>"對端未接受接管，請確認兩機均更新、已開啟雙機監聽"</item>
+    <item>"未聯繫到對端，請確認兩台手機都已開啟監聽並互選"</item>
+    <item>"廣播身份未匹配 · 檢查 IRK 或打開充電盒"</item>
+    <item>"未收到佩戴廣播，已暫停掃描，下一次播放時重試"</item>
+    <item>"耳機尚未返回全部金鑰，可重新讀取或手動輸入"</item>
+    <item>"雙機監聽暫不可用，裝置出現或返回應用程式時重試"</item>
+    <item>"未連到對端 · 確認兩機均已更新並開啟監聽"</item>
+    <item>"藍牙廣播補讀需要精確位置權限並開啟系統定位"</item>
+    <item>"系統要求手動確認，請在藍牙設定中點選耳機"</item>
+    <item>"系統未接受接入請求，可在藍牙設定連線耳機"</item>
+    <item>"回執鏈路斷開 · 未確認接入，不主動搶回"</item>
+    <item>"本機需要手動連線耳機，請打開藍牙設定。"</item>
+    <item>"耳機未確認此次更改，可重試或長按耳機柄"</item>
+    <item>"等待耳機廣播，可將充電盒靠近手機並開蓋"</item>
+    <item>"舊手機未能釋放耳機，可從藍牙設定接入"</item>
+    <item>"當前播放器未允許暫停，已保留本機連線"</item>
+    <item>"對端未應答 · 檢查版本、配對和監聽"</item>
+    <item>"系統未接受裝置出現監聽，保留開機恢復"</item>
+    <item>"對端接入失敗，可在藍牙設定取回耳機"</item>
+    <item>"已連線，但耳機未應答；請重連後重試"</item>
+    <item>"藍牙服務不可用，可打開系統藍牙設定"</item>
+    <item>"對端未完成交接 · 已停止重復請求"</item>
+    <item>"本次未收到可識別的耳機或充電盒廣播"</item>
+    <item>"無法掃描，請檢查附近裝置權限和藍牙"</item>
+    <item>"已識別附近唯一的 Pro 3 廣播"</item>
+    <item>"對端未確認空閒，可點「切到本機」"</item>
+    <item>"連線超時，請在藍牙設定中點選耳機"</item>
+    <item>"播放器未確認暫停，已保留本機連線"</item>
+    <item>"未能自動取回耳機，可打開藍牙設定"</item>
+    <item>"耳機已握手，正在訂閱電量和模式…"</item>
+    <item>"藍牙服務未就緒，可在系統設定連線"</item>
+    <item>"未收到接入確認 · 等待下次播放"</item>
+    <item>"尚無 ENC，無法確認充電盒歸屬"</item>
+    <item>"多組相似廣播，未採納未驗證的估值"</item>
+    <item>"正在近場偵測，請貼近並打開充電盒"</item>
+    <item>"對端正在通話或切換，請稍後重試"</item>
+    <item>"耳機接入超時，可在藍牙設定連線"</item>
+    <item>"背景監聽中，等待藍牙或播放事件"</item>
+    <item>"控制通道已連線，等待耳機應答…"</item>
+    <item>"上次操作已過期，請重新選擇模式"</item>
+    <item>"雙機待機 · 播放或自檢時連線"</item>
+    <item>"正在交接，請稍後再檢查雙機連線"</item>
+    <item>"附近有多個同型號廣播，等待確認"</item>
+    <item>"系統限制了背景恢復，請打開隨聽"</item>
+    <item>"已點按系統選項，頁面未確認模式"</item>
+    <item>"系統需要確認，點「切到本機」"</item>
+    <item>"未接入耳機，可點「切到本機」"</item>
+    <item>"對端接入失敗，耳機已回到本機"</item>
+    <item>"發送失敗，請重新偵測聽音模式"</item>
+    <item>"正在交出耳機，已取消模式操作"</item>
+    <item>"正在核對兩機耳機選擇與權限…"</item>
+    <item>"對端在線 · 同一副耳機 ·"</item>
+    <item>"已收到本次連線的耳機分項電量"</item>
+    <item>"待機省電，藍牙電量掃描已暫停"</item>
+    <item>"系統詳情沒有可操作的對應模式"</item>
+    <item>"請選擇對端手機，再自動連線"</item>
+    <item>"對端正在播放，保留當前連線"</item>
+    <item>"系統未開放經典藍牙控制接口"</item>
+    <item>"對端就緒 · 藍牙雙向連線"</item>
+    <item>"耳機未提供可識別的標準電量"</item>
+    <item>"未識別這副耳機的系統詳情頁"</item>
+    <item>"已讀取系統詳情中的分項電量"</item>
+    <item>"已讀取系統詳情中的整體電量"</item>
+    <item>"連線耳機後可偵測聽音模式"</item>
+    <item>"正在向已配對耳機請求金鑰"</item>
+    <item>"次 · Pro 3 耳機"</item>
+    <item>"未能驗證充電盒格式或歸屬"</item>
+    <item>"雙機交接時已結束本次掃描"</item>
+    <item>"系統詳情沒有可識別的電量"</item>
+    <item>"正在確認耳機是否空閒…"</item>
+    <item>"正在請另一台手機接管…"</item>
+    <item>"兩台手機選擇的耳機不同"</item>
+    <item>"系統未允許自動釋放耳機"</item>
+    <item>"正在建立耳機控制通道…"</item>
+    <item>"掃描未完成，請稍後重試"</item>
+    <item>"已識別已配對耳機的廣播"</item>
+    <item>"系統未允許標準電量讀取"</item>
+    <item>"耳機未提供標準電量連線"</item>
+    <item>"系統要求手動確認連線"</item>
+    <item>"對端已接受，正在交接"</item>
+    <item>"藍牙正忙，請稍後再試"</item>
+    <item>"正在聯繫另一台手機…"</item>
+    <item>"身份金鑰 IRK ·"</item>
+    <item>"加密金鑰 ENC ·"</item>
+    <item>"已清除本機儲存的金鑰"</item>
+    <item>"耳機返回的金鑰已儲存"</item>
+    <item>"正在讀取標準電量服務"</item>
+    <item>"無法發現標準電量服務"</item>
+    <item>"等待耳機連線本機…"</item>
+    <item>"正在準備交出耳機…"</item>
+    <item>"耳機控制通道已斷開"</item>
+    <item>"已應答，可選擇模式"</item>
+    <item>"兩機選擇的耳機不同"</item>
+    <item>"等待本次連線的電量"</item>
+    <item>"為避免系統限流，約"</item>
+    <item>"秒後可重新近場偵測"</item>
+    <item>"正在低功耗補讀電量"</item>
+    <item>"系統掃描暫不可用（"</item>
+    <item>"標準電量服務不可用"</item>
+    <item>"系統詳情已確認 ·"</item>
+    <item>"通話期間暫停切換"</item>
+    <item>"耳機已從本機釋放"</item>
+    <item>"等待耳機斷開超時"</item>
+    <item>"尚未運行近場偵測"</item>
+    <item>"尚無標準電量讀數"</item>
+    <item>"已儲存輸入的金鑰"</item>
+    <item>"正在確認新模式…"</item>
+    <item>"控制通道連線失敗"</item>
+    <item>"本機金鑰存儲失敗"</item>
+    <item>"等待耳機直連 ·"</item>
+    <item>"正在重新聯繫對端"</item>
+    <item>"Apple 廣播"</item>
+    <item>"已解密充電盒電量"</item>
+    <item>"標準電量讀取超時"</item>
+    <item>"已保留當前輸出"</item>
+    <item>"耳機已連線本機"</item>
+    <item>"正在連線本機…"</item>
+    <item>"已取消本次接入"</item>
+    <item>"本次交接已取消"</item>
+    <item>"正在取回耳機…"</item>
+    <item>"耳機已回讀 ·"</item>
+    <item>"等待耳機確認…"</item>
+    <item>"兩項金鑰已儲存"</item>
+    <item>"耳機未連線本機"</item>
+    <item>"· 將重試一次"</item>
+    <item>"· 操作已過期"</item>
+    <item>"已自動恢復 ·"</item>
+    <item>"對端未連線耳機"</item>
+    <item>"次 · 已解密"</item>
+    <item>"已收到標準電量"</item>
+    <item>"耳機選擇已更改"</item>
+    <item>"· 未能發送"</item>
+    <item>"等待耳機連線"</item>
+    <item>"缺少耳機授權"</item>
+    <item>"其他近距格式"</item>
+    <item>"），稍後重試"</item>
+    <item>"充電狀態未知"</item>
+    <item>"對端未啟用"</item>
+    <item>"耳機監聽中"</item>
+    <item>"藍牙未開啟"</item>
+    <item>"已授權管理"</item>
+    <item>"有媒體權限"</item>
+    <item>"無媒體權限"</item>
+    <item>"耳機在對端"</item>
+    <item>"疑似充電盒"</item>
+    <item>"耳機直連"</item>
+    <item>"優化充電"</item>
+    <item>"尚無讀數"</item>
+    <item>"系統快取"</item>
+    <item>"系統詳情"</item>
+    <item>"耳機直讀"</item>
+    <item>"加密廣播"</item>
+    <item>"廣播估值"</item>
+    <item>"上次 ·"</item>
+    <item>"已儲存"</item>
+    <item>"未取得"</item>
+    <item>"適應性"</item>
+    <item>"充電中"</item>
+    <item>"未充電"</item>
+    <item>"降噪"</item>
+    <item>"通透"</item>
+    <item>"關閉"</item>
+    <item>"未知"</item>
+    <item>"次"</item>
+  </string-array>
+</resources>

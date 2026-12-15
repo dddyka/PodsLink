@@ -14,11 +14,11 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE"/>
     <uses-permission android:name="android.permission.REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND"/>
-    <application android:label="随听 Pods 17" android:icon="@drawable/pods_icon" android:theme="@style/AppTheme" android:allowBackup="false" android:supportsRtl="true">
+    <application android:localeConfig="@xml/locales_config" android:label="@string/app_name" android:icon="@drawable/pods_icon" android:theme="@style/AppTheme" android:allowBackup="false" android:supportsRtl="true">
         <activity android:name="cn.arycat.pods.Home" android:exported="true" android:launchMode="singleTop">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
-        <service android:name="cn.arycat.pods.SystemDetail" android:label="随听 · 系统耳机详情" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+        <service android:name="cn.arycat.pods.SystemDetail" android:label="@string/detail_name" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/detail_access"/>
         </service>
@@ -28,30 +28,80 @@
             <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
         </intent-filter></receiver>
         <service android:stopWithTask="false" android:name="cn.arycat.pods.Monitor" android:exported="false" android:foregroundServiceType="connectedDevice|location"/>
-        <service android:name="cn.arycat.pods.PlayerAccess" android:label="随听 Pods · 控制媒体播放" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+        <service android:name="cn.arycat.pods.PlayerAccess" android:label="@string/media_service" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>
             <meta-data android:name="android.service.notification.default_filter_types" android:value="0"/>
             <meta-data android:name="android.service.notification.disabled_filter_types" android:value="ongoing|conversations|alerting|silent"/>
         </service>
-        <receiver android:name="cn.arycat.pods.BatteryWidget$Strip" android:label="随听电量 · 4×1" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/strip"/>
+        <receiver android:name="cn.arycat.pods.LocaleRefresh" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCALE_CHANGED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
         </receiver>
-        <receiver android:name="cn.arycat.pods.BatteryWidget$Square" android:label="随听电量 · 2×2" android:exported="false">
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Mini" android:label="@string/widget_1_1" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/square"/>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/mini"/>
         </receiver>
-        <receiver android:name="cn.arycat.pods.BatteryWidget$Panel" android:label="随听电量 · 4×2" android:exported="false">
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Duo" android:label="@string/widget_1_2" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/panel"/>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/duo"/>
         </receiver>
-        <receiver android:name="cn.arycat.pods.BatteryWidget$Column" android:label="随听电量 · 1×4" android:exported="false">
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Trio" android:label="@string/widget_1_3" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/trio"/>
+        </receiver>
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Column" android:label="@string/widget_1_4" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/column"/>
         </receiver>
-        <receiver android:name="cn.arycat.pods.BatteryWidget$Tall" android:label="随听电量 · 2×4" android:exported="false">
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Small" android:label="@string/widget_2_1" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/small"/>
+        </receiver>
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Slim" android:label="@string/widget_3_1" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/slim"/>
+        </receiver>
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Strip" android:label="@string/widget_4_1" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/strip"/>
+        </receiver>
+        <receiver android:name="cn.arycat.pods.BatteryWidget$LongStrip" android:label="@string/widget_5_1" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/longstrip"/>
+        </receiver>
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Square" android:label="@string/widget_2_2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/square"/>
+        </receiver>
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Medium" android:label="@string/widget_3_2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/medium"/>
+        </receiver>
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Panel" android:label="@string/widget_4_2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/panel"/>
+        </receiver>
+        <receiver android:name="cn.arycat.pods.BatteryWidget$LargePanel" android:label="@string/widget_5_2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/largepanel"/>
+        </receiver>
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Book" android:label="@string/widget_2_3" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/book"/>
+        </receiver>
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Tall" android:label="@string/widget_2_4" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/tall"/>
+        </receiver>
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Grid" android:label="@string/widget_3_3" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/grid"/>
+        </receiver>
+        <receiver android:name="cn.arycat.pods.BatteryWidget$Board" android:label="@string/widget_4_4" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/board"/>
         </receiver>
     </application>
 </manifest>

@@ -46,6 +46,8 @@ final class Handoff {
         WRONG_DEVICE = 5,
         YIELDED = 6,
         OCCUPIED = 7;
+    // Local outcome only. No TAKE was sent and no peer status was received.
+    int NO_CONTACT = 8;
 
     void request(String pod, Consumer<Integer> result);
 
@@ -56,6 +58,14 @@ final class Handoff {
 
     default void requestIdle(String pod, Consumer<Integer> result) {
       result.accept(BUSY);
+    }
+
+    default boolean online() {
+      return false;
+    }
+
+    default void inspect(Consumer<Integer> result) {
+      result.accept(UNAVAILABLE);
     }
 
     default void offer(String pod, Consumer<Integer> result) {
@@ -78,6 +88,29 @@ final class Handoff {
   final Status status;
   final BooleanSupplier enabled;
   Link peer;
+  BooleanSupplier background = () -> false;
+  private long nextPresence, nextBlindAttempt;
+  private int misses;
+
+  void arrived() {
+    misses = 0;
+    nextBlindAttempt = 0;
+  }
+
+  // Rapid track changes (e.g. short videos) must not continuously page a closed case.
+  private void recordMiss() {
+    long delay =
+        switch (++misses) {
+          case 1 -> 30_000L;
+          case 2 -> 90_000L;
+          default -> 300_000L;
+        };
+    // Never impose a long wait on a fresh dual-phone handoff.
+    nextBlindAttempt =
+        now.getAsLong() + (enabled.getAsBoolean() ? Math.min(delay, 15_000L) : delay);
+  }
+
+  private boolean inspecting;
   boolean busy, closed, yielded;
   long passiveUntil, quietUntil, requestedAt = -1;
 
@@ -94,6 +127,54 @@ final class Handoff {
     this.players = players;
     this.status = status;
     this.enabled = enabled;
+  }
+
+  void heardHeadset(boolean lastOwner, BooleanSupplier playing) {
+    if (closed || busy || !background.getAsBoolean()) return;
+    if (playing.getAsBoolean()) {
+      if (now.getAsLong() < nextPresence) return;
+      nextBlindAttempt = 0;
+      nextPresence = now.getAsLong() + 12_000;
+      take(playing);
+    } else appeared(lastOwner);
+  }
+
+  // With no media, never send IDLE or TAKE. Only the last owner in dual mode may
+  // reconnect passively, and only if its peer confirms the headset is not connected.
+  void appeared(boolean lastOwner) {
+    boolean dual = enabled.getAsBoolean();
+    if (!canReconnect()
+        || inspecting
+        || now.getAsLong() < nextPresence
+        || (dual && (!lastOwner || peer == null))) return;
+    nextPresence = now.getAsLong() + 30_000;
+    if (!dual) {
+      direct(true);
+      return;
+    }
+    inspecting = true;
+    long sequence = playbackSequence;
+    peer.inspect(
+        code -> {
+          inspecting = false;
+          if (sequence == playbackSequence
+              && code == Link.READY
+              && enabled.getAsBoolean()
+              && canReconnect()) direct(true);
+        });
+  }
+
+  private boolean canReconnect() {
+    return !closed
+        && !busy
+        && !yielded
+        && background.getAsBoolean()
+        && now.getAsLong() >= Math.max(quietUntil, passiveUntil)
+        && routes.available()
+        && routes.released()
+        && !routes.blockedByCall()
+        && !routes.competingOutput()
+        && routes.canRequest(true);
   }
 
   void opened() {
@@ -126,7 +207,10 @@ final class Handoff {
           checkingIdle = false;
           BooleanSupplier playback = pendingPlayback;
           pendingPlayback = null;
-          if ((code == Link.OCCUPIED || code == Link.BUSY || code == Link.UNAVAILABLE)
+          if ((code == Link.OCCUPIED
+                  || code == Link.BUSY
+                  || code == Link.UNAVAILABLE
+                  || code == Link.NO_CONTACT)
               && playback != null
               && playback.getAsBoolean()) {
             busy = false;
@@ -179,6 +263,20 @@ final class Handoff {
     }
     if (checkingIdle) {
       pendingPlayback = stillPlaying;
+      return;
+    }
+    if (now.getAsLong() < nextBlindAttempt
+        && (!enabled.getAsBoolean() || peer == null || !peer.online())) return;
+    if (!enabled.getAsBoolean()) {
+      if (!busy
+          && background.getAsBoolean()
+          && routes.available()
+          && routes.released()
+          && !routes.blockedByCall()
+          && !routes.competingOutput()
+          && routes.canRequest(true)) {
+        direct(true);
+      }
       return;
     }
     take(stillPlaying, false, false);
@@ -237,13 +335,25 @@ final class Handoff {
   private BooleanSupplier pendingPlayback;
 
   private void direct() {
+    direct(false);
+  }
+
+  private void direct(boolean automatic) {
     if (!routes.canRequest(true) || !routes.change(true)) {
-      done("系统要求手动确认，请在蓝牙设置中点选耳机", true);
+      if (automatic) recordMiss();
+      done("系统要求手动确认，请在蓝牙设置中点选耳机", !automatic);
       return;
     }
     busy = true;
     status.show("正在连接本机…", false);
-    waitFor(true, now.getAsLong() + 10_000, ok -> done(ok ? "耳机已连接本机" : "连接超时，请在蓝牙设置中点选耳机", !ok));
+    waitFor(
+        true,
+        now.getAsLong() + 10_000,
+        ok -> {
+          if (ok) arrived();
+          else if (automatic) recordMiss();
+          done(ok ? "耳机已连接本机" : "连接超时，请在蓝牙设置中点选耳机", !automatic && !ok);
+        });
   }
 
   private void take(BooleanSupplier stillPlaying, boolean manual, boolean allowDirect) {
@@ -302,7 +412,18 @@ final class Handoff {
             return;
           }
           if (code != Link.READY && code != Link.YIELDED) {
-            if (allowDirect && (code == Link.MANUAL || code == Link.UNAVAILABLE)) {
+            if (!manual
+                && code == Link.NO_CONTACT
+                && background.getAsBoolean()
+                && routes.available()
+                && routes.released()
+                && routes.canRequest(true)) {
+              // Playback still active, no request went over the wire. Never replay a sent claim.
+              direct(true);
+              return;
+            }
+            if (allowDirect
+                && (code == Link.MANUAL || code == Link.UNAVAILABLE || code == Link.NO_CONTACT)) {
               direct();
               return;
             }
@@ -318,6 +439,7 @@ final class Handoff {
             return;
           }
           if (!routes.change(true)) {
+            if (!manual && code == Link.READY) recordMiss();
             peer.finish(false);
             done("系统未接受接入请求，可在蓝牙设置连接耳机", true);
             return;
@@ -346,6 +468,7 @@ final class Handoff {
               true,
               now.getAsLong() + 10_000,
               ok -> {
+                if (!ok && !manual && code == Link.READY) recordMiss();
                 peer.finish(ok);
                 done(ok ? "耳机已连接本机" : "耳机接入超时，可在蓝牙设置连接", !ok);
               });
@@ -471,6 +594,7 @@ final class Handoff {
       return;
     }
     busy = true;
+    status.show("正在取回耳机…", false);
     waitFor(
         true,
         now.getAsLong() + 10_000,
@@ -496,13 +620,14 @@ final class Handoff {
             finish.accept(ready);
           }
         };
-    poll(id);
+    poll(id, true);
   }
 
-  private void poll(long id) {
+  private void poll(long id, boolean first) {
     if (closed || id != watcherId || routeCheck == null) return;
     routeCheck.run();
-    if (id == watcherId) main.postDelayed(() -> poll(id), 250);
+    // Route broadcasts resolve immediately. Sparse fallback checks cover dropped broadcasts.
+    if (id == watcherId) main.postDelayed(() -> poll(id, false), first ? 250 : 750);
   }
 
   private void done(String text, boolean fallback) {

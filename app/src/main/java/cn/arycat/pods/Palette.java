@@ -54,10 +54,10 @@ final class Palette {
     Field field = new Field(host, hsv, show);
     layout.addView(field, -1, 7 * pad);
     TextView caption = new TextView(host);
-    caption.setText("色相");
+    caption.setText(host.getString(R.string.hue));
     layout.addView(caption);
     SeekBar hue = new SeekBar(host);
-    hue.setContentDescription("色相");
+    hue.setContentDescription(host.getString(R.string.hue));
     int accent = Store.of(host).getInt("appColor", DEFAULT);
     android.content.res.ColorStateList tint =
         android.content.res.ColorStateList.valueOf(mix(accent, Color.BLACK, .35f));
@@ -84,8 +84,9 @@ final class Palette {
         new AlertDialog.Builder(host)
             .setTitle(title)
             .setView(layout)
-            .setNegativeButton("取消", null)
-            .setPositiveButton("应用", (d, w) -> save.accept(Color.HSVToColor(hsv)))
+            .setNegativeButton(host.getString(R.string.cancel), null)
+            .setPositiveButton(
+                host.getString(R.string.apply), (d, w) -> save.accept(Color.HSVToColor(hsv)))
             .show(),
         accent);
   }
@@ -100,7 +101,7 @@ final class Palette {
       this.hsv = hsv;
       this.changed = changed;
       setFocusable(true);
-      setContentDescription("饱和度与明度色盘，左右调整饱和度，上下调整明度");
+      setContentDescription(c.getString(R.string.palette_guide));
     }
 
     protected void onDraw(Canvas c) {

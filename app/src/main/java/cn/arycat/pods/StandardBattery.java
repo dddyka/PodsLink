@@ -77,9 +77,9 @@ final class StandardBattery extends BluetoothGattCallback {
 
   static String component(String label) {
     return switch (label.strip().toLowerCase(Locale.ROOT)) {
-      case "left", "left earbud", "left ear", "左耳" -> "left";
-      case "right", "right earbud", "right ear", "右耳" -> "right";
-      case "case", "charging case", "充电盒" -> "box";
+      case "left", "left earbud", "left ear", "左耳", "左", "左イヤホン", "왼쪽" -> "left";
+      case "right", "right earbud", "right ear", "右耳", "右", "右イヤホン", "오른쪽" -> "right";
+      case "case", "charging case", "充电盒", "充電盒", "充電ケース", "ケース", "충전 케이스" -> "box";
       default -> null;
     };
   }

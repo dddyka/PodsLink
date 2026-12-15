@@ -20,6 +20,10 @@ final class Players implements Handoff.Media {
         || tracks.values().stream().anyMatch(t -> playing(t.c));
   }
 
+  boolean canControl() {
+    return listening;
+  }
+
   private boolean fallbackPause;
   final MediaSessionManager manager;
   final AudioManager audio;

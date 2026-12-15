@@ -20,6 +20,52 @@ final class Radar extends ScanCallback {
   final Map<String, Long> recent = new HashMap<>();
   BluetoothLeScanner scanner;
   boolean legacyOnly, closed, burst, continuous;
+  private boolean manualBurst, watchingWear, visible, quiet, screenRequested;
+  private final Runnable screenLimit = this::endScreenScan;
+
+  private void endScreenScan() {
+    visible = false;
+    if (!watchingWear) continuous(false);
+    else {
+      wearSeenAt = SystemClock.elapsedRealtime();
+      main.removeCallbacks(silence);
+      main.postDelayed(silence, 30_000);
+    }
+  }
+
+  private int retries;
+  private long wearSeenAt;
+  private final Runnable silence = this::stopIfSilent;
+
+  private void stopIfSilent() {
+    if (closed || !watchingWear || visible || quiet) return;
+    long remaining = wearSeenAt + 30_000 - SystemClock.elapsedRealtime();
+    if (remaining > 0) main.postDelayed(silence, remaining);
+    else {
+      quiet = true;
+      continuous(false);
+      note("未收到佩戴广播，已暂停扫描，下一次播放时重试");
+    }
+  }
+
+  // A failing fallback must not search all night. Only usable headset frames extend it.
+  void policy(boolean wearNeeded, boolean onScreen) {
+    if (closed || (wearNeeded == watchingWear && screenRequested == onScreen)) return;
+    if (screenRequested != onScreen) {
+      screenRequested = visible = onScreen;
+      main.removeCallbacks(screenLimit);
+      if (visible) main.postDelayed(screenLimit, 20_000);
+    }
+    watchingWear = wearNeeded;
+    quiet = false;
+    main.removeCallbacks(silence);
+    if (wearNeeded && !visible) {
+      wearSeenAt = SystemClock.elapsedRealtime();
+      main.postDelayed(silence, 30_000);
+    }
+    continuous(visible || wearNeeded);
+  }
+
   int appleFrames, matchedFrames, caseFrames, verifiedCases, unknownProximity;
   private int[] lastCase;
   private long lastCaseAt;
@@ -61,16 +107,22 @@ final class Radar extends ScanCallback {
     if (tentative != null && nearby == 1) accept(tentative, true);
     tentative = null;
     candidates.clear();
-    stopScan();
+    if (manualBurst || !continuous) stopScan();
     burst = false;
+    manualBurst = false;
     start();
     if (!continuous) note("待机省电，蓝牙电量扫描已暂停");
     prefs.edit().putString("probeNote", result(nearby)).apply();
   }
 
-  void probe() {
+  void probe(boolean manual) {
     long now = SystemClock.elapsedRealtime();
-    if (closed || burst) return;
+    if (closed || burst && (manualBurst || !manual)) return;
+    if (!manual && continuous && scanner != null) return;
+    if (manual && burst) {
+      main.removeCallbacks(endBurst);
+      burst = false;
+    }
     if (now < nextBurst) {
       note("为避免系统限流，约 " + ((nextBurst - now + 999) / 1000) + " 秒后可重新近场检测");
       return;
@@ -83,10 +135,11 @@ final class Radar extends ScanCallback {
     tentative = null;
     candidates.clear();
     burst = true;
-    nextBurst = now + 45_000;
-    prefs.edit().putString("probeNote", "正在近场检测，请贴近并打开充电盒").apply();
+    manualBurst = manual;
+    if (manual) nextBurst = now + 45_000;
+    prefs.edit().putString("probeNote", manual ? "正在近场检测，请贴近并打开充电盒" : "正在低功耗补读电量").apply();
     start();
-    main.postDelayed(endBurst, 12_000);
+    main.postDelayed(endBurst, manual ? 12_000 : 8000);
   }
 
   private void stopScan() {
@@ -126,6 +179,9 @@ final class Radar extends ScanCallback {
   }
 
   void pauseForTransfer() {
+    main.removeCallbacks(silence);
+    main.removeCallbacks(screenLimit);
+    manualBurst = watchingWear = visible = screenRequested = quiet = false;
     main.removeCallbacks(endBurst);
     main.removeCallbacks(retry);
     if (burst) prefs.edit().putString("probeNote", "双机交接时已结束本次扫描").apply();
@@ -140,14 +196,18 @@ final class Radar extends ScanCallback {
     recent.clear();
     previousLeft = -2;
     lastCase = null;
+    previousCaseData = null;
+    lastPayload = null;
   }
 
   void continuous(boolean wanted) {
     if (continuous == wanted) return;
     continuous = wanted;
     if (burst || closed) return;
-    if (wanted) start();
-    else {
+    if (wanted) {
+      retries = 0;
+      start();
+    } else {
       main.removeCallbacks(retry);
       stopScan();
       wear.reset();
@@ -163,15 +223,26 @@ final class Radar extends ScanCallback {
         later("蓝牙未开启");
         return;
       }
-      ScanFilter filter = new ScanFilter.Builder().setManufacturerData(76, new byte[0]).build();
+      // Limit background callbacks to the Pro 3 and case prefixes. A manual diagnostic
+      // may still capture non-leading Apple records and unsupported layouts.
+      List<ScanFilter> filters =
+          manualBurst
+              ? (ctx.getSystemService(PowerManager.class).isInteractive()
+                  ? null
+                  : List.of(new ScanFilter.Builder().setManufacturerData(76, new byte[0]).build()))
+              : List.of(
+                  new ScanFilter.Builder()
+                      .setManufacturerData(76, new byte[] {7, 25, 1, 0x27, 0x20})
+                      .build(),
+                  new ScanFilter.Builder().setManufacturerData(76, new byte[] {7, 17, 6}).build());
       scanner.startScan(
-          burst && ctx.getSystemService(PowerManager.class).isInteractive()
-              ? null
-              : Collections.singletonList(filter),
+          filters,
           new ScanSettings.Builder()
               .setLegacy(legacyOnly || !adapter.isLeExtendedAdvertisingSupported())
               .setScanMode(
-                  burst ? ScanSettings.SCAN_MODE_LOW_LATENCY : ScanSettings.SCAN_MODE_LOW_POWER)
+                  manualBurst
+                      ? ScanSettings.SCAN_MODE_LOW_LATENCY
+                      : ScanSettings.SCAN_MODE_LOW_POWER)
               .build(),
           this);
       note("等待耳机广播，可将充电盒靠近手机并开盖");
@@ -190,7 +261,7 @@ final class Radar extends ScanCallback {
     if (burst) scanFailed = true;
     note(message);
     main.removeCallbacks(retry);
-    if (!closed && continuous) main.postDelayed(retry, 60_000);
+    if (!closed && continuous && retries++ == 0) main.postDelayed(retry, 15_000);
   }
 
   @Override
@@ -209,6 +280,11 @@ final class Radar extends ScanCallback {
   public void onScanResult(int type, ScanResult result) {
     accept(result, false);
   }
+
+  private byte[] lastPayload, previousCaseData;
+  private String lastAddress = "";
+  private long lastPacketAt, lastCasePacketAt;
+  private boolean cachedIdentity;
 
   private void accept(ScanResult result, boolean finalSample) {
     if (closed || !burst && !continuous || result.getScanRecord() == null) return;
@@ -234,13 +310,28 @@ final class Radar extends ScanCallback {
       if (enc == null) {
         pendingCase = caseData;
         pendingAt = now;
-      } else readCase(caseData);
+      } else if (manualBurst
+          || !Arrays.equals(caseData, previousCaseData)
+          || now - lastCasePacketAt >= 60_000) {
+        lastCasePacketAt = now;
+        previousCaseData = caseData;
+        readCase(caseData);
+      }
     }
     Frame f = Frame.read(payload);
     if (f == null) return;
     if (burst && !finalSample) matchedFrames++;
     String addr = result.getDevice().getAddress();
-    boolean trustworthy = addr.equalsIgnoreCase(pod) || PodKeys.identifies(irk, addr);
+    boolean sameAddress = addr.equals(lastAddress);
+    if (!burst && sameAddress && now - lastPacketAt < 300 && Arrays.equals(payload, lastPayload))
+      return;
+    if (!sameAddress) {
+      lastAddress = addr;
+      cachedIdentity = addr.equalsIgnoreCase(pod) || PodKeys.identifies(irk, addr);
+    }
+    lastPayload = payload;
+    lastPacketAt = now;
+    boolean trustworthy = cachedIdentity;
     if (!trustworthy && !Monitor.connected && !burst) return;
     if (irk != null && !trustworthy) {
       note("广播身份未匹配 · 检查 IRK 或打开充电盒");
@@ -274,6 +365,7 @@ final class Radar extends ScanCallback {
       wear.reset();
       resetMedia.run();
     }
+    wearSeenAt = now;
     currentTrusted = trustworthy;
     lastGood = now;
     if (!trustworthy && !finalSample && now - firstSeen < 600 && !Monitor.connected) return;
@@ -331,6 +423,8 @@ final class Radar extends ScanCallback {
     irk = Vault.load(prefs, selected, 1);
     enc = Vault.load(prefs, selected, 4);
     keyVersion = version;
+    lastAddress = "";
+    previousCaseData = null;
     if (enc != null && pendingCase != null && SystemClock.elapsedRealtime() - pendingAt < 15000)
       readCase(pendingCase);
     pendingCase = null;
@@ -364,6 +458,8 @@ final class Radar extends ScanCallback {
 
   void close() {
     closed = true;
+    main.removeCallbacks(screenLimit);
+    main.removeCallbacks(silence);
     pendingCase = null;
     irk = null;
     enc = null;

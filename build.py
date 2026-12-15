@@ -22,7 +22,7 @@ def build():
     parser = argparse.ArgumentParser()
     parser.add_argument('--platform', type=Path, help='directory containing API 37 android.jar')
     parser.add_argument('--tools', type=Path, help='directory containing aapt2, zipalign, lib/d8.jar, lib/apksigner.jar')
-    parser.add_argument('--out', type=Path, default=ROOT/'build/PodsLink-0.5.2.apk')
+    parser.add_argument('--out', type=Path, default=ROOT/'build/PodsLink-0.5.4.apk')
     args = parser.parse_args()
     sdk = Path(os.environ.get('ANDROID_HOME', os.environ.get('ANDROID_SDK_ROOT', '.')))
     platform = args.platform or sdk / 'platforms/android-37.0'
@@ -60,7 +60,7 @@ def build():
         manifest.write(t/'manifest.xml', encoding='utf-8', xml_declaration=True)
         run(tools/'aapt2','compile','--dir',SRC/'res','-o',t/'res.zip')
         run(tools/'aapt2','link','-I',jar,'--manifest',t/'manifest.xml','--java',gen,'-A',SRC/'assets',
-            '--min-sdk-version','37','--target-sdk-version','37','--version-code','7','--version-name','0.5.2',
+            '--min-sdk-version','37','--target-sdk-version','37','--version-code','9','--version-name','0.5.4',
             '--rename-manifest-package','cn.arycat.pods.android17','-o',t/'base.apk',t/'res.zip')
         sources = sorted((SRC/'java').rglob('*.java')) + sorted(gen.rglob('*.java'))
         run('java','-m','jdk.compiler/com.sun.tools.javac.Main','-source','17','-target','17','-encoding','UTF-8',

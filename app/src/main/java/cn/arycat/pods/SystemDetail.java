@@ -120,6 +120,15 @@ public final class SystemDetail extends AccessibilityService {
     return Set.of(
             "取消配对",
             "解除配对",
+            "解除配對",
+            "中斷連線",
+            "媒體音訊",
+            "ペア設定を解除",
+            "接続を解除",
+            "メディアの音声",
+            "등록 해제",
+            "연결 해제",
+            "미디어 오디오",
             "忽略设备",
             "断开连接",
             "媒体音频",
@@ -180,7 +189,19 @@ public final class SystemDetail extends AccessibilityService {
         details = true;
         markers.add(t.toLowerCase(Locale.ROOT));
       }
-      if (Set.of("配对新设备", "可用设备", "pair new device", "available devices", "已配对的设备", "可用的设备")
+      if (Set.of(
+              "配对新设备",
+              "與新裝置配對",
+              "可用的裝置",
+              "新しいデバイスとペア設定",
+              "使用可能なデバイス",
+              "새 기기와 페어링",
+              "사용 가능한 기기",
+              "可用设备",
+              "pair new device",
+              "available devices",
+              "已配对的设备",
+              "可用的设备")
           .contains(t.toLowerCase(Locale.ROOT))) deviceList = true;
     }
     if (!selectedPage(deviceList, details, mac, !ambiguous, named, exactName, markers.size()))
@@ -249,7 +270,7 @@ public final class SystemDetail extends AccessibilityService {
   private void finish(String message) {
     if (address == null) return;
     Store.of(this).edit().putString("detailNote", message).apply();
-    Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    Toast.makeText(this, UiText.local(this, message), Toast.LENGTH_SHORT).show();
     reset();
   }
 

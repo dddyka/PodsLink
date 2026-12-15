@@ -1,0 +1,333 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="app_name">"PodsLink 17"</string>
+  <string name="brand">"PodsLink"</string>
+  <string name="back">"뒤로"</string>
+  <string name="buds">"이어버드"</string>
+  <string name="dual">"기기 전환"</string>
+  <string name="settings">"설정"</string>
+  <string name="details">"상세 정보"</string>
+  <string name="left">"왼쪽"</string>
+  <string name="right">"오른쪽"</string>
+  <string name="case_part">"케이스"</string>
+  <string name="left_short">"왼"</string>
+  <string name="right_short">"오"</string>
+  <string name="case_short">"함"</string>
+  <string name="take">"이 기기에 연결"</string>
+  <string name="give">"다른 폰으로"</string>
+  <string name="refresh">"배터리 새로고침"</string>
+  <string name="ambient_short">"주변음"</string>
+  <string name="listening">"듣기 모드"</string>
+  <string name="other_phone">"다른 휴대전화"</string>
+  <string name="transfer_auto">"다른 휴대전화에서 재생하면 전환"</string>
+  <string name="switching">"전환 상태"</string>
+  <string name="check">"두 기기의 연결 및 권한 확인"</string>
+  <string name="device_access">"기기 및 백그라운드"</string>
+  <string name="diagnostics">"연결 진단"</string>
+  <string name="control">"연결 및 재생"</string>
+  <string name="wear_media">"착용 감지 및 재생"</string>
+  <string name="personalize">"개인 설정"</string>
+  <string name="widgets">"홈 화면 위젯"</string>
+  <string name="interface_color">"앱 색상"</string>
+  <string name="about">"앱 정보"</string>
+  <string name="manage_buds">"이어버드 관리 허용"</string>
+  <string name="pair_peer">"다른 휴대전화 감지 시 모니터링 재개"</string>
+  <string name="background">"백그라운드 모니터링"</string>
+  <string name="background_auto">"백그라운드 자동 연결"</string>
+  <string name="auto_open">"앱을 열 때 사용 중이 아닌 이어버드 연결"</string>
+  <string name="restore">"재시작 후 모니터링 재개"</string>
+  <string name="background_hint">"이어버드가 감지되거나 재생이 시작되면 연결합니다. 두 기기 간 전환은 별도로 설정합니다."</string>
+  <string name="system">"시스템 권한"</string>
+  <string name="scan_permission">"전체 블루투스 스캔"</string>
+  <string name="bt_settings">"블루투스 설정"</string>
+  <string name="app_settings">"시스템 앱 설정"</string>
+  <string name="pause">"한쪽을 빼면 일시 정지"</string>
+  <string name="resume">"다시 착용하면 이어서 재생"</string>
+  <string name="media_hint">"알림 접근 권한을 허용하면 지원되는 플레이어를 제어할 수 있습니다. 이어버드를 빼서 멈춘 재생만 2분 이내에 다시 시작합니다."</string>
+  <string name="inspect">"두 기기 진단"</string>
+  <string name="diag_battery">"배터리 및 모드"</string>
+  <string name="system_read">"시스템 설정에서 배터리 읽기"</string>
+  <string name="near">"12초 동안 주변 검색"</string>
+  <string name="recheck">"제어 연결 다시 시도"</string>
+  <string name="system_mode">"시스템 설정에서 모드 전환"</string>
+  <string name="keys">"브로드캐스트 키"</string>
+  <string name="get_keys">"이어버드에서 키 읽기"</string>
+  <string name="enter_keys">"IRK / ENC 직접 입력"</string>
+  <string name="widget_size">"홈 화면에 추가"</string>
+  <string name="widget_guide">"크기를 눌러 추가합니다. 열 × 행 순서이며 1×3은 세로, 3×1은 가로입니다."</string>
+  <string name="widget_color">"위젯 색상"</string>
+  <string name="widget_hint">"길게 눌러 크기를 조절하세요. 작은 위젯의 점은 이전 값, ϟ는 충전 중을 뜻합니다. 눌러서 자세히 볼 수 있습니다."</string>
+  <string name="widget_manual">"홈 화면을 길게 누르고 위젯에서 PodsLink를 선택하세요."</string>
+  <string name="widget_desc">"양쪽 이어버드 및 케이스의 배터리와 충전 상태"</string>
+  <string name="about_text">"0.5.4 베타 · Android 17\nAI의 도움으로 개발한 독립 프로젝트입니다. 타사 구성요소를 포함합니다."</string>
+  <string name="license">"라이선스 및 소스"</string>
+  <string name="license_text">"GPL 3판에 따라 사용, 수정 및 재배포할 수 있습니다. 법이 허용하는 한 보증하지 않습니다. 타사 라이선스는 유지됩니다. 소스는 APK와 함께 제공됩니다."</string>
+  <string name="third_party">"타사 라이선스"</string>
+  <string name="battery_details">"배터리 상세 정보"</string>
+  <string name="language">"언어"</string>
+  <string name="system_default">"시스템 기본값"</string>
+  <string name="no_device">"선택 안 함"</string>
+  <string name="connected">"이 기기에 연결됨"</string>
+  <string name="waiting">"이어버드 연결 대기 중"</string>
+  <string name="offline">"모니터링 꺼짐"</string>
+  <string name="previous">"이전"</string>
+  <string name="select_buds">"이어버드 선택"</string>
+  <string name="connected_short">"연결됨"</string>
+  <string name="first_setup">"블루투스 설정에서 페어링한 후 이어버드를 선택하고 모니터링을 시작하세요."</string>
+  <string name="need_access">"자동 연결하려면 이어버드 관리를 허용하세요."</string>
+  <string name="need_monitor">"백그라운드 모니터링을 켜세요"</string>
+  <string name="bg_ready">"백그라운드 모니터링 켜짐"</string>
+  <string name="dual_hint">"두 휴대전화를 블루투스로 페어링한 뒤 각각 같은 이어버드와 상대 기기를 선택하고 모니터링을 켜세요."</string>
+  <string name="change_phone">"상대 기기 변경"</string>
+  <string name="choose_phone">"다른 휴대전화 선택"</string>
+  <string name="dual_off">"기기 전환 꺼짐"</string>
+  <string name="wait_play">"두 휴대전화에서 재생 대기 중"</string>
+  <string name="manage_short">"이어버드 관리"</string>
+  <string name="granted">"허용됨"</string>
+  <string name="denied">"허용 안 됨"</string>
+  <string name="media_control">"미디어 제어"</string>
+  <string name="location">"위치"</string>
+  <string name="on">"켜짐"</string>
+  <string name="off">"꺼짐"</string>
+  <string name="selected">"선택됨"</string>
+  <string name="no_parts">"케이스를 가까이 두고 뚜껑을 열어 주세요"</string>
+  <string name="last_read">"마지막 업데이트"</string>
+  <string name="total">"시스템 전체 잔량"</string>
+  <string name="stop">"모니터링 중지"</string>
+  <string name="start">"모니터링 시작"</string>
+  <string name="media_manage">"미디어 권한 관리"</string>
+  <string name="media_allow">"미디어 제어 허용"</string>
+  <string name="has_access">"이 휴대전화에서 관리할 수 있습니다"</string>
+  <string name="detail_name">"PodsLink · 이어버드 설정"</string>
+  <string name="media_service">"PodsLink · 미디어 제어"</string>
+  <string name="detail_description">"사용자가 누른 후 최대 25초 동안 선택한 이어버드 설정에서 배터리를 읽거나 모드를 선택합니다. 측정값과 결과만 저장합니다."</string>
+  <string name="channel">"이어버드 모니터링"</string>
+  <string name="help">"전환 확인 필요"</string>
+  <string name="stop_short">"중지"</string>
+  <string name="help_title">"AirPods Pro 3 · 전환"</string>
+  <string name="license_error">"라이선스를 불러오지 못했습니다. 소스의 LICENSE와 THIRD_PARTY.md를 확인하세요."</string>
+  <string name="close">"닫기"</string>
+  <string name="mode_pick">"시스템 모드 선택"</string>
+  <string name="cancel">"취소"</string>
+  <string name="system_details">"시스템 이어버드 설정 사용"</string>
+  <string name="access_info">"PodsLink 이어버드 설정 접근 권한을 켜고 돌아와서 다시 누르세요. 누른 후 최대 25초 동안 선택한 기기 화면만 확인합니다. 직접 열 수도 있습니다."</string>
+  <string name="enable_access">"접근 허용"</string>
+  <string name="manual_view">"직접 열기"</string>
+  <string name="confirm_pair">"페어링과 근처 기기 권한을 확인하세요"</string>
+  <string name="tap_settings">"이어버드 옆의 설정 아이콘을 누르세요"</string>
+  <string name="scan_info">"일부 기기는 정확한 위치 권한이 필요합니다. 블루투스 광고에서 배터리와 착용 상태만 읽습니다."</string>
+  <string name="proceed">"계속"</string>
+  <string name="key_format">"16진수 32자리 또는 Base64"</string>
+  <string name="irk">"식별 키 IRK"</string>
+  <string name="enc">"암호화 키 ENC"</string>
+  <string name="key_title">"이어버드 키 입력"</string>
+  <string name="save">"저장"</string>
+  <string name="remove_keys">"저장된 키 삭제"</string>
+  <string name="confirm_delete">"이 휴대전화에 저장된 IRK와 ENC를 삭제할까요? 다음 연결 시 다시 요청합니다."</string>
+  <string name="clear">"삭제"</string>
+  <string name="invalid_key">"16바이트 키를 입력하세요"</string>
+  <string name="one_key">"하나 이상 입력하세요"</string>
+  <string name="save_failed">"저장하지 못했습니다. 다시 시도하세요."</string>
+  <string name="scan_denied">"전체 스캔에는 정확한 위치 권한이 필요합니다. 직접 읽기는 계속 사용할 수 있습니다."</string>
+  <string name="nearby_required">"이어버드를 선택하고 모니터링하려면 근처 기기를 허용하세요."</string>
+  <string name="pair_first">"먼저 블루투스 설정에서 페어링하세요"</string>
+  <string name="bt_device">"블루투스 기기"</string>
+  <string name="choose_pro">"AirPods Pro 3 선택"</string>
+  <string name="choose_peer_first">"먼저 다른 휴대전화를 선택하세요"</string>
+  <string name="choose_pod_first">"먼저 이어버드를 선택하세요"</string>
+  <string name="no_cdm">"컴패니언 기기 관리를 사용할 수 없습니다"</string>
+  <string name="allow_other">"상대 기기가 이미 승인되었습니다"</string>
+  <string name="allow_pod">"이어버드가 이미 승인되었습니다"</string>
+  <string name="permission_error">"권한 설정을 열 수 없습니다"</string>
+  <string name="other_ok">"상대 기기 승인 완료"</string>
+  <string name="pod_ok">"이어버드 승인 완료"</string>
+  <string name="visible_retry">"상대 기기의 블루투스 설정에서 검색을 허용하고 다시 시도하세요."</string>
+  <string name="case_retry">"케이스를 가까이 두고 뚜껑을 열어 다시 시도하세요."</string>
+  <string name="bt_error">"승인을 시작할 수 없습니다. 블루투스 설정을 확인하세요."</string>
+  <string name="hue">"색조"</string>
+  <string name="apply">"적용"</string>
+  <string name="palette_guide">"좌우로 채도를, 위아래로 밝기를 조절합니다"</string>
+  <string name="widget_1_1">"PodsLink · 1×1"</string>
+  <string name="widget_1_2">"PodsLink · 1×2"</string>
+  <string name="widget_1_3">"PodsLink · 1×3"</string>
+  <string name="widget_1_4">"PodsLink · 1×4"</string>
+  <string name="widget_2_1">"PodsLink · 2×1"</string>
+  <string name="widget_3_1">"PodsLink · 3×1"</string>
+  <string name="widget_4_1">"PodsLink · 4×1"</string>
+  <string name="widget_5_1">"PodsLink · 5×1"</string>
+  <string name="widget_2_2">"PodsLink · 2×2"</string>
+  <string name="widget_3_2">"PodsLink · 3×2"</string>
+  <string name="widget_4_2">"PodsLink · 4×2"</string>
+  <string name="widget_5_2">"PodsLink · 5×2"</string>
+  <string name="widget_2_3">"PodsLink · 2×3"</string>
+  <string name="widget_2_4">"PodsLink · 2×4"</string>
+  <string name="widget_3_3">"PodsLink · 3×3"</string>
+  <string name="widget_4_4">"PodsLink · 4×4"</string>
+  <string-array name="status_display">
+    <item>"앱을 열 때 상대 기기를 확인하려면 기기 전환을 켜세요"</item>
+    <item>"상대 기기가 수락하지 않았습니다. 두 기기를 업데이트하고 모니터링을 켜세요."</item>
+    <item>"상대 기기와 연결할 수 없습니다. 서로를 선택하고 양쪽에서 모니터링을 시작하세요."</item>
+    <item>"기기 불일치. IRK를 확인하거나 케이스를 여세요."</item>
+    <item>"착용 정보 없음. 다음 재생까지 스캔을 중지합니다."</item>
+    <item>"일부 키가 없습니다. 다시 시도하거나 직접 입력하세요."</item>
+    <item>"모니터링 불가. 기기가 감지되거나 앱으로 돌아오면 재시도합니다."</item>
+    <item>"연결 실패 · 두 기기를 업데이트하고 모니터링을 켜세요"</item>
+    <item>"추가 스캔을 위해 정확한 위치 권한을 허용하고 위치 기능을 켜세요"</item>
+    <item>"블루투스 설정에서 이어버드를 선택하세요"</item>
+    <item>"연결이 거부되었습니다. 블루투스 설정을 이용하세요."</item>
+    <item>"응답이 없어 자동으로 가져오지 않습니다"</item>
+    <item>"블루투스 설정에서 직접 연결하세요"</item>
+    <item>"확인되지 않았습니다. 다시 시도하거나 이어버드 줄기를 길게 누르세요."</item>
+    <item>"이어버드 신호 대기 중. 근처에서 케이스를 여세요."</item>
+    <item>"상대 기기가 연결을 해제하지 못했습니다. 블루투스 설정을 이용하세요."</item>
+    <item>"일시 정지가 불가능해 연결을 유지합니다"</item>
+    <item>"응답 없음. 버전, 페어링, 모니터링을 확인하세요."</item>
+    <item>"기기 감지 사용 불가. 부팅 시 복원은 유지됩니다."</item>
+    <item>"전환 실패. 블루투스 설정에서 다시 연결하세요."</item>
+    <item>"응답이 없습니다. 다시 연결하고 시도하세요."</item>
+    <item>"블루투스를 사용할 수 없습니다. 설정을 여세요."</item>
+    <item>"전환 미완료. 반복 요청을 중지했습니다."</item>
+    <item>"인식 가능한 이어버드 또는 케이스 광고 없음"</item>
+    <item>"검색 불가. 블루투스와 근처 기기 권한을 확인하세요."</item>
+    <item>"주변 Pro 3 신호 1개 확인됨"</item>
+    <item>"상대 기기를 확인할 수 없습니다. 이 기기에 연결을 누르세요."</item>
+    <item>"시간이 초과되었습니다. 블루투스 설정에서 이어버드를 선택하세요."</item>
+    <item>"일시 정지가 확인되지 않아 연결을 유지합니다"</item>
+    <item>"재연결 실패. 블루투스 설정을 여세요."</item>
+    <item>"연결됨. 배터리와 모드 알림 등록 중…"</item>
+    <item>"블루투스 준비 중. 설정에서 연결하세요."</item>
+    <item>"확인되지 않아 다음 재생을 기다립니다"</item>
+    <item>"ENC가 없어 케이스를 식별할 수 없습니다"</item>
+    <item>"비슷한 기기가 여러 개여서 확인되지 않은 값은 제외했습니다"</item>
+    <item>"주변 검색 중. 케이스를 가까이 두고 여세요."</item>
+    <item>"상대 기기가 통화 또는 전환 중입니다"</item>
+    <item>"연결 시간 초과. 블루투스 설정을 이용하세요."</item>
+    <item>"블루투스 또는 재생 대기 중"</item>
+    <item>"제어 연결됨. 응답 대기 중…"</item>
+    <item>"요청 만료. 모드를 다시 선택하세요."</item>
+    <item>"대기 중 · 재생 또는 점검 시 연결"</item>
+    <item>"전환 중입니다. 잠시 후 확인하세요."</item>
+    <item>"주변에 같은 모델이 여러 개 있습니다. 확인 대기 중입니다."</item>
+    <item>"백그라운드 복원 제한됨. PodsLink를 여세요."</item>
+    <item>"선택했지만 모드는 확인되지 않았습니다"</item>
+    <item>"확인이 필요합니다. 이 기기에 연결을 누르세요."</item>
+    <item>"연결되지 않았습니다. 이 기기에 연결을 누르세요."</item>
+    <item>"전환 실패. 이 기기로 돌아왔습니다."</item>
+    <item>"전송 실패. 제어 연결을 다시 확인하세요."</item>
+    <item>"기기 전환 중 모드 변경 취소됨"</item>
+    <item>"이어버드 및 권한 확인 중…"</item>
+    <item>"연결됨 · 같은 이어버드 ·"</item>
+    <item>"개별 배터리 정보 수신됨"</item>
+    <item>"대기 중 · 배터리 스캔 중지"</item>
+    <item>"시스템 설정에 해당 모드가 없습니다"</item>
+    <item>"상대 기기를 먼저 선택하세요"</item>
+    <item>"다른 기기에서 재생 중이라 연결을 유지합니다"</item>
+    <item>"클래식 블루투스 제어 사용 불가"</item>
+    <item>"준비 완료 · 양방향 블루투스 연결"</item>
+    <item>"인식할 수 있는 표준 배터리 정보 없음"</item>
+    <item>"선택한 이어버드 설정 화면을 찾을 수 없습니다"</item>
+    <item>"설정에서 개별 배터리 정보 확인됨"</item>
+    <item>"설정에서 전체 배터리 정보 확인됨"</item>
+    <item>"이어버드를 연결하면 듣기 모드를 사용할 수 있습니다"</item>
+    <item>"페어링된 이어버드에 키 요청 중"</item>
+    <item>"건 · Pro 3"</item>
+    <item>"케이스 형식 또는 기기 확인 실패"</item>
+    <item>"기기 전환으로 스캔 중지"</item>
+    <item>"시스템 설정에 배터리 정보가 없습니다"</item>
+    <item>"사용 여부 확인 중…"</item>
+    <item>"다른 기기에 전환 요청 중…"</item>
+    <item>"두 기기에서 선택한 이어버드가 다릅니다"</item>
+    <item>"자동 연결 해제 거부됨"</item>
+    <item>"이어버드 제어 연결 중…"</item>
+    <item>"스캔 미완료. 다시 시도하세요."</item>
+    <item>"페어링된 이어버드 신호 확인됨"</item>
+    <item>"시스템에서 배터리 읽기 거부"</item>
+    <item>"이어버드가 표준 배터리 연결을 제공하지 않습니다"</item>
+    <item>"연결을 직접 확인하세요"</item>
+    <item>"요청 수락됨. 전환 중…"</item>
+    <item>"블루투스 사용 중입니다. 잠시 후 다시 시도하세요."</item>
+    <item>"상대 기기에 연결 중…"</item>
+    <item>"식별 키 IRK ·"</item>
+    <item>"암호화 키 ENC ·"</item>
+    <item>"저장된 키 삭제됨"</item>
+    <item>"이어버드 키 저장됨"</item>
+    <item>"표준 배터리 서비스 읽는 중"</item>
+    <item>"배터리 서비스를 찾을 수 없습니다"</item>
+    <item>"이어버드 연결 대기 중…"</item>
+    <item>"전환 준비 중…"</item>
+    <item>"제어 연결 해제됨"</item>
+    <item>" 준비 완료. 모드를 선택하세요."</item>
+    <item>"선택한 이어버드가 다릅니다"</item>
+    <item>"배터리 정보 대기 중"</item>
+    <item>"다시 검색하기까지 약"</item>
+    <item>"초 남음"</item>
+    <item>"저전력 배터리 스캔 중"</item>
+    <item>"스캔 사용 불가 ("</item>
+    <item>"표준 배터리 서비스 사용 불가"</item>
+    <item>"시스템 확인됨 ·"</item>
+    <item>"통화 중에는 전환을 일시 중지합니다"</item>
+    <item>"이 기기에서 이어버드 연결 해제됨"</item>
+    <item>"연결 해제 시간 초과"</item>
+    <item>"주변 검색 기록 없음"</item>
+    <item>"표준 배터리 정보 없음"</item>
+    <item>"입력한 키 저장됨"</item>
+    <item>"모드 확인 중…"</item>
+    <item>"제어 연결 실패"</item>
+    <item>"이 기기에 키를 저장할 수 없습니다"</item>
+    <item>"직접 연결 대기 중 ·"</item>
+    <item>"상대 기기에 다시 연결 중"</item>
+    <item>"Apple 광고"</item>
+    <item>"케이스 배터리 복호화 완료"</item>
+    <item>"표준 배터리 읽기 시간 초과"</item>
+    <item>"현재 출력 유지"</item>
+    <item>"이 기기에 연결됨"</item>
+    <item>"이 기기에 연결 중…"</item>
+    <item>"연결 취소됨"</item>
+    <item>"전환 취소됨"</item>
+    <item>"이어버드 다시 연결 중…"</item>
+    <item>"이어버드 확인됨 ·"</item>
+    <item>"확인 대기 중…"</item>
+    <item>"두 키 모두 저장됨"</item>
+    <item>"이 기기에 연결되지 않음"</item>
+    <item>"· 한 번 더 시도합니다"</item>
+    <item>"· 요청 만료"</item>
+    <item>"자동 복원 ·"</item>
+    <item>"상대 기기 연결 안 됨"</item>
+    <item>"건 · 복호화"</item>
+    <item>"표준 배터리 정보 수신됨"</item>
+    <item>"선택한 이어버드가 변경되었습니다"</item>
+    <item>"· 전송 실패 · "</item>
+    <item>"이어버드 연결 대기 중"</item>
+    <item>"관리 권한 없음"</item>
+    <item>"기타 형식"</item>
+    <item>"). 잠시 후 다시 시도하세요."</item>
+    <item>"충전 상태 알 수 없음"</item>
+    <item>"상대 기기 비활성화"</item>
+    <item>"이어버드 모니터링 중"</item>
+    <item>"블루투스 꺼짐"</item>
+    <item>"관리 허용"</item>
+    <item>"미디어 허용"</item>
+    <item>"미디어 권한 없음"</item>
+    <item>"상대 기기에 연결됨"</item>
+    <item>"케이스 후보"</item>
+    <item>"직접 연결"</item>
+    <item>"최적화 충전"</item>
+    <item>"아직 정보 없음"</item>
+    <item>"시스템 캐시"</item>
+    <item>"시스템 설정"</item>
+    <item>"이어버드 직접 읽기"</item>
+    <item>"암호화된 광고"</item>
+    <item>"광고 추정값"</item>
+    <item>"이전 ·"</item>
+    <item>"저장됨"</item>
+    <item>"없음"</item>
+    <item>"적응형"</item>
+    <item>"충전 중"</item>
+    <item>"충전 안 함"</item>
+    <item>"소음 차단"</item>
+    <item>"주변음"</item>
+    <item>"꺼짐"</item>
+    <item>"알 수 없음"</item>
+    <item>"건"</item>
+  </string-array>
+</resources>

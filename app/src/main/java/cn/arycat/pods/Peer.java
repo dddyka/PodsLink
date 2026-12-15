@@ -39,8 +39,13 @@ final class Peer implements Handoff.Link {
   private final Set<Closeable> owned = ConcurrentHashMap.newKeySet();
   private final List<Channel> links = new ArrayList<>();
   private volatile boolean closed;
-  private boolean dialing;
-  private int attempts;
+  private boolean dialing, listening;
+  private static final long IDLE_MS = 75_000;
+  private final Runnable idle = this::park;
+  private int responding;
+  private long lastUse;
+  private boolean inspecting;
+  private int remoteFlags;
   private long serial = 1;
   private Pending pending;
   private Ticket awaiting, issuing;
@@ -52,7 +57,8 @@ final class Peer implements Handoff.Link {
     final long id = serial++;
     final Consumer<Integer> result;
     BooleanSupplier valid = () -> true;
-    boolean sent, checking;
+    boolean sent, checking, contacted;
+    int tries;
     Channel session;
 
     Pending(int op, Consumer<Integer> cb) {
@@ -79,6 +85,7 @@ final class Peer implements Handoff.Link {
     void send(int op, long id, int value) {
       if (dead || closed) return;
       writes++;
+      touch();
       Message msg = new Message(op, id, pod, value);
       // Only writes are serialized. Reading must continue during playback, release and
       // confirmation.
@@ -133,10 +140,43 @@ final class Peer implements Handoff.Link {
     this.local = local;
   }
 
+  public boolean online() {
+    return !links.isEmpty();
+  }
+
   void start() {
+    if (closed || listening) return;
+    listening = true;
     io.execute(this::listen);
-    status("正在建立双机连接…");
-    main.postDelayed(dial, ThreadLocalRandom.current().nextInt(100, 650));
+    status("双机待机 · 播放或自检时连接");
+  }
+
+  private void touch() {
+    lastUse = SystemClock.elapsedRealtime();
+    if (!closed && !main.hasCallbacks(idle)) main.postDelayed(idle, IDLE_MS);
+  }
+
+  private void park() {
+    if (closed || links.isEmpty()) return;
+    long left = IDLE_MS - (SystemClock.elapsedRealtime() - lastUse);
+    if (left > 0) {
+      main.postDelayed(idle, left);
+      return;
+    }
+    if (pending != null
+        || issuing != null
+        || awaiting != null
+        || responding > 0
+        || links.stream().anyMatch(c -> c.writes != 0)) {
+      touch();
+      return;
+    }
+    for (Channel c : links) {
+      c.dead = true;
+      io.execute(() -> drop(c.socket));
+    }
+    links.clear();
+    status("双机待机 · 播放或自检时连接");
   }
 
   private void status(String s) {
@@ -180,10 +220,18 @@ final class Peer implements Handoff.Link {
           io.execute(() -> runSocket(s, false));
         }
       } catch (Exception e) {
+        if (delay > 120) {
+          main.post(
+              () -> {
+                listening = false;
+                status("双机监听暂不可用，设备出现或返回应用时重试");
+              });
+          return;
+        }
         if (!closed)
           try {
             Thread.sleep(1000L * delay);
-            delay = Math.min(60, delay * 2);
+            delay *= 3;
           } catch (InterruptedException stop) {
             return;
           }
@@ -206,7 +254,17 @@ final class Peer implements Handoff.Link {
   private final Runnable dial = this::connect;
 
   private void connect() {
-    if (closed || dialing || !links.isEmpty()) return;
+    if (closed
+        || dialing
+        || !links.isEmpty()
+        || pending == null
+        || pending.sent
+        || pending.tries >= 2) return;
+    if (!pending.valid.getAsBoolean()) {
+      complete(BUSY);
+      return;
+    }
+    pending.tries++;
     dialing = true;
     main.removeCallbacks(dial);
     io.execute(
@@ -260,27 +318,21 @@ final class Peer implements Handoff.Link {
   private void retry() {
     if (closed || dialing || !links.isEmpty()) return;
     main.removeCallbacks(dial);
-    if (pending != null && !pending.sent) {
-      main.postDelayed(dial, 650);
-      return;
-    }
-    // No heartbeat and no alarm. A route, player, ACL or UI event can reconnect immediately.
-    int[] waits = {5, 18, 60, 180, 300};
-    if (attempts < waits.length) main.postDelayed(dial, waits[attempts++] * 1000L);
+    if (pending == null || pending.sent) return;
+    if (pending.tries < 2) main.postDelayed(dial, 700);
+    else complete(pending.contacted ? UNAVAILABLE : NO_CONTACT);
   }
 
   void appeared() {
     if (closed) return;
-    if (links.isEmpty()) {
-      attempts = 0;
-      connect();
-    } else pump();
+    if (!listening && adapter != null) start();
+    if (pending != null) pump();
   }
 
   private void joined(Channel c, boolean outbound) {
     if (closed) return;
     if (outbound) dialing = false;
-    attempts = 0;
+    touch();
     main.removeCallbacks(dial);
     links.add(c);
     links.sort((a, b) -> Long.compare(b.rank, a.rank));
@@ -323,9 +375,24 @@ final class Peer implements Handoff.Link {
       }
     }
     if (links.isEmpty()) {
-      status("对端连接中断 · 正在恢复");
+      status(pending == null ? "双机待机 · 播放或自检时连接" : "正在重新联系对端");
       retry();
     } else pump();
+  }
+
+  public void inspect(Consumer<Integer> result) {
+    if (closed || pending != null) {
+      result.accept(BUSY);
+      return;
+    }
+    inspecting = true;
+    request(
+        pod,
+        CHECK,
+        code -> {
+          inspecting = false;
+          result.accept(code == READY && (remoteFlags & (4 | 8)) != 0 ? OCCUPIED : code);
+        });
   }
 
   void check() {
@@ -369,7 +436,7 @@ final class Peer implements Handoff.Link {
       cb.accept(WRONG_DEVICE);
       return;
     }
-    if (pending != null && pending.type == CHECK && op != CHECK) pending = null;
+    if (pending != null && pending.type == CHECK && op != CHECK) complete(BUSY);
     if (closed || pending != null) {
       cb.accept(BUSY);
       return;
@@ -378,9 +445,9 @@ final class Peer implements Handoff.Link {
     p.valid = valid;
     main.postDelayed(
         () -> {
-          if (!closed && pending == p && !p.sent) complete(UNAVAILABLE);
+          if (!closed && pending == p && !p.sent) complete(p.contacted ? UNAVAILABLE : NO_CONTACT);
         },
-        12500);
+        op == TAKE || inspecting ? 4500 : 8500);
     pump();
   }
 
@@ -392,6 +459,7 @@ final class Peer implements Handoff.Link {
       return;
     }
     Channel c = p.session = links.get(0);
+    p.contacted = true;
     if (p.type == CHECK || SystemClock.elapsedRealtime() - c.seen >= 60000) {
       p.checking = true;
       c.send(CHECK, p.id, 0);
@@ -426,16 +494,29 @@ final class Peer implements Handoff.Link {
   private void complete(int code) {
     Pending p = pending;
     pending = null;
+    main.removeCallbacks(dial);
     p.result.accept(code);
     if (!closed && links.size() > 1) main.postDelayed(this::prune, 1800);
   }
 
   private void receive(Channel c, Message m) {
     if (closed || c.dead) return;
+    touch();
     c.seen = SystemClock.elapsedRealtime();
     boolean same = pod.equals(m.address());
     if (m.type() == CHECK) {
-      c.send(STATUS, m.id(), same ? local.getAsInt() : 0);
+      c.send(
+          STATUS,
+          m.id(),
+          same
+              ? local.getAsInt()
+                  | (pending != null && (pending.type != CHECK || inspecting)
+                          || awaiting != null
+                          || issuing != null
+                          || responding > 0
+                      ? 8
+                      : 0)
+              : 0);
       return;
     }
     if (m.type() == STATUS || m.type() == REPLY) {
@@ -447,6 +528,7 @@ final class Peer implements Handoff.Link {
       }
       if (m.type() == STATUS && p.checking) {
         p.checking = false;
+        remoteFlags = m.value();
         status(
             "对端在线 · 同一副耳机 · "
                 + ((m.value() & 1) != 0 ? "已授权管理" : "缺少耳机授权")
@@ -483,6 +565,7 @@ final class Peer implements Handoff.Link {
       c.send(REPLY, m.id(), BUSY);
       return;
     }
+    responding++;
     Runnable release = wake.get();
     Consumer<Integer> respond =
         code -> {
@@ -502,6 +585,7 @@ final class Peer implements Handoff.Link {
             }
             c.send(REPLY, m.id(), code);
           } finally {
+            responding--;
             release.run();
           }
         };
@@ -518,6 +602,7 @@ final class Peer implements Handoff.Link {
 
   public void close() {
     closed = true;
+    main.removeCallbacks(idle);
     main.removeCallbacks(dial);
     for (Closeable c : owned) drop(c);
     clock.shutdownNow();

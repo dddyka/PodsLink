@@ -1,0 +1,333 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="app_name">"PodsLink 17"</string>
+  <string name="brand">"PodsLink"</string>
+  <string name="back">"戻る"</string>
+  <string name="buds">"イヤホン"</string>
+  <string name="dual">"切り替え"</string>
+  <string name="settings">"設定"</string>
+  <string name="details">"詳細"</string>
+  <string name="left">"左耳"</string>
+  <string name="right">"右耳"</string>
+  <string name="case_part">"ケース"</string>
+  <string name="left_short">"左"</string>
+  <string name="right_short">"右"</string>
+  <string name="case_short">"箱"</string>
+  <string name="take">"この端末に接続"</string>
+  <string name="give">"もう一台に切替"</string>
+  <string name="refresh">"電池を更新"</string>
+  <string name="ambient_short">"外部音"</string>
+  <string name="listening">"リスニングモード"</string>
+  <string name="other_phone">"もう一台の端末"</string>
+  <string name="transfer_auto">"もう一台で再生が始まると切り替える"</string>
+  <string name="switching">"切り替え状況"</string>
+  <string name="check">"接続と権限を確認"</string>
+  <string name="device_access">"デバイスとバックグラウンド"</string>
+  <string name="diagnostics">"接続診断"</string>
+  <string name="control">"接続と再生"</string>
+  <string name="wear_media">"装着検出と再生"</string>
+  <string name="personalize">"カスタマイズ"</string>
+  <string name="widgets">"ウィジェット"</string>
+  <string name="interface_color">"アプリの色"</string>
+  <string name="about">"このアプリについて"</string>
+  <string name="manage_buds">"イヤホン管理を許可"</string>
+  <string name="pair_peer">"相手端末の検出時に監視を再開"</string>
+  <string name="background">"バックグラウンド監視"</string>
+  <string name="background_auto">"バックグラウンドで自動接続"</string>
+  <string name="auto_open">"起動時に未使用のイヤホンに接続"</string>
+  <string name="restore">"再起動後に監視を再開"</string>
+  <string name="background_hint">"イヤホンの検出時や再生開始時に接続します。端末間の切り替えは個別に設定できます。"</string>
+  <string name="system">"システム権限"</string>
+  <string name="scan_permission">"詳細な Bluetooth スキャン"</string>
+  <string name="bt_settings">"Bluetooth 設定"</string>
+  <string name="app_settings">"アプリのシステム設定"</string>
+  <string name="pause">"片耳を外したら一時停止"</string>
+  <string name="resume">"装着し直したら再生"</string>
+  <string name="media_hint">"通知へのアクセスを許可すると、対応プレーヤーを操作できます。耳から外して停止した再生だけを2分以内に再開します。"</string>
+  <string name="inspect">"端末のチェック"</string>
+  <string name="diag_battery">"バッテリーとモード"</string>
+  <string name="system_read">"システム設定から電池残量を取得"</string>
+  <string name="near">"周辺を12秒間スキャン"</string>
+  <string name="recheck">"制御接続を再試行"</string>
+  <string name="system_mode">"システム設定でモード変更"</string>
+  <string name="keys">"ブロードキャスト鍵"</string>
+  <string name="get_keys">"イヤホンから鍵を取得"</string>
+  <string name="enter_keys">"IRK / ENC を手動入力"</string>
+  <string name="widget_size">"ホーム画面に追加"</string>
+  <string name="widget_guide">"サイズを選んで追加します。列数 × 行数で、1×3 は縦、3×1 は横です。"</string>
+  <string name="widget_color">"ウィジェットの色"</string>
+  <string name="widget_hint">"長押しでサイズを変更できます。小型では点が前回の値、ϟ が充電中を示します。タップで詳細を表示します。"</string>
+  <string name="widget_manual">"ホーム画面を長押しし、ウィジェットから PodsLink を選んでください。"</string>
+  <string name="widget_desc">"左右のイヤホンとケースの電池残量と充電状態"</string>
+  <string name="about_text">"0.5.4 ベータ版 · Android 17\nAI 支援で開発した独立プロジェクトです。第三者の部品を含みます。"</string>
+  <string name="license">"ライセンスとソース"</string>
+  <string name="license_text">"GPL 第3版のみに従って利用、変更、再配布できます。法令の範囲内で無保証です。第三者のライセンスは維持されます。ソースは APK に同梱の別ファイルです。"</string>
+  <string name="third_party">"第三者ライセンス"</string>
+  <string name="battery_details">"バッテリー詳細"</string>
+  <string name="language">"言語"</string>
+  <string name="system_default">"システムに合わせる"</string>
+  <string name="no_device">"未選択"</string>
+  <string name="connected">"この端末に接続中"</string>
+  <string name="waiting">"イヤホンの接続待ち"</string>
+  <string name="offline">"監視オフ"</string>
+  <string name="previous">"前回"</string>
+  <string name="select_buds">"イヤホンを選択"</string>
+  <string name="connected_short">"接続済み"</string>
+  <string name="first_setup">"Bluetooth 設定でペアリングし、イヤホンを選んで監視を開始してください。"</string>
+  <string name="need_access">"自動接続にはイヤホン管理の許可が必要です。"</string>
+  <string name="need_monitor">"バックグラウンド監視を開始してください"</string>
+  <string name="bg_ready">"バックグラウンド監視中"</string>
+  <string name="dual_hint">"端末同士をペアリングし、両方で同じイヤホンと相手端末を選び、監視を開始します。"</string>
+  <string name="change_phone">"相手端末を変更"</string>
+  <string name="choose_phone">"相手端末を選択"</string>
+  <string name="dual_off">"端末切り替えはオフです"</string>
+  <string name="wait_play">"いずれかの端末で再生待ち"</string>
+  <string name="manage_short">"イヤホン管理"</string>
+  <string name="granted">"許可済み"</string>
+  <string name="denied">"未許可"</string>
+  <string name="media_control">"メディア制御"</string>
+  <string name="location">"位置情報"</string>
+  <string name="on">"オン"</string>
+  <string name="off">"オフ"</string>
+  <string name="selected">"選択中"</string>
+  <string name="no_parts">"ケースを近づけて蓋を開けてください"</string>
+  <string name="last_read">"最終更新"</string>
+  <string name="total">"システムの残量"</string>
+  <string name="stop">"監視を停止"</string>
+  <string name="start">"監視を開始"</string>
+  <string name="media_manage">"メディア権限の管理"</string>
+  <string name="media_allow">"メディア制御を許可"</string>
+  <string name="has_access">"この端末で管理できます"</string>
+  <string name="detail_name">"PodsLink · イヤホン設定"</string>
+  <string name="media_service">"PodsLink · 再生制御"</string>
+  <string name="detail_description">"操作後の最大25秒間、選択したイヤホンの設定画面で電池残量の取得またはモード選択を行います。測定値と結果だけを保存します。"</string>
+  <string name="channel">"イヤホン監視"</string>
+  <string name="help">"切り替えの確認"</string>
+  <string name="stop_short">"停止"</string>
+  <string name="help_title">"AirPods Pro 3 · 切り替え"</string>
+  <string name="license_error">"ライセンスを読み込めません。ソースの LICENSE と THIRD_PARTY.md をご確認ください。"</string>
+  <string name="close">"閉じる"</string>
+  <string name="mode_pick">"システムのモードを選択"</string>
+  <string name="cancel">"キャンセル"</string>
+  <string name="system_details">"システムのイヤホン設定を使用"</string>
+  <string name="access_info">"PodsLink のイヤホン設定を有効にして、戻って再度タップしてください。操作後最大25秒間、指定したイヤホンの画面のみを確認します。手動でも開けます。"</string>
+  <string name="enable_access">"アクセスを許可"</string>
+  <string name="manual_view">"手動で開く"</string>
+  <string name="confirm_pair">"ペアリングと付近のデバイスの権限を確認してください"</string>
+  <string name="tap_settings">"イヤホンの横の設定アイコンをタップしてください"</string>
+  <string name="scan_info">"端末によっては受信に正確な位置情報の権限が必要です。Bluetooth 広告から電池残量と装着状態を読み取ります。"</string>
+  <string name="proceed">"続ける"</string>
+  <string name="key_format">"16進数32桁または Base64"</string>
+  <string name="irk">"識別鍵 IRK"</string>
+  <string name="enc">"暗号鍵 ENC"</string>
+  <string name="key_title">"イヤホンの鍵を入力"</string>
+  <string name="save">"保存"</string>
+  <string name="remove_keys">"保存した鍵を削除"</string>
+  <string name="confirm_delete">"この端末に保存した IRK と ENC を削除しますか？次回接続時に再取得します。"</string>
+  <string name="clear">"削除"</string>
+  <string name="invalid_key">"16 バイトの鍵を入力してください"</string>
+  <string name="one_key">"少なくとも1つ入力してください"</string>
+  <string name="save_failed">"保存できません。再試行してください。"</string>
+  <string name="scan_denied">"詳細スキャンには正確な位置情報の権限が必要です。直接取得は引き続き利用できます。"</string>
+  <string name="nearby_required">"選択と監視には付近のデバイスへのアクセスを許可してください。"</string>
+  <string name="pair_first">"先に Bluetooth 設定でペアリングしてください"</string>
+  <string name="bt_device">"Bluetooth デバイス"</string>
+  <string name="choose_pro">"AirPods Pro 3 を選択"</string>
+  <string name="choose_peer_first">"先に相手端末を選択してください"</string>
+  <string name="choose_pod_first">"先にイヤホンを選択してください"</string>
+  <string name="no_cdm">"コンパニオンデバイス管理を利用できません"</string>
+  <string name="allow_other">"相手端末は許可済みです"</string>
+  <string name="allow_pod">"イヤホンは許可済みです"</string>
+  <string name="permission_error">"権限の設定を開けません"</string>
+  <string name="other_ok">"相手端末を許可しました"</string>
+  <string name="pod_ok">"イヤホンを許可しました"</string>
+  <string name="visible_retry">"相手端末の Bluetooth 設定で検出可能にして再試行してください。"</string>
+  <string name="case_retry">"ケースを近づけ、蓋を開けて再試行してください。"</string>
+  <string name="bt_error">"許可を開始できません。Bluetooth 設定を確認してください。"</string>
+  <string name="hue">"色相"</string>
+  <string name="apply">"適用"</string>
+  <string name="palette_guide">"左右で彩度、上下で明度を調整します"</string>
+  <string name="widget_1_1">"PodsLink · 1×1"</string>
+  <string name="widget_1_2">"PodsLink · 1×2"</string>
+  <string name="widget_1_3">"PodsLink · 1×3"</string>
+  <string name="widget_1_4">"PodsLink · 1×4"</string>
+  <string name="widget_2_1">"PodsLink · 2×1"</string>
+  <string name="widget_3_1">"PodsLink · 3×1"</string>
+  <string name="widget_4_1">"PodsLink · 4×1"</string>
+  <string name="widget_5_1">"PodsLink · 5×1"</string>
+  <string name="widget_2_2">"PodsLink · 2×2"</string>
+  <string name="widget_3_2">"PodsLink · 3×2"</string>
+  <string name="widget_4_2">"PodsLink · 4×2"</string>
+  <string name="widget_5_2">"PodsLink · 5×2"</string>
+  <string name="widget_2_3">"PodsLink · 2×3"</string>
+  <string name="widget_2_4">"PodsLink · 2×4"</string>
+  <string name="widget_3_3">"PodsLink · 3×3"</string>
+  <string name="widget_4_4">"PodsLink · 4×4"</string>
+  <string-array name="status_display">
+    <item>"起動時に空き状態を確認するには端末切り替えを有効にしてください"</item>
+    <item>"切り替え未承認。両端末を更新し監視を開始してください。"</item>
+    <item>"相手端末と通信できません。互いを選択し、両方で監視を開始してください。"</item>
+    <item>"識別情報不一致。IRK の確認またはケースを開いてください。"</item>
+    <item>"装着データなし。次回の再生までスキャンを停止します。"</item>
+    <item>"未取得の鍵があります。再試行または手動入力してください。"</item>
+    <item>"監視を利用できません。端末の検出時またはアプリに戻ると再試行します。"</item>
+    <item>"相手端末が見つかりません。両端末の更新と監視を確認してください。"</item>
+    <item>"追加の読み取りには正確な位置情報の権限と位置情報の有効化が必要です"</item>
+    <item>"Bluetooth 設定でイヤホンを選択してください"</item>
+    <item>"接続を拒否されました。Bluetooth 設定をご利用ください。"</item>
+    <item>"受信確認がないため自動で取り戻しません"</item>
+    <item>"Bluetooth 設定で手動接続してください"</item>
+    <item>"未確認です。再試行するか軸を長押ししてください。"</item>
+    <item>"イヤホンの信号待ち。近くでケースを開けてください。"</item>
+    <item>"相手端末で切断できません。Bluetooth 設定をご利用ください。"</item>
+    <item>"一時停止できないため接続を維持しました"</item>
+    <item>"応答なし。バージョン、ペアリング、監視をご確認ください。"</item>
+    <item>"端末の検出は利用できません。起動時の復帰は有効です。"</item>
+    <item>"切り替え失敗。Bluetooth 設定で再接続してください。"</item>
+    <item>"応答がありません。再接続してお試しください。"</item>
+    <item>"Bluetooth が利用できません。設定を開いてください。"</item>
+    <item>"切り替えが完了せず再要求を停止しました"</item>
+    <item>"認識できるイヤホンやケースの広告なし"</item>
+    <item>"スキャンできません。Bluetooth と付近のデバイス権限をご確認ください。"</item>
+    <item>"近くの Pro 3 信号を1つ検出しました"</item>
+    <item>"空き状態を確認できません。この端末に接続をタップしてください。"</item>
+    <item>"時間切れです。Bluetooth 設定でイヤホンを選択してください。"</item>
+    <item>"一時停止が未確認のため接続を維持しました"</item>
+    <item>"再接続失敗。Bluetooth 設定を開いてください。"</item>
+    <item>"接続済み。電池とモードの通知を登録中…"</item>
+    <item>"Bluetooth 準備中。設定から接続できます。"</item>
+    <item>"未確認のため次の再生を待ちます"</item>
+    <item>"ENC がないためケースを識別できません"</item>
+    <item>"類似の端末が複数あるため未確認の推定値を除外しました"</item>
+    <item>"周辺スキャン中。ケースを近づけて開けてください。"</item>
+    <item>"相手端末は通話中または切り替え中です"</item>
+    <item>"接続がタイムアウトしました。Bluetooth 設定をご利用ください。"</item>
+    <item>"Bluetooth または再生待ち"</item>
+    <item>"制御接続済み。応答待ち…"</item>
+    <item>"期限切れです。再度モードを選択してください。"</item>
+    <item>"待機中 · 再生または確認時に接続"</item>
+    <item>"切り替え中です。後で確認してください。"</item>
+    <item>"同じモデルを複数検出。確認待ちです。"</item>
+    <item>"復帰が制限されています。PodsLink を開いてください。"</item>
+    <item>"選択済みですがモード未確認です"</item>
+    <item>"確認が必要です。「この端末に接続」をタップしてください。"</item>
+    <item>"未接続です。この端末に接続をタップしてください。"</item>
+    <item>"切り替え失敗。この端末に再接続しました。"</item>
+    <item>"送信失敗。制御接続を再確認してください。"</item>
+    <item>"切り替え中のためモード変更を中止しました"</item>
+    <item>"イヤホンと権限を確認中…"</item>
+    <item>"オンライン · 同じイヤホン ·"</item>
+    <item>"個別の残量を取得しました"</item>
+    <item>"待機中 · 残量スキャン停止"</item>
+    <item>"システム設定に対応するモードがありません"</item>
+    <item>"先に相手端末を選択してください"</item>
+    <item>"相手端末で再生中のため、接続を維持しました"</item>
+    <item>"従来の Bluetooth 制御を利用できません"</item>
+    <item>"準備完了 · Bluetooth 双方向接続"</item>
+    <item>"標準の電池データを認識できません"</item>
+    <item>"指定したイヤホン設定が見つかりません"</item>
+    <item>"設定から個別の残量を取得しました"</item>
+    <item>"設定から全体の残量を取得しました"</item>
+    <item>"イヤホンを接続してモードを確認できます"</item>
+    <item>"ペアリングしたイヤホンに鍵を要求中"</item>
+    <item>"件 · Pro 3"</item>
+    <item>"ケースの形式または識別に失敗しました"</item>
+    <item>"切り替えのためスキャン停止"</item>
+    <item>"システム設定に残量表示がありません"</item>
+    <item>"使用中か確認中…"</item>
+    <item>"相手端末に切り替えを依頼中…"</item>
+    <item>"両端末で異なるイヤホンが選択されています"</item>
+    <item>"自動切断は許可されていません"</item>
+    <item>"制御接続を開始中…"</item>
+    <item>"スキャン未完了。再試行してください。"</item>
+    <item>"ペアリング済みのイヤホンを検出しました"</item>
+    <item>"システムが読み取りを拒否しました"</item>
+    <item>"イヤホンが標準バッテリー接続に未対応です"</item>
+    <item>"手動で接続を確認してください"</item>
+    <item>"承認されました。切り替え中…"</item>
+    <item>"Bluetooth は使用中です。後で再試行してください。"</item>
+    <item>"相手端末に接続中…"</item>
+    <item>"識別鍵 IRK ·"</item>
+    <item>"暗号鍵 ENC ·"</item>
+    <item>"保存済みの鍵を削除しました"</item>
+    <item>"イヤホンから鍵を取得しました"</item>
+    <item>"標準バッテリーサービスを確認中"</item>
+    <item>"バッテリーサービスが見つかりません"</item>
+    <item>"イヤホンの接続待ち…"</item>
+    <item>"切り替え準備中…"</item>
+    <item>"制御接続が切れました"</item>
+    <item>"を確認しました。モードを選択してください。"</item>
+    <item>"選択したイヤホンが異なります"</item>
+    <item>"電池残量を取得中"</item>
+    <item>"再スキャンまで約"</item>
+    <item>"秒"</item>
+    <item>"省電力で残量スキャン中"</item>
+    <item>"スキャンできません（"</item>
+    <item>"標準バッテリーサービスなし"</item>
+    <item>"システムで確認済み ·"</item>
+    <item>"通話中は切り替えを停止します"</item>
+    <item>"この端末から切断しました"</item>
+    <item>"切断がタイムアウトしました"</item>
+    <item>"周辺スキャンは未実行です"</item>
+    <item>"標準の電池データなし"</item>
+    <item>"入力した鍵を保存しました"</item>
+    <item>"モード確認中…"</item>
+    <item>"制御接続に失敗しました"</item>
+    <item>"この端末に鍵を保存できません"</item>
+    <item>"直接接続待ち ·"</item>
+    <item>"相手端末に再接続中"</item>
+    <item>"Apple 広告"</item>
+    <item>"ケースの電池残量を復号しました"</item>
+    <item>"標準バッテリー読み取りの時間切れ"</item>
+    <item>"現在の出力を維持しました"</item>
+    <item>"この端末に接続済み"</item>
+    <item>"この端末に接続中…"</item>
+    <item>"接続をキャンセルしました"</item>
+    <item>"切り替えをキャンセルしました"</item>
+    <item>"イヤホンに再接続中…"</item>
+    <item>"イヤホンで確認済み ·"</item>
+    <item>"確認待ち…"</item>
+    <item>"両方の鍵を保存しました"</item>
+    <item>"この端末に未接続です"</item>
+    <item>"· 再試行します"</item>
+    <item>"· 期限切れ"</item>
+    <item>"自動復帰 ·"</item>
+    <item>"相手端末は未接続"</item>
+    <item>"件 · 復号済み"</item>
+    <item>"標準バッテリー残量を取得しました"</item>
+    <item>"選択したイヤホンが変更されました"</item>
+    <item>"· 送信失敗 · "</item>
+    <item>"イヤホンの接続待ち"</item>
+    <item>"管理許可なし"</item>
+    <item>"その他の形式"</item>
+    <item>"）。後で再試行してください。"</item>
+    <item>"充電状態不明"</item>
+    <item>"相手端末は無効です"</item>
+    <item>"イヤホンを監視中"</item>
+    <item>"Bluetooth がオフです"</item>
+    <item>"管理許可あり"</item>
+    <item>"メディア権限あり"</item>
+    <item>"メディア権限なし"</item>
+    <item>"相手端末に接続中"</item>
+    <item>"ケース候補"</item>
+    <item>"直接接続"</item>
+    <item>"充電の最適化"</item>
+    <item>"未取得"</item>
+    <item>"システムキャッシュ"</item>
+    <item>"システム設定"</item>
+    <item>"イヤホンから直接取得"</item>
+    <item>"暗号化された広告"</item>
+    <item>"広告からの推定値"</item>
+    <item>"前回 ·"</item>
+    <item>"保存済み"</item>
+    <item>"未取得"</item>
+    <item>"適応型"</item>
+    <item>"充電中"</item>
+    <item>"充電していません"</item>
+    <item>"ノイズ除去"</item>
+    <item>"外部音"</item>
+    <item>"オフ"</item>
+    <item>"不明"</item>
+    <item>"件"</item>
+  </string-array>
+</resources>

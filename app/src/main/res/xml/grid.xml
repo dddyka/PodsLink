@@ -1,0 +1,2 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:initialLayout="@layout/widget_large" android:previewLayout="@layout/widget_large" android:targetCellWidth="3" android:targetCellHeight="3" android:minWidth="164dp" android:minHeight="164dp" android:description="@string/widget_desc" android:minResizeWidth="40dp" android:minResizeHeight="40dp" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0" android:widgetCategory="home_screen"/>

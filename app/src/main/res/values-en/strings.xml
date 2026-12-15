@@ -1,0 +1,333 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="app_name">"PodsLink 17"</string>
+  <string name="brand">"PodsLink"</string>
+  <string name="back">"Back"</string>
+  <string name="buds">"Earbuds"</string>
+  <string name="dual">"Switch"</string>
+  <string name="settings">"Settings"</string>
+  <string name="details">"Details"</string>
+  <string name="left">"Left"</string>
+  <string name="right">"Right"</string>
+  <string name="case_part">"Case"</string>
+  <string name="left_short">"L"</string>
+  <string name="right_short">"R"</string>
+  <string name="case_short">"C"</string>
+  <string name="take">"Connect here"</string>
+  <string name="give">"Send to phone"</string>
+  <string name="refresh">"Refresh"</string>
+  <string name="ambient_short">"Ambient"</string>
+  <string name="listening">"Listening mode"</string>
+  <string name="other_phone">"Other phone"</string>
+  <string name="transfer_auto">"Switch when the other phone plays"</string>
+  <string name="switching">"Switch status"</string>
+  <string name="check">"Check both phones"</string>
+  <string name="device_access">"Devices &amp; background"</string>
+  <string name="diagnostics">"Diagnostics"</string>
+  <string name="control">"Connection &amp; playback"</string>
+  <string name="wear_media">"Ear detection &amp; playback"</string>
+  <string name="personalize">"Personalization"</string>
+  <string name="widgets">"Widgets"</string>
+  <string name="interface_color">"App color"</string>
+  <string name="about">"About"</string>
+  <string name="manage_buds">"Allow earbud management"</string>
+  <string name="pair_peer">"Resume when the other phone appears"</string>
+  <string name="background">"Background monitoring"</string>
+  <string name="background_auto">"Auto-connect in background"</string>
+  <string name="auto_open">"Connect free earbuds on launch"</string>
+  <string name="restore">"Resume after a restart"</string>
+  <string name="background_hint">"Connects when earbuds appear or playback starts. Two-phone switching has its own setting."</string>
+  <string name="system">"System permissions"</string>
+  <string name="scan_permission">"Full Bluetooth scan"</string>
+  <string name="bt_settings">"Bluetooth settings"</string>
+  <string name="app_settings">"System app settings"</string>
+  <string name="pause">"Pause when one earbud is removed"</string>
+  <string name="resume">"Resume when worn again"</string>
+  <string name="media_hint">"Notification access enables compatible player controls. Only playback paused by ear removal can resume within two minutes."</string>
+  <string name="inspect">"Phone check"</string>
+  <string name="diag_battery">"Battery &amp; modes"</string>
+  <string name="system_read">"Read battery from system settings"</string>
+  <string name="near">"Scan nearby for 12 seconds"</string>
+  <string name="recheck">"Retry control connection"</string>
+  <string name="system_mode">"Switch mode in system settings"</string>
+  <string name="keys">"Broadcast keys"</string>
+  <string name="get_keys">"Read keys from earbuds"</string>
+  <string name="enter_keys">"Enter IRK / ENC manually"</string>
+  <string name="widget_size">"Add to home screen"</string>
+  <string name="widget_guide">"Tap a size to request a widget. Sizes are columns × rows. 1×3 is vertical and 3×1 is horizontal."</string>
+  <string name="widget_color">"Widget color"</string>
+  <string name="widget_hint">"Touch and hold a widget to resize. In compact layouts a dot marks the last reading. ϟ indicates charging. Tap for details."</string>
+  <string name="widget_manual">"Touch and hold the home screen and find PodsLink under Widgets."</string>
+  <string name="widget_desc">"Battery and charging status for both earbuds and the case"</string>
+  <string name="about_text">"0.5.4 beta · Android 17\nIndependent, AI-assisted project with third-party components."</string>
+  <string name="license">"License &amp; source"</string>
+  <string name="license_text">"Use, modify and redistribute under GPL version 3 only. No warranty to the extent permitted by law. Third-party licenses are retained. Source accompanies the APK."</string>
+  <string name="third_party">"Third-party licenses"</string>
+  <string name="battery_details">"Battery details"</string>
+  <string name="language">"Language"</string>
+  <string name="system_default">"System default"</string>
+  <string name="no_device">"Not selected"</string>
+  <string name="connected">"Connected to this phone"</string>
+  <string name="waiting">"Listening for earbuds"</string>
+  <string name="offline">"Monitoring off"</string>
+  <string name="previous">"Last"</string>
+  <string name="select_buds">"Select earbuds"</string>
+  <string name="connected_short">"Connected"</string>
+  <string name="first_setup">"Pair your earbuds in Bluetooth settings, then select them and start monitoring."</string>
+  <string name="need_access">"Allow earbud management to enable automatic connections."</string>
+  <string name="need_monitor">"Start background monitoring"</string>
+  <string name="bg_ready">"Background monitoring is on"</string>
+  <string name="dual_hint">"Pair the phones over Bluetooth. Select the same earbuds and the other phone on both devices, then start monitoring."</string>
+  <string name="change_phone">"Change phone"</string>
+  <string name="choose_phone">"Select other phone"</string>
+  <string name="dual_off">"Phone switching is off"</string>
+  <string name="wait_play">"Waiting for playback on either phone"</string>
+  <string name="manage_short">"Earbud control"</string>
+  <string name="granted">"Allowed"</string>
+  <string name="denied">"Not allowed"</string>
+  <string name="media_control">"Media control"</string>
+  <string name="location">"Location"</string>
+  <string name="on">"On"</string>
+  <string name="off">"Off"</string>
+  <string name="selected">"Selected"</string>
+  <string name="no_parts">"Open the case nearby to update each battery"</string>
+  <string name="last_read">"Last updated"</string>
+  <string name="total">"System total"</string>
+  <string name="stop">"Stop monitoring"</string>
+  <string name="start">"Start monitoring"</string>
+  <string name="media_manage">"Manage media access"</string>
+  <string name="media_allow">"Allow media control"</string>
+  <string name="has_access">"This phone can manage the earbuds"</string>
+  <string name="detail_name">"PodsLink · Earbud settings"</string>
+  <string name="media_service">"PodsLink · Media control"</string>
+  <string name="detail_description">"After you tap, reads battery levels or selects a listening mode on the chosen device page for up to 25 seconds. Only readings and results are saved."</string>
+  <string name="channel">"Earbud monitoring"</string>
+  <string name="help">"Switch needs attention"</string>
+  <string name="stop_short">"Stop"</string>
+  <string name="help_title">"AirPods Pro 3 · Switch"</string>
+  <string name="license_error">"Could not load licenses. See LICENSE and THIRD_PARTY.md in the source."</string>
+  <string name="close">"Close"</string>
+  <string name="mode_pick">"Choose a system listening mode"</string>
+  <string name="cancel">"Cancel"</string>
+  <string name="system_details">"Use system earbud settings"</string>
+  <string name="access_info">"Enable PodsLink earbud settings access, then return and tap again. Access is limited to the chosen device page for up to 25 seconds after each tap. You can open the page manually instead."</string>
+  <string name="enable_access">"Enable access"</string>
+  <string name="manual_view">"Open manually"</string>
+  <string name="confirm_pair">"Check pairing and Nearby devices permission"</string>
+  <string name="tap_settings">"Tap the settings icon next to the earbuds"</string>
+  <string name="scan_info">"Some phones require precise location permission to receive advertisements. PodsLink reads battery and wear information from Bluetooth broadcasts."</string>
+  <string name="proceed">"Continue"</string>
+  <string name="key_format">"32 hex digits or Base64"</string>
+  <string name="irk">"Identity key (IRK)"</string>
+  <string name="enc">"Encryption key (ENC)"</string>
+  <string name="key_title">"Enter earbud keys"</string>
+  <string name="save">"Save"</string>
+  <string name="remove_keys">"Delete keys"</string>
+  <string name="confirm_delete">"Delete the IRK and ENC for these earbuds on this phone? They will be requested again on the next connection."</string>
+  <string name="clear">"Delete"</string>
+  <string name="invalid_key">"Enter a 16-byte key"</string>
+  <string name="one_key">"Enter at least one key"</string>
+  <string name="save_failed">"Could not save. Try again."</string>
+  <string name="scan_denied">"Full scanning needs precise location access. Direct readings remain available."</string>
+  <string name="nearby_required">"Allow Nearby devices to select and monitor earbuds."</string>
+  <string name="pair_first">"Pair in Bluetooth settings first"</string>
+  <string name="bt_device">"Bluetooth device"</string>
+  <string name="choose_pro">"Choose your AirPods Pro 3"</string>
+  <string name="choose_peer_first">"Select the other phone first"</string>
+  <string name="choose_pod_first">"Select earbuds first"</string>
+  <string name="no_cdm">"Companion device management is unavailable"</string>
+  <string name="allow_other">"Other phone already authorized"</string>
+  <string name="allow_pod">"Earbuds already authorized"</string>
+  <string name="permission_error">"Cannot open permission settings"</string>
+  <string name="other_ok">"Other phone authorized"</string>
+  <string name="pod_ok">"Earbuds authorized"</string>
+  <string name="visible_retry">"Keep the other phone discoverable in Bluetooth settings and try again."</string>
+  <string name="case_retry">"Bring the case closer, open it and retry authorization."</string>
+  <string name="bt_error">"Cannot start authorization. Check Bluetooth settings."</string>
+  <string name="hue">"Hue"</string>
+  <string name="apply">"Apply"</string>
+  <string name="palette_guide">"Drag horizontally for saturation and vertically for brightness"</string>
+  <string name="widget_1_1">"PodsLink · 1×1"</string>
+  <string name="widget_1_2">"PodsLink · 1×2"</string>
+  <string name="widget_1_3">"PodsLink · 1×3"</string>
+  <string name="widget_1_4">"PodsLink · 1×4"</string>
+  <string name="widget_2_1">"PodsLink · 2×1"</string>
+  <string name="widget_3_1">"PodsLink · 3×1"</string>
+  <string name="widget_4_1">"PodsLink · 4×1"</string>
+  <string name="widget_5_1">"PodsLink · 5×1"</string>
+  <string name="widget_2_2">"PodsLink · 2×2"</string>
+  <string name="widget_3_2">"PodsLink · 3×2"</string>
+  <string name="widget_4_2">"PodsLink · 4×2"</string>
+  <string name="widget_5_2">"PodsLink · 5×2"</string>
+  <string name="widget_2_3">"PodsLink · 2×3"</string>
+  <string name="widget_2_4">"PodsLink · 2×4"</string>
+  <string name="widget_3_3">"PodsLink · 3×3"</string>
+  <string name="widget_4_4">"PodsLink · 4×4"</string>
+  <string-array name="status_display">
+    <item>"Enable phone switching to check availability on launch"</item>
+    <item>"Switch declined. Update both phones and enable monitoring."</item>
+    <item>"Cannot reach the other phone. Select each other and start monitoring on both."</item>
+    <item>"Identity mismatch. Check IRK or open the case."</item>
+    <item>"No ear detection data. Scan paused until next playback."</item>
+    <item>"Some keys are missing. Retry or enter manually."</item>
+    <item>"Monitoring unavailable. Retry when a device appears or the app opens."</item>
+    <item>"Phone unreachable · Update and enable monitoring on both"</item>
+    <item>"Allow precise location and turn on location for Bluetooth readings"</item>
+    <item>"Select the earbuds in Bluetooth settings"</item>
+    <item>"Connection denied. Try Bluetooth settings."</item>
+    <item>"Receipt lost. No automatic reclaim."</item>
+    <item>"Connect manually in Bluetooth settings"</item>
+    <item>"Unconfirmed. Retry or hold the earbud stem."</item>
+    <item>"Waiting for earbuds. Open the case nearby."</item>
+    <item>"The other phone could not disconnect. Use Bluetooth settings."</item>
+    <item>"Player cannot pause. Connection kept."</item>
+    <item>"No response. Check version, pairing and monitoring."</item>
+    <item>"Device detection unavailable. Startup restore remains enabled."</item>
+    <item>"Switch failed. Reconnect in Bluetooth settings."</item>
+    <item>"No reply from earbuds. Reconnect and try again."</item>
+    <item>"Bluetooth unavailable. Open Bluetooth settings."</item>
+    <item>"Switch incomplete. Further requests stopped."</item>
+    <item>"No recognized earbud or case broadcasts"</item>
+    <item>"Cannot scan. Check Bluetooth and Nearby devices access."</item>
+    <item>"One nearby Pro 3 signal found"</item>
+    <item>"No idle confirmation. Tap Connect here."</item>
+    <item>"Timed out. Select the earbuds in Bluetooth settings."</item>
+    <item>"Pause unconfirmed. Connection kept."</item>
+    <item>"Reconnection failed. Open Bluetooth settings."</item>
+    <item>"Connected. Subscribing to battery and mode updates…"</item>
+    <item>"Bluetooth not ready. Connect in settings."</item>
+    <item>"No confirmation. Waiting for playback."</item>
+    <item>"No ENC key. Cannot identify the case."</item>
+    <item>"Similar devices nearby. Unverified estimates ignored."</item>
+    <item>"Scanning nearby. Open the case close to the phone."</item>
+    <item>"The other phone is busy. Try again later."</item>
+    <item>"Connection timed out. Use Bluetooth settings."</item>
+    <item>"Waiting for Bluetooth or playback"</item>
+    <item>"Control link open. Waiting for a reply…"</item>
+    <item>"Request expired. Select the mode again."</item>
+    <item>"Standby · Connects on playback or check"</item>
+    <item>"Switching. Check again later."</item>
+    <item>"Multiple similar earbuds nearby. Waiting for confirmation."</item>
+    <item>"Background restore restricted. Open PodsLink."</item>
+    <item>"Option tapped. Mode not confirmed."</item>
+    <item>"Confirmation required. Tap Connect here."</item>
+    <item>"Not connected. Tap Connect here."</item>
+    <item>"Switch failed. Earbuds reconnected here."</item>
+    <item>"Could not send. Check mode controls again."</item>
+    <item>"Mode change cancelled during switch"</item>
+    <item>"Checking earbuds and permissions…"</item>
+    <item>"Online · Same earbuds ·"</item>
+    <item>"Received individual battery readings"</item>
+    <item>"Standby · Battery scan paused"</item>
+    <item>"No available mode control in system settings"</item>
+    <item>"Select the other phone first"</item>
+    <item>"The other phone is playing. Connection kept."</item>
+    <item>"Classic Bluetooth control unavailable"</item>
+    <item>"Ready · Two-way Bluetooth link"</item>
+    <item>"No recognized standard battery data"</item>
+    <item>"Selected earbud settings page not found"</item>
+    <item>"Read individual batteries from settings"</item>
+    <item>"Read total battery from settings"</item>
+    <item>"Connect the earbuds to use listening modes"</item>
+    <item>"Requesting keys from paired earbuds"</item>
+    <item>"· Pro 3"</item>
+    <item>"Could not verify case format or identity"</item>
+    <item>"Scan stopped during phone switch"</item>
+    <item>"No battery reading in system settings"</item>
+    <item>"Checking whether the earbuds are free…"</item>
+    <item>"Asking the other phone to take over…"</item>
+    <item>"Different earbuds selected on the two phones"</item>
+    <item>"Automatic disconnect denied"</item>
+    <item>"Opening earbud controls…"</item>
+    <item>"Scan incomplete. Try again."</item>
+    <item>"Paired earbud signal recognized"</item>
+    <item>"System denied battery read"</item>
+    <item>"Earbuds did not offer a battery connection"</item>
+    <item>"Confirm the connection manually"</item>
+    <item>"Accepted. Switching…"</item>
+    <item>"Bluetooth is busy. Try again shortly."</item>
+    <item>"Contacting the other phone…"</item>
+    <item>"Identity key IRK ·"</item>
+    <item>"Encryption key ENC ·"</item>
+    <item>"Local keys deleted"</item>
+    <item>"Earbud keys saved"</item>
+    <item>"Reading standard battery service"</item>
+    <item>"Battery service not found"</item>
+    <item>"Waiting for the earbuds…"</item>
+    <item>"Preparing to switch…"</item>
+    <item>"Control link closed"</item>
+    <item>" ready. Select a mode."</item>
+    <item>"Earbud selections differ"</item>
+    <item>"Waiting for battery readings"</item>
+    <item>"Retry in about"</item>
+    <item>"seconds to avoid throttling"</item>
+    <item>"Low-power battery scan"</item>
+    <item>"Scan unavailable ("</item>
+    <item>"Standard battery service unavailable"</item>
+    <item>"System confirmed ·"</item>
+    <item>"Switching paused during calls"</item>
+    <item>"Earbuds disconnected from this phone"</item>
+    <item>"Disconnect timed out"</item>
+    <item>"Nearby scan has not run yet"</item>
+    <item>"No standard battery data"</item>
+    <item>"Entered keys saved"</item>
+    <item>"Confirming mode…"</item>
+    <item>"Control connection failed"</item>
+    <item>"Could not store keys on this phone"</item>
+    <item>"Waiting for direct link ·"</item>
+    <item>"Reconnecting to other phone"</item>
+    <item>"Apple packets"</item>
+    <item>"Case battery decrypted"</item>
+    <item>"Standard battery read timed out"</item>
+    <item>"Current output kept"</item>
+    <item>"Connected to this phone"</item>
+    <item>"Connecting here…"</item>
+    <item>"Connection cancelled"</item>
+    <item>"Switch cancelled"</item>
+    <item>"Reconnecting earbuds…"</item>
+    <item>"Earbuds confirmed ·"</item>
+    <item>"Waiting for confirmation…"</item>
+    <item>"Both keys saved"</item>
+    <item>"Earbuds are not connected here"</item>
+    <item>"· Retrying once"</item>
+    <item>"· Request expired"</item>
+    <item>"Restored ·"</item>
+    <item>"Other phone disconnected"</item>
+    <item>"· Decrypted"</item>
+    <item>"Standard battery reading received"</item>
+    <item>"Selected earbuds changed"</item>
+    <item>"· Could not send · "</item>
+    <item>"Waiting for earbuds"</item>
+    <item>"Earbud permission missing"</item>
+    <item>"Other formats"</item>
+    <item>"). Try again later."</item>
+    <item>"Charging status unknown"</item>
+    <item>"Other phone disabled"</item>
+    <item>"Monitoring earbuds"</item>
+    <item>"Bluetooth is off"</item>
+    <item>"Management allowed"</item>
+    <item>"Media allowed"</item>
+    <item>"No media permission"</item>
+    <item>"Connected to other phone"</item>
+    <item>"Possible cases"</item>
+    <item>"Direct link"</item>
+    <item>"Optimized charging"</item>
+    <item>"No reading yet"</item>
+    <item>"System cache"</item>
+    <item>"System settings"</item>
+    <item>"Earbud reading"</item>
+    <item>"Encrypted broadcast"</item>
+    <item>"Broadcast estimate"</item>
+    <item>"Last ·"</item>
+    <item>"Saved"</item>
+    <item>"Not available"</item>
+    <item>"Adaptive"</item>
+    <item>"Charging"</item>
+    <item>"Not charging"</item>
+    <item>"ANC"</item>
+    <item>"Transparency"</item>
+    <item>"Off"</item>
+    <item>"Unknown"</item>
+    <item>"packets"</item>
+  </string-array>
+</resources>

@@ -20,6 +20,8 @@ final class PowerReader implements AutoCloseable {
   private long generation, attachedAt;
   private long lastAuto = -60000, lastBas = -60000;
   private boolean closed;
+  private byte[] lastPacket;
+  private long lastDirect;
   private final Runnable age = () -> refresh();
 
   private void refresh() {
@@ -49,6 +51,8 @@ final class PowerReader implements AutoCloseable {
 
   void detach() {
     main.removeCallbacks(delayed);
+    main.removeCallbacks(age);
+    lastPacket = null;
     generation++;
     if (bas != null) {
       bas.close();
@@ -120,6 +124,10 @@ final class PowerReader implements AutoCloseable {
 
   void direct(byte[] packet) {
     if (closed || current == null) return;
+    long now = SystemClock.elapsedRealtime();
+    if (now - lastDirect < 30_000 && java.util.Arrays.equals(lastPacket, packet)) return;
+    lastPacket = packet.clone();
+    lastDirect = now;
     Store.directBattery(p, packet, System.currentTimeMillis());
     if (fresh("left") || fresh("right")) {
       if (bas != null) {
@@ -135,7 +143,7 @@ final class PowerReader implements AutoCloseable {
 
   void supplement() {
     if (current == null || closed) return;
-    if (fresh("left") && fresh("right") && fresh("box")) return;
+    if (fresh("left") && fresh("right") && (fresh("box") || Monitor.uiChanged == null)) return;
     request(false);
   }
 
@@ -148,11 +156,13 @@ final class PowerReader implements AutoCloseable {
       return;
     }
     lastAuto = now;
-    if (manual) snapshot();
-    else if (!fresh("left") || !fresh("right")) refreshDirect.run();
+    if (manual) {
+      lastPacket = null;
+      snapshot();
+    } else if (!fresh("left") || !fresh("right")) refreshDirect.run();
     if (context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == 0
         && context.getSystemService(android.location.LocationManager.class).isLocationEnabled())
-      radar.probe();
+      radar.probe(manual);
     else p.edit().putString("probeNote", "蓝牙广播补读需要精确位置权限并开启系统定位").apply();
     if (current == null || now - lastBas < 45000 || fresh("left") && fresh("right")) return;
     lastBas = now;

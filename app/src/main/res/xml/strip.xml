@@ -1,6 +1,2 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
- android:initialLayout="@layout/widget_wide" android:targetCellWidth="4" android:targetCellHeight="1"
- android:minWidth="224dp" android:minHeight="44dp"
- android:minResizeWidth="40dp" android:minResizeHeight="40dp" android:resizeMode="horizontal|vertical"
- android:updatePeriodMillis="0" android:widgetCategory="home_screen"/>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:initialLayout="@layout/widget_bar" android:previewLayout="@layout/widget_bar" android:targetCellWidth="4" android:targetCellHeight="1" android:minWidth="224dp" android:minHeight="44dp" android:description="@string/widget_desc" android:minResizeWidth="40dp" android:minResizeHeight="40dp" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0" android:widgetCategory="home_screen"/>

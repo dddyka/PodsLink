@@ -16,14 +16,13 @@ import java.util.*;
 
 public final class Home extends Activity {
   int INK, GREEN, DIM, PAPER, MINT, accent, surface;
-  int page, group, diagnosticParent;
+  int page, group;
   boolean resumed, backRegistered;
   final Map<View, Integer> sections = new LinkedHashMap<>();
   ScrollView scroll;
   TextView title, diagnosis, handoffNote;
   Button nav;
-  final android.window.OnBackInvokedCallback back =
-      () -> showPage(page == 2 ? diagnosticParent : 0);
+  final android.window.OnBackInvokedCallback back = this::goBack;
   final Runnable paint =
       () -> {
         if (resumed) render();
@@ -52,82 +51,188 @@ public final class Home extends Activity {
   public void onCreate(Bundle state) {
     super.onCreate(state);
     prefs = Store.of(this);
-    page = state == null ? 0 : state.getInt("page", 0);
-    diagnosticParent = state == null ? 0 : state.getInt("diagnosticParent", 0);
+    page =
+        state == null
+            ? ("WIDGET".equals(getIntent().getAction()) ? READINGS : HOME)
+            : state.getInt("page", HOME);
+    parentPage = state == null ? 0 : state.getInt("parentPage", 0);
+    skipOpen = state != null;
     buildScreen();
+    LocaleRefresh.sync(this);
   }
 
   @Override
   protected void onSaveInstanceState(Bundle out) {
     super.onSaveInstanceState(out);
     out.putInt("page", page);
-    out.putInt("diagnosticParent", diagnosticParent);
+    out.putInt("parentPage", parentPage);
+  }
+
+  static final int HOME = 0,
+      SETTINGS = 1,
+      DIAGNOSTICS = 2,
+      DUAL = 3,
+      DEVICES = 4,
+      MEDIA = 5,
+      WIDGETS = 6,
+      ABOUT = 7,
+      READINGS = 8;
+  final Button[] tabs = new Button[3];
+  final ChargeDial[] dials = new ChargeDial[3];
+  final TextView[] summaries = new TextView[3];
+  int parentPage = HOME;
+  boolean skipOpen;
+  Button languageButton, take, configureDevice;
+  TextView brief, peerHeading;
+
+  String s(int key) {
+    return getString(key);
+  }
+
+  String local(String value) {
+    return UiText.local(this, value);
+  }
+
+  void goBack() {
+    showPage(isMain(page) ? HOME : parentPage);
+  }
+
+  boolean isMain(int n) {
+    return n == HOME || n == SETTINGS || n == DUAL;
+  }
+
+  private void addTab(LinearLayout bar, int index, int dest, int name, int icon) {
+    Button b = button(bar, s(name), () -> showPage(dest));
+    b.setGravity(Gravity.CENTER);
+    b.setPadding(dp(3), dp(8), dp(3), dp(8));
+    b.setMinHeight(dp(64));
+    b.setTextSize(13);
+    b.setCompoundDrawablesWithIntrinsicBounds(0, icon, 0, 0);
+    b.setCompoundDrawablePadding(dp(3));
+    b.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+    tabs[index] = b;
+  }
+
+  GradientDrawable rounded(int color, int radius) {
+    GradientDrawable d = new GradientDrawable();
+    d.setColor(color);
+    d.setCornerRadius(dp(radius));
+    return d;
+  }
+
+  void paintButton(Button b, int background, int color, int radius) {
+    var ripple = android.content.res.ColorStateList.valueOf((color & 0xffffff) | 0x21000000);
+    b.setBackground(
+        new android.graphics.drawable.RippleDrawable(ripple, rounded(background, radius), null));
+    b.setTextColor(color);
+  }
+
+  void row(String name, Runnable action) {
+    Button b = button(name, action);
+    b.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.chevron, 0);
+    b.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(DIM));
+    b.setMinHeight(dp(52));
+    b.setTextColor(INK);
+  }
+
+  void note(String text) {
+    TextView t = label(text, 13, DIM, false);
+    t.setPadding(0, dp(4), 0, dp(8));
+    section.addView(t);
   }
 
   void buildScreen() {
     accent = prefs.getInt("appColor", Palette.DEFAULT);
-    INK = Palette.mix(accent, Color.BLACK, .69f);
-    GREEN = Palette.mix(accent, Color.BLACK, .49f);
-    DIM = Palette.mix(INK, Color.WHITE, .2f);
-    PAPER = Palette.mix(accent, Color.WHITE, .93f);
-    surface = Palette.mix(accent, Color.WHITE, .985f);
+    INK = Palette.mix(accent, Color.BLACK, .74f);
+    GREEN = Palette.mix(accent, Color.BLACK, .45f);
+    DIM = Palette.mix(INK, Color.WHITE, .26f);
+    PAPER = Palette.mix(accent, Color.WHITE, .935f);
+    surface = Palette.mix(accent, Color.WHITE, .993f);
     MINT = Palette.ink(accent);
-    group = 0;
     sections.clear();
-    scroll = new ScrollView(this);
-    scroll.setBackgroundColor(PAPER);
-    scroll.setFillViewport(true);
-    root = column();
-    scroll.addView(root);
-    root.setPadding(dp(20), dp(12), dp(20), dp(28));
-    scroll.setOnApplyWindowInsetsListener(
+    group = HOME;
+    LinearLayout shell = column();
+    shell.setBackgroundColor(PAPER);
+    shell.setOnApplyWindowInsetsListener(
         (v, i) -> {
-          android.graphics.Insets bars =
+          Insets bars =
               i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
           v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
           return i;
         });
     getWindow().setDecorFitsSystemWindows(false);
-    setContentView(scroll);
+    setContentView(shell);
     LinearLayout header = new LinearLayout(this);
     header.setGravity(Gravity.CENTER_VERTICAL);
-    root.addView(header);
-    title = label("", 28, INK, true);
+    header.setPadding(dp(20), dp(8), dp(16), dp(4));
+    shell.addView(header, -1, -2);
+    nav = button(header, s(R.string.back), this::goBack);
+    nav.setMinWidth(dp(48));
+    nav.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.back, 0, 0, 0);
+    nav.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(GREEN));
+    nav.setPadding(0, 0, dp(12), 0);
+    nav.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
+    title = label("", 25, INK, true);
+    title.setAccessibilityHeading(true);
     header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-    nav = new Button(this, null, android.R.attr.borderlessButtonStyle);
-    nav.setTextColor(GREEN);
-    nav.setOnClickListener(
-        v -> {
-          if (page == 0) showPage(1);
-          else back.onBackInvoked();
-        });
-    header.addView(nav);
+    scroll = new ScrollView(this);
+    scroll.setFillViewport(true);
+    shell.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+    root = column();
+    scroll.addView(root);
+    root.setPadding(dp(16), 0, dp(16), dp(18));
+    LinearLayout bar = new LinearLayout(this);
+    bar.setPadding(dp(12), dp(6), dp(12), dp(6));
+    bar.setGravity(Gravity.CENTER_VERTICAL);
+    bar.setBackgroundColor(surface);
+    shell.addView(bar, -1, -2);
+    addTab(bar, 0, HOME, R.string.buds, R.drawable.buds);
+    addTab(bar, 1, DUAL, R.string.dual, R.drawable.swap);
+    addTab(bar, 2, SETTINGS, R.string.settings, R.drawable.sliders);
+
     section = card(accent);
-    section.addView(label("AirPods Pro 3", 23, MINT, true));
-    link = label("", 15, MINT, true);
+    LinearLayout deviceRow = new LinearLayout(this);
+    deviceRow.setGravity(Gravity.CENTER_VERTICAL);
+    section.addView(deviceRow);
+    deviceRow.addView(
+        label("AirPods Pro 3", 21, MINT, true), new LinearLayout.LayoutParams(0, -2, 1));
+    Button detail = button(deviceRow, s(R.string.details), () -> showPage(READINGS));
+    detail.setTextColor(MINT);
+    detail.setTextSize(13);
+    detail.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+    detail.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
+    link = label("", 14, MINT, false);
     section.addView(link);
     LinearLayout battery = new LinearLayout(this);
-    battery.setPadding(0, dp(13), 0, dp(9));
+    battery.setPadding(0, dp(18), 0, dp(15));
     section.addView(battery);
-    String[] parts = {"左耳", "右耳", "充电盒"};
+    int[] parts = {R.string.left, R.string.right, R.string.case_part};
     for (int i = 0; i < 3; i++) {
       LinearLayout col = column();
+      col.setGravity(Gravity.CENTER_HORIZONTAL);
       battery.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
-      col.addView(label(parts[i], 13, MINT, false));
-      levels[i] = label("—", 28, MINT, true);
-      col.addView(levels[i]);
-      details[i] = label("", 11, MINT, false);
-      col.addView(details[i]);
+      dials[i] = new ChargeDial(this, i, MINT, accent);
+      col.addView(dials[i], new LinearLayout.LayoutParams(-1, dp(68)));
+      levels[i] = label("—", 23, MINT, true);
+      levels[i].setGravity(Gravity.CENTER);
+      levels[i].setMaxLines(1);
+      levels[i].setAutoSizeTextTypeUniformWithConfiguration(
+          12, 23, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+      col.addView(levels[i], -1, dp(34));
+      TextView part = label(s(parts[i]), 13, MINT, false);
+      part.setGravity(Gravity.CENTER);
+      col.addView(part);
+      summaries[i] = label("", 11, MINT, false);
+      summaries[i].setGravity(Gravity.CENTER);
+      col.addView(summaries[i]);
+      col.setOnClickListener(v -> showPage(READINGS));
     }
-    last = label("", 12, MINT, false);
-    section.addView(last);
-
     LinearLayout actions = new LinearLayout(this);
     section.addView(actions);
-    Button take =
+    take =
         button(
             actions,
-            "切到本机",
+            s(R.string.take),
             () ->
                 permit(
                     () -> {
@@ -139,48 +244,101 @@ public final class Home extends Activity {
                       manualSince = SystemClock.elapsedRealtime();
                       serviceAction("TAKE");
                     }));
-    take.setTextColor(MINT);
-    Button batteryAction = button(actions, "读取电量", () -> permit(this::readBattery));
-    batteryAction.setTextColor(MINT);
-    for (Button action : new Button[] {take, batteryAction}) {
-      action.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
-      action.setGravity(Gravity.CENTER);
+    give = button(actions, s(R.string.give), () -> serviceAction("GIVE"));
+    Button read = button(actions, s(R.string.refresh), () -> permit(this::readBattery));
+    for (Button b : new Button[] {take, give, read}) {
+      b.setGravity(Gravity.CENTER);
+      b.setTextSize(14);
+      b.setMinHeight(dp(48));
+      b.setPadding(dp(4), dp(6), dp(4), dp(6));
+      var lp = new LinearLayout.LayoutParams(0, -1, 1);
+      if (b == read) lp.setMarginStart(dp(8));
+      b.setLayoutParams(lp);
+      paintButton(
+          b, b == read ? Palette.mix(accent, MINT, .16f) : MINT, b == read ? MINT : accent, 15);
     }
-
     section = card(surface);
-    heading("听音模式");
+    heading(s(R.string.listening));
     LinearLayout modeRow = new LinearLayout(this);
+    modeRow.setBaselineAligned(false);
     section.addView(modeRow);
     for (int mode = 2; mode <= 4; mode++) {
       int selected = mode;
-      Button choice = new Button(this);
-      choice.setText(ListenMode.name(mode));
+      Button choice =
+          button(
+              modeRow,
+              "",
+              () ->
+                  permit(
+                      () ->
+                          startForegroundService(
+                              serviceIntent("MODE").putExtra("mode", selected))));
+      choice.setGravity(Gravity.CENTER);
       choice.setTextSize(14);
-      choice.setMinWidth(0);
-      choice.setMinimumWidth(0);
-      choice.setPadding(dp(2), 0, dp(2), 0);
-      choice.setOnClickListener(
-          v ->
-              permit(
-                  () -> startForegroundService(serviceIntent("MODE").putExtra("mode", selected))));
-      modeRow.addView(choice, new LinearLayout.LayoutParams(0, -2, 1));
+      choice.setMinHeight(dp(52));
+      choice.setPadding(dp(3), dp(7), dp(3), dp(7));
+      choice.setMaxLines(1);
+      choice.setAutoSizeTextTypeUniformWithConfiguration(
+          9, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+      var lp = new LinearLayout.LayoutParams(0, -1, 1);
+      if (mode != 2) lp.setMarginStart(dp(5));
+      choice.setLayoutParams(lp);
       modeButtons[mode - 2] = choice;
     }
-    modeStatus = label("", 14, DIM, false);
+    modeStatus = label("", 13, DIM, false);
+    modeStatus.setPadding(0, dp(10), 0, 0);
     section.addView(modeStatus);
-    systemModes = button("用系统耳机详情切换", this::systemModeMenu);
-    button("连接诊断", () -> showPage(2));
     section = card(surface);
-    heading("双机切换");
-    handoffNote = label("", 15, INK, false);
-    section.addView(handoffNote);
-    give = button("交给另一台手机", () -> serviceAction("GIVE"));
-    button("双机自检", () -> showPage(2));
-    group = 1;
+    brief = label("", 14, INK, false);
+    section.addView(brief);
+    configureDevice = button("", () -> showPage(DEVICES));
 
+    group = DUAL;
     section = card(surface);
-    heading("耳机与监听");
+    heading(s(R.string.other_phone));
+    peerHeading = label("", 19, GREEN, true);
+    section.addView(peerHeading);
+    peerButton = button("", () -> permit(() -> choose(true)));
+    toggle(s(R.string.transfer_auto), "switch", false, true);
+    handoffNote = label("", 14, DIM, false);
+    section.addView(handoffNote);
+    section = card(surface);
+    heading(s(R.string.switching));
+    transfer = label("", 15, INK, true);
+    section.addView(transfer);
+    peerStatus = label("", 13, DIM, false);
+    section.addView(peerStatus);
+    row(s(R.string.device_access), () -> showPage(DEVICES));
+    row(s(R.string.diagnostics), () -> showPage(DIAGNOSTICS));
+
+    group = SETTINGS;
+    section = card(surface);
+    heading(s(R.string.control));
+    row(s(R.string.device_access), () -> showPage(DEVICES));
+    row(s(R.string.wear_media), () -> showPage(MEDIA));
+    section = card(surface);
+    heading(s(R.string.personalize));
+    languageButton = button("", this::showLanguages);
+    languageButton.setTextColor(INK);
+    languageButton.setMinHeight(dp(52));
+    languageButton.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.chevron, 0);
+    languageButton.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(DIM));
+    row(s(R.string.widgets), () -> showPage(WIDGETS));
+    row(s(R.string.interface_color), () -> pick(false));
+    section = card(surface);
+    row(s(R.string.diagnostics), () -> showPage(DIAGNOSTICS));
+    row(s(R.string.about), () -> showPage(ABOUT));
+
+    group = DEVICES;
+    section = card(surface);
+    heading(s(R.string.buds));
     podButton = button("", () -> permit(() -> choose(false)));
+    association = button(s(R.string.manage_buds), () -> permit(() -> associate(false)));
+    platform = label("", 13, DIM, false);
+    section.addView(platform);
+    button(s(R.string.pair_peer), () -> permit(() -> associate(true)));
+    section = card(surface);
+    heading(s(R.string.background));
     power =
         button(
             "",
@@ -199,115 +357,160 @@ public final class Home extends Activity {
                     startMonitor();
                   });
             });
-    scan = label("", 13, DIM, false);
-    section.addView(scan);
-    scanPermission = button("允许完整蓝牙扫描", this::requestFullScan);
-    toggle("系统回收或重启后恢复监听", "restore", true, false);
+    toggle(s(R.string.background_auto), "autoBackground", true, false);
+    toggle(s(R.string.auto_open), "autoOpen", true, false);
+    toggle(s(R.string.restore), "restore", true, false);
+    note(s(R.string.background_hint));
+    section = card(surface);
+    heading(s(R.string.system));
+    scanPermission = button(s(R.string.scan_permission), this::requestFullScan);
+    button(s(R.string.bt_settings), () -> openSettings(Settings.ACTION_BLUETOOTH_SETTINGS));
     button(
-        "系统后台设置",
+        s(R.string.app_settings),
         () ->
             startActivity(
                 new Intent(
                     Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     android.net.Uri.fromParts("package", getPackageName(), null))));
-    toggle("打开 App 时连接空闲耳机", "autoOpen", true, false);
-    button("打开系统蓝牙设置", () -> openSettings(Settings.ACTION_BLUETOOTH_SETTINGS));
-
+    group = MEDIA;
     section = card(surface);
-    heading("佩戴与播放");
-    toggle("摘下一只耳机时暂停", "wear", true, false);
-    toggle("戴回时继续原播放器", "resume", true, false);
+    toggle(s(R.string.pause), "wear", true, false);
+    toggle(s(R.string.resume), "resume", true, false);
     accessButton = button("", () -> openSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
-    section.addView(label("允许通知使用权后，可控制支持系统媒体会话的播放器。只恢复两分钟内由随听暂停的播放。", 13, DIM, false));
-
+    note(s(R.string.media_hint));
+    group = DIAGNOSTICS;
     section = card(surface);
-    heading("双机音频切换");
-    section.addView(label("两台手机先在系统蓝牙中互相配对，再分别选择同一副耳机和对方手机。", 14, DIM, false));
-    peerButton = button("", () -> permit(() -> choose(true)));
-    association = button("授权系统管理这副耳机", () -> permit(() -> associate(false)));
-
-    button("授权对端手机出现时恢复监听", () -> permit(() -> associate(true)));
-    toggle("另一台开始播放时交出耳机", "switch", false, true);
-    peerStatus = label("", 14, DIM, false);
-    section.addView(peerStatus);
-    platform = label("", 13, DIM, false);
-    section.addView(platform);
-    transfer = label("", 14, GREEN, true);
-    section.addView(transfer);
-
-    section = card(surface);
-    heading("外观");
-    button("界面颜色", () -> pick(false));
-    button("小组件颜色", () -> pick(true));
-    section = card(surface);
-    button("电量与控制通道诊断", () -> showPage(2));
-    section = card(surface);
-    heading("关于随听 Pods 17");
-    section.addView(
-        label(
-            "0.5.2 测试版 · 面向 Android 17（API 37）\n"
-                + "独立开源项目，包含第三方组件，未经设备厂商认证。",
-            14,
-            DIM,
-            false));
-    button("开源许可与源码 · GPLv3", this::showProjectLicense);
-    button("第三方组件与许可", this::showLicenses);
-    group = 2;
-    section = card(surface);
-    heading("双机自检");
+    heading(s(R.string.inspect));
     connectionTest = label("", 14, DIM, false);
     section.addView(connectionTest);
-    check = button("检查双机连接与授权", () -> permit(() -> serviceAction("CHECK")));
-    button("授权本机管理这副耳机", () -> permit(() -> associate(false)));
+    check = button(s(R.string.check), () -> permit(() -> serviceAction("CHECK")));
     section = card(surface);
-    heading("电量与听音模式");
+    heading(s(R.string.diag_battery));
+    scan = label("", 13, DIM, false);
+    section.addView(scan);
     diagnosis = label("", 14, DIM, false);
     section.addView(diagnosis);
-    button("从系统耳机详情读取电量", () -> permit(() -> detail(0)));
-    button("近场检测 12 秒", () -> permit(this::readBattery));
-    probe = button("重新检测控制通道", () -> serviceAction("PROBE"));
+    button(s(R.string.system_read), () -> permit(() -> detail(0)));
+    button(s(R.string.near), () -> permit(this::readBattery));
+    probe = button(s(R.string.recheck), () -> serviceAction("PROBE"));
+    systemModes = button(s(R.string.system_mode), this::systemModeMenu);
     section = card(surface);
-    heading("广播密钥");
+    heading(s(R.string.keys));
     keyStatus = label("", 14, DIM, false);
     section.addView(keyStatus);
-    requestKeys = button("从已连接的耳机读取密钥", () -> serviceAction("KEYS"));
-    manualKeys = button("手动输入 IRK / ENC", this::enterKeys);
+    requestKeys = button(s(R.string.get_keys), () -> serviceAction("KEYS"));
+    manualKeys = button(s(R.string.enter_keys), this::enterKeys);
+
+    group = WIDGETS;
     section = card(surface);
-    heading("桌面电量小组件");
-    section.addView(label("长按桌面空白处 → 小组件（添加工具）→ 随听电量。选好尺寸后，长按边框可调整。", 14, DIM, false));
+    heading(s(R.string.widget_size));
+    note(s(R.string.widget_guide));
+    for (int i = 0; i < BatteryWidget.PRESETS.length; i += 4) {
+      LinearLayout row = new LinearLayout(this);
+      section.addView(row);
+      for (int n = i; n < i + 4 && n < BatteryWidget.PRESETS.length; n++) {
+        BatteryWidget.Preset spec = BatteryWidget.PRESETS[n];
+        Button pin = button(row, spec.label(), () -> BatteryWidget.pin(this, spec));
+        pin.setGravity(Gravity.CENTER);
+        pin.setTextSize(14);
+        var lp = new LinearLayout.LayoutParams(0, dp(50), 1);
+        lp.setMargins(dp(2), dp(3), dp(2), dp(3));
+        pin.setLayoutParams(lp);
+        paintButton(pin, PAPER, GREEN, 13);
+      }
+    }
+    section = card(surface);
+    button(s(R.string.widget_color), () -> pick(true));
+    note(s(R.string.widget_hint));
+
+    group = ABOUT;
+    section = card(surface);
+    heading(s(R.string.app_name));
+    note(s(R.string.about_text));
+    button(s(R.string.license), this::showProjectLicense);
+    button(s(R.string.third_party), this::showLicenses);
+    group = READINGS;
+    section = card(surface);
+    for (int i = 0; i < 3; i++) {
+      heading(s(parts[i]));
+      details[i] = label("", 14, DIM, false);
+      details[i].setPadding(0, 0, 0, dp(16));
+      section.addView(details[i]);
+    }
+    last = label("", 13, GREEN, true);
+    section.addView(last);
+    button(s(R.string.refresh), () -> permit(this::readBattery));
     showPage(page);
-    render();
+  }
+
+  void showLanguages() {
+    String[] names = Languages.labels(this);
+    Palette.tintDialog(
+        new AlertDialog.Builder(this)
+            .setTitle(s(R.string.language))
+            .setSingleChoiceItems(
+                names,
+                Languages.current(this),
+                (dialog, which) -> {
+                  dialog.dismiss();
+                  Languages.select(this, which);
+                })
+            .setNegativeButton(android.R.string.cancel, null)
+            .show(),
+        accent);
   }
 
   void showPage(int n) {
-    if (n == 2 && page != 2) diagnosticParent = page;
+    if (!isMain(n) && isMain(page)) parentPage = page;
     page = n;
-    for (Map.Entry<View, Integer> e : sections.entrySet())
+    for (var e : sections.entrySet())
       e.getKey().setVisibility(e.getValue() == page ? View.VISIBLE : View.GONE);
-    title.setText(page == 0 ? "随听 Pods" : page == 1 ? "设置" : "连接诊断");
-    nav.setText(page == 0 ? "设置" : "返回");
-    if (page != 0 && !backRegistered) {
+    int[] titles = {
+      R.string.brand,
+      R.string.settings,
+      R.string.diagnostics,
+      R.string.dual,
+      R.string.device_access,
+      R.string.wear_media,
+      R.string.widgets,
+      R.string.about,
+      R.string.battery_details
+    };
+    title.setText(titles[n]);
+    nav.setVisibility(isMain(page) ? View.GONE : View.VISIBLE);
+    int which = isMain(page) ? page : parentPage;
+    for (int i = 0; i < 3; i++) {
+      boolean on = which == new int[] {HOME, DUAL, SETTINGS}[i];
+      Button b = tabs[i];
+      b.setSelected(on);
+      b.setTypeface(Typeface.DEFAULT, on ? Typeface.BOLD : Typeface.NORMAL);
+      b.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(on ? GREEN : DIM));
+      paintButton(b, on ? PAPER : Color.TRANSPARENT, on ? GREEN : DIM, 18);
+    }
+    if (page != HOME && !backRegistered) {
       getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, back);
       backRegistered = true;
     }
-    if (page == 0 && backRegistered) {
+    if (page == HOME && backRegistered) {
       getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
       backRegistered = false;
     }
     scroll.scrollTo(0, 0);
+    render();
   }
 
   void showProjectLicense() {
     showNotice(
-        "开源许可与源码",
+        s(R.string.license),
         "GPL-3.0.txt",
-        "随听 Pods 17 · 0.5.2\nGPL-3.0-only · 仅限 GNU 通用公共许可证第 3 版。\n"
-            + "你可以依照许可使用、修改和再分发本程序。程序按现状提供，在法律允许范围内不附带担保。\n"
-            + "对应源码与安装包一同提供，文件名为 PodsLink-0.5.2-source.zip。第三方库保留其原许可。\n\n");
+        s(R.string.app_name)
+            + " · 0.5.4\nGPL-3.0-only\n"
+            + s(R.string.license_text)
+            + "\nPodsLink-0.5.4-source.zip\n\n");
   }
 
   void showLicenses() {
-    showNotice("第三方组件与许可", "THIRD_PARTY_NOTICES.txt", "");
+    showNotice(s(R.string.third_party), "THIRD_PARTY_NOTICES.txt", "");
   }
 
   private void showNotice(String heading, String asset, String preface) {
@@ -315,13 +518,13 @@ public final class Home extends Activity {
     try (var stream = getAssets().open(asset)) {
       notice = preface + new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
     } catch (java.io.IOException e) {
-      notice = preface + "未能读取许可文件，请查看源码中的 LICENSE 和 THIRD_PARTY.md。";
+      notice = preface + s(R.string.license_error);
     }
     Palette.tintDialog(
         new AlertDialog.Builder(this)
             .setTitle(heading)
             .setMessage(notice)
-            .setPositiveButton("关闭", null)
+            .setPositiveButton(s(R.string.close), null)
             .show(),
         accent);
   }
@@ -330,7 +533,7 @@ public final class Home extends Activity {
     String key = widget ? "widgetColor" : "appColor";
     Palette.choose(
         this,
-        widget ? "小组件颜色" : "界面颜色",
+        widget ? s(R.string.widget_color) : s(R.string.interface_color),
         prefs.getInt(key, Palette.DEFAULT),
         color -> {
           prefs.edit().putInt(key, color).apply();
@@ -340,12 +543,14 @@ public final class Home extends Activity {
   }
 
   void systemModeMenu() {
-    String[] items = {ListenMode.name(2), ListenMode.name(3), ListenMode.name(4)};
+    String[] items = {
+      local(ListenMode.name(2)), local(ListenMode.name(3)), local(ListenMode.name(4))
+    };
     Palette.tintDialog(
         new AlertDialog.Builder(this)
-            .setTitle("选择系统详情中的模式")
+            .setTitle(s(R.string.mode_pick))
             .setItems(items, (d, n) -> permit(() -> detail(n + 2)))
-            .setNegativeButton("取消", null)
+            .setNegativeButton(s(R.string.cancel), null)
             .show(),
         accent);
   }
@@ -359,18 +564,19 @@ public final class Home extends Activity {
     if (SystemDetail.bound == null) {
       Palette.tintDialog(
           new AlertDialog.Builder(this)
-              .setTitle("使用系统耳机详情")
-              .setMessage("开启「随听 · 系统耳机详情」后，返回随听再点一次。只在你点按后查看所选耳机的系统页面，最多 25 秒。也可以直接打开系统页面手动操作。")
+              .setTitle(s(R.string.system_details))
+              .setMessage(s(R.string.access_info))
               .setPositiveButton(
-                  "去开启辅助", (d, w) -> openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-              .setNeutralButton("手动查看", (d, w) -> openHeadset(mac))
-              .setNegativeButton("取消", null)
+                  s(R.string.enable_access),
+                  (d, w) -> openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+              .setNeutralButton(s(R.string.manual_view), (d, w) -> openHeadset(mac))
+              .setNegativeButton(s(R.string.cancel), null)
               .show(),
           accent);
       return;
     }
     if (!SystemDetail.begin(mac, mode)) {
-      toast("请确认耳机已配对，并已允许附近设备权限");
+      toast(s(R.string.confirm_pair));
       return;
     }
     openHeadset(mac);
@@ -387,7 +593,7 @@ public final class Home extends Activity {
     try {
       startActivity(i);
     } catch (ActivityNotFoundException | SecurityException e) {
-      toast("请点这副耳机旁的设置图标");
+      toast(s(R.string.tap_settings));
       openSettings(Settings.ACTION_BLUETOOTH_SETTINGS);
     }
   }
@@ -413,6 +619,7 @@ public final class Home extends Activity {
 
   void heading(String text) {
     TextView t = label(text, 20, INK, true);
+    t.setAccessibilityHeading(true);
     t.setPadding(0, 0, 0, dp(7));
     section.addView(t);
   }
@@ -458,6 +665,10 @@ public final class Home extends Activity {
     Button b = new Button(this, null, android.R.attr.borderlessButtonStyle);
     b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
     b.setAllCaps(false);
+    b.setMinWidth(0);
+    b.setMinimumWidth(0);
+    b.setMinHeight(dp(48));
+    b.setSingleLine(false);
     b.setPadding(dp(2), 0, dp(2), 0);
     b.setTextColor(GREEN);
     b.setTextSize(15);
@@ -472,7 +683,8 @@ public final class Home extends Activity {
     s.setText(text);
     s.setTextColor(INK);
     s.setTextSize(15);
-    s.setMinHeight(dp(48));
+    s.setMinHeight(dp(52));
+    s.setSwitchPadding(dp(10));
     int[][] states = {{android.R.attr.state_checked}, {}};
     int control = Palette.mix(accent, Color.BLACK, .32f);
     s.setThumbTintList(
@@ -485,7 +697,9 @@ public final class Home extends Activity {
     s.setOnCheckedChangeListener(
         (v, checked) -> {
           prefs.edit().putBoolean(key, checked).apply();
-          if (key.equals("restore")) Presence.configure(this);
+          if (key.equals("restore") || key.equals("autoBackground")) Presence.configure(this);
+          if (key.equals("wear") && Monitor.visibilityChanged != null)
+            Monitor.visibilityChanged.run();
           if (restart && Monitor.active && Store.bluetoothAllowed(this)) startMonitor();
           render();
         });
@@ -493,28 +707,76 @@ public final class Home extends Activity {
 
   void render() {
     if (power == null || platform == null) return;
-    boolean authorized = managed();
-    boolean active = Monitor.active;
-    link.setText(Monitor.connected ? "耳机已连接本机" : active ? "监听中 · 耳机未连接本机" : "监听已关闭");
+    boolean active = Monitor.active, connected = Monitor.connected;
+    boolean dual = prefs.getBoolean("switch", false),
+        hasPeer = !prefs.getString("peer", "").isEmpty();
+    boolean chosen = !prefs.getString("pod", "").isEmpty();
+    boolean authorized = chosen && managed();
+    String peer = prefs.getString("peerName", s(R.string.no_device));
+    link.setText(s(connected ? R.string.connected : active ? R.string.waiting : R.string.offline));
     for (int i = 0; i < 3; i++) {
       String key = Store.PARTS[i];
-      levels[i].setText(Store.battery(prefs, key));
-      details[i].setText(Store.detail(prefs, key));
+      String level = Store.battery(prefs, key);
+      boolean stale = prefs.contains(key) && !Store.live(prefs, key);
+      boolean charging =
+          prefs.getBoolean(key + "ChargeKnown", true) && prefs.getBoolean(key + "Charging", false);
+      levels[i].setText(level);
+      summaries[i].setVisibility(stale ? View.VISIBLE : View.GONE);
+      summaries[i].setText(s(R.string.previous));
+      levels[i].setContentDescription(level + (charging ? " · " + local("充电中") : ""));
+      dials[i].setLevel(prefs.getInt(key, -1), stale, charging);
+      details[i].setText(
+          (prefs.contains(key) ? level + "  ·  " : "") + local(Store.detail(prefs, key)));
     }
-    if (modeStatus != null) {
-      modeStatus.setText(Monitor.modeNote);
-      boolean dual = prefs.getBoolean("switch", false);
-      boolean hasPeer = !prefs.getString("peer", "").isEmpty();
-      check.setEnabled(dual && hasPeer && active);
-      connectionTest.setText(
-          "随听 0.5.2 · 双机兼容 0.5.0 至 0.5.2\n本机管理耳机 · "
-              + (authorized ? "已授权" : "未授权")
-              + "\n媒体控制 · "
-              + (Store.playerAccess(this) ? "已授权" : "未授权")
-              + "\n"
-              + (!dual ? "双机切换未开启" : !hasPeer ? "请先选择对端手机" : !active ? "请先开启监听" : Monitor.peerNote)
-              + "\n"
-              + prefs.getString("transferNote", "尚未交接"));
+    take.setVisibility(connected && dual && hasPeer ? View.GONE : View.VISIBLE);
+    take.setText(
+        s(!chosen ? R.string.select_buds : connected ? R.string.connected_short : R.string.take));
+    take.setEnabled(!connected || !chosen);
+    give.setVisibility(connected && dual && hasPeer ? View.VISIBLE : View.GONE);
+    String action = local(prefs.getString("transferNote", ""));
+    brief.setText(
+        !chosen
+            ? s(R.string.first_setup)
+            : !authorized
+                ? s(R.string.need_access)
+                : !active
+                    ? s(R.string.need_monitor)
+                    : !action.isEmpty()
+                        ? action
+                        : dual && hasPeer
+                            ? s(R.string.dual) + "  ·  " + peer
+                            : s(R.string.bg_ready));
+    configureDevice.setVisibility(!chosen || !authorized || !active ? View.VISIBLE : View.GONE);
+    configureDevice.setText(s(R.string.device_access));
+    modeStatus.setText(local(connected ? Monitor.modeNote : "连接耳机后可检测听音模式"));
+    check.setEnabled(dual && hasPeer && active);
+    peerHeading.setText(peer);
+    handoffNote.setText(s(R.string.dual_hint));
+    peerButton.setText(s(hasPeer ? R.string.change_phone : R.string.choose_phone));
+    String state =
+        !dual
+            ? s(R.string.dual_off)
+            : !hasPeer
+                ? s(R.string.choose_phone)
+                : !active
+                    ? s(R.string.need_monitor)
+                    : action.isEmpty() ? s(R.string.wait_play) : action;
+    transfer.setText(state);
+    peerStatus.setText(dual && hasPeer && active ? local(Monitor.peerNote) : "");
+    peerStatus.setVisibility(dual && hasPeer && active ? View.VISIBLE : View.GONE);
+    connectionTest.setText(
+        s(R.string.manage_short)
+            + " · "
+            + s(authorized ? R.string.granted : R.string.denied)
+            + "\n"
+            + s(R.string.media_control)
+            + " · "
+            + s(Store.playerAccess(this) ? R.string.granted : R.string.denied)
+            + "\n"
+            + state
+            + "\n"
+            + local(Monitor.peerNote));
+    if (page == DIAGNOSTICS) {
       diagnosis.setText(
           Build.MANUFACTURER
               + " "
@@ -522,74 +784,64 @@ public final class Home extends Activity {
               + " · Android "
               + Build.VERSION.RELEASE
               + "\n"
-              + "完整扫描权限 · "
-              + (fullScanAllowed() ? "已授权" : "未授权")
-              + "\n系统定位 · "
-              + (getSystemService(android.location.LocationManager.class).isLocationEnabled()
-                  ? "开启"
-                  : "关闭")
+              + s(R.string.scan_permission)
+              + " · "
+              + s(fullScanAllowed() ? R.string.granted : R.string.denied)
               + "\n"
-              + prefs.getString("probeNote", "尚未运行近场检测")
+              + s(R.string.location)
+              + " · "
+              + s(
+                  getSystemService(android.location.LocationManager.class).isLocationEnabled()
+                      ? R.string.on
+                      : R.string.off)
               + "\n"
-              + prefs.getString("basNote", "尚无标准电量读数")
+              + local(prefs.getString("probeNote", "尚未运行近场检测"))
               + "\n"
-              + prefs.getString("detailNote", "")
+              + local(prefs.getString("basNote", "尚无标准电量读数"))
               + "\n"
-              + Monitor.modeNote
+              + local(prefs.getString("detailNote", ""))
               + "\n"
-              + prefs.getString("restoreNote", ""));
-
-      keyStatus.setText(keysText());
-      boolean chosen = !prefs.getString("pod", "").isEmpty();
-      requestKeys.setEnabled(Monitor.connected);
-      manualKeys.setEnabled(chosen);
-      peerStatus.setText(Monitor.peerNote);
-      scanPermission.setVisibility(fullScanAllowed() ? View.GONE : View.VISIBLE);
-      probe.setEnabled(Monitor.connected);
-      systemModes.setVisibility(
-          Monitor.connected && !Monitor.modeAvailable ? View.VISIBLE : View.GONE);
-      for (int i = 0; i < modeButtons.length; i++) {
-        Button b = modeButtons[i];
-        boolean current = Monitor.connected && Monitor.confirmedMode == i + 2;
-        b.setText((current ? "✓ " : "") + ListenMode.name(i + 2));
-        b.setContentDescription(ListenMode.name(i + 2) + (current ? "，当前模式" : ""));
-        b.setEnabled(Monitor.connected);
-        b.setBackgroundTintList(
-            android.content.res.ColorStateList.valueOf(current ? accent : PAPER));
-        b.setTextColor(current ? MINT : b.isEnabled() ? INK : DIM);
-      }
+              + local(Monitor.modeNote)
+              + "\n"
+              + local(prefs.getString("restoreNote", "")));
+      keyStatus.setText(local(keysText()));
     }
-    long at = prefs.getLong("readAt", 0);
-    long systemAt = prefs.getLong("systemAt", 0);
-    String summary =
-        at == 0
-            ? (prefs.contains("left") || prefs.contains("right") || prefs.contains("box")
-                ? "仅有系统缓存，等待耳机更新"
-                : "等待分项电量，可将充电盒靠近并开盖")
-            : "最近分项读数  " + Store.time(at);
+    requestKeys.setEnabled(connected);
+    manualKeys.setEnabled(chosen);
+    scanPermission.setVisibility(fullScanAllowed() ? View.GONE : View.VISIBLE);
+    probe.setEnabled(connected);
+    systemModes.setEnabled(connected);
+    for (int i = 0; i < modeButtons.length; i++) {
+      Button b = modeButtons[i];
+      boolean current = connected && Monitor.confirmedMode == i + 2;
+      String mode = local(ListenMode.name(i + 2));
+      b.setText((current ? "✓ " : "") + (i == 1 ? s(R.string.ambient_short) : mode));
+      b.setContentDescription(mode + (current ? " · " + s(R.string.selected) : ""));
+      b.setEnabled(connected);
+      b.setSelected(current);
+      paintButton(b, current ? accent : PAPER, current ? MINT : connected ? INK : DIM, 15);
+    }
+    long at = prefs.getLong("readAt", 0), systemAt = prefs.getLong("systemAt", 0);
+    String summary = at == 0 ? s(R.string.no_parts) : s(R.string.last_read) + "  " + Store.time(at);
     if (systemAt > 0)
-      summary += "\n系统整体读数  " + prefs.getInt("systemLevel", 0) + "% · " + Store.time(systemAt);
+      summary +=
+          "\n"
+              + s(R.string.total)
+              + "  "
+              + prefs.getInt("systemLevel", 0)
+              + "% · "
+              + Store.time(systemAt);
     last.setText(summary);
-    podButton.setText("选择耳机   " + prefs.getString("podName", "未选择"));
-    peerButton.setText("选择对端手机   " + prefs.getString("peerName", "未选择"));
-    give.setVisibility(
-        active && Monitor.connected && prefs.getBoolean("switch", false)
-            ? View.VISIBLE
-            : View.GONE);
-    power.setText(active ? "停止后台监听" : "开始后台监听");
-    scan.setText(active ? prefs.getString("scanNote", "启动中…") : "先在系统蓝牙中配对耳机，再选择耳机并开始监听。");
-    accessButton.setText(Store.playerAccess(this) ? "媒体控制权限已开启 · 管理" : "开启媒体控制权限");
-    platform.setText(authorized ? "已授权本机管理耳机" : "请在两台手机分别授权系统管理这副耳机。");
-    String state = prefs.getString("transferNote", "");
-    if (!prefs.getBoolean("switch", false)) state = "双机切换已关闭";
-    else if (prefs.getString("peer", "").isEmpty()) state = "请选择另一台已配对手机";
-    else if (!active) state = "请开启后台监听";
-    else if (!Store.playerAccess(this) && state.isEmpty()) state = "使用系统音轨检测；可授权媒体控制以便暂停原播放器";
-    else if (state.isEmpty()) state = "等待本机或对端开始播放";
-    if (!prefs.getBoolean("switch", false) && !prefs.getString("transferNote", "").isEmpty())
-      state = prefs.getString("transferNote", "");
-    transfer.setText(state);
-    handoffNote.setText(state + "\n" + Monitor.peerNote);
+    podButton.setText(
+        s(R.string.select_buds) + "   " + prefs.getString("podName", s(R.string.no_device)));
+    power.setText(s(active ? R.string.stop : R.string.start));
+    scan.setText(
+        active ? local(prefs.getString("scanNote", "后台监听中，等待蓝牙或播放事件")) : s(R.string.first_setup));
+    accessButton.setText(
+        s(Store.playerAccess(this) ? R.string.media_manage : R.string.media_allow));
+    platform.setText(s(authorized ? R.string.has_access : R.string.need_access));
+    languageButton.setText(
+        s(R.string.language) + "   ·   " + Languages.labels(this)[Languages.current(this)]);
     if (manualSince > 0
         && SystemClock.elapsedRealtime() - manualSince < 35_000
         && prefs.getLong("helpAt", 0) >= manualSince) {
@@ -618,10 +870,10 @@ public final class Home extends Activity {
   private void requestFullScan() {
     Palette.tintDialog(
         new AlertDialog.Builder(this)
-            .setTitle("完整蓝牙扫描")
-            .setMessage("部分系统需要精确位置权限才会交付耳机广播。随听只读取蓝牙广播中的电量和佩戴状态。")
+            .setTitle(s(R.string.scan_permission))
+            .setMessage(s(R.string.scan_info))
             .setPositiveButton(
-                "继续",
+                s(R.string.proceed),
                 (d, w) ->
                     requestPermissions(
                         new String[] {
@@ -629,7 +881,7 @@ public final class Home extends Activity {
                           Manifest.permission.ACCESS_FINE_LOCATION
                         },
                         12))
-            .setNegativeButton("取消", null)
+            .setNegativeButton(s(R.string.cancel), null)
             .show(),
         accent);
   }
@@ -662,7 +914,7 @@ public final class Home extends Activity {
             | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
     field.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
     field.setSaveEnabled(false);
-    field.setHint("32 位十六进制或 Base64");
+    field.setHint(s(R.string.key_format));
     field.setTextSize(15);
     form.addView(field);
     return field;
@@ -673,23 +925,23 @@ public final class Home extends Activity {
     if (mac.isEmpty()) return;
     LinearLayout form = column();
     form.setPadding(dp(20), dp(12), dp(20), 0);
-    EditText irk = keyInput(form, "身份密钥 IRK");
-    EditText enc = keyInput(form, "加密密钥 ENC");
+    EditText irk = keyInput(form, s(R.string.irk));
+    EditText enc = keyInput(form, s(R.string.enc));
     AlertDialog dialog =
         new AlertDialog.Builder(this)
-            .setTitle("输入这副耳机的密钥")
+            .setTitle(s(R.string.key_title))
             .setView(form)
-            .setPositiveButton("保存", null)
-            .setNegativeButton("取消", null)
+            .setPositiveButton(s(R.string.save), null)
+            .setNegativeButton(s(R.string.cancel), null)
             .setNeutralButton(
-                "清除已存密钥",
+                s(R.string.remove_keys),
                 (d, w) ->
                     Palette.tintDialog(
                         new AlertDialog.Builder(this)
-                            .setMessage("清除本机为这副耳机保存的 IRK 和 ENC？下次连接时会重新向耳机请求。")
-                            .setNegativeButton("取消", null)
+                            .setMessage(s(R.string.confirm_delete))
+                            .setNegativeButton(s(R.string.cancel), null)
                             .setPositiveButton(
-                                "清除",
+                                s(R.string.clear),
                                 (dialogue, which) -> {
                                   Vault.forget(prefs, mac);
                                   Monitor.keyNote = "已清除本机保存的密钥";
@@ -713,16 +965,16 @@ public final class Home extends Activity {
                         try {
                           values[i] = PodKeys.parse(value);
                         } catch (IllegalArgumentException ex) {
-                          fields[i].setError("请输入 16 字节的密钥");
+                          fields[i].setError(s(R.string.invalid_key));
                           return;
                         }
                       }
                       if (values[0] == null && values[1] == null) {
-                        irk.setError("至少输入一项");
+                        irk.setError(s(R.string.one_key));
                         return;
                       }
                       if (!Vault.save(prefs, mac, values[0], values[1])) {
-                        toast("保存失败，请重试");
+                        toast(s(R.string.save_failed));
                         return;
                       }
                       Monitor.keyNote = "已保存输入的密钥";
@@ -746,7 +998,18 @@ public final class Home extends Activity {
   @Override
   public void onStart() {
     super.onStart();
-    connectOnOpen();
+    if (!skipOpen) connectOnOpen();
+    skipOpen = false;
+  }
+
+  @Override
+  protected void onNewIntent(Intent intent) {
+    super.onNewIntent(intent);
+    if ("WIDGET".equals(intent.getAction())) {
+      parentPage = HOME;
+      page = HOME;
+      showPage(READINGS);
+    }
   }
 
   void startMonitor() {
@@ -778,7 +1041,7 @@ public final class Home extends Activity {
     super.onRequestPermissionsResult(request, permissions, grants);
     if (request == 12) {
       if (fullScanAllowed()) readBattery();
-      else if (!fullScanAllowed()) toast("完整扫描需要精确位置权限，仍可使用耳机直读。");
+      else if (!fullScanAllowed()) toast(s(R.string.scan_denied));
       render();
       return;
     }
@@ -786,7 +1049,7 @@ public final class Home extends Activity {
     Runnable then = afterPermission;
     afterPermission = null;
     if (then != null && Store.bluetoothAllowed(this)) then.run();
-    else toast("需要允许附近设备，才能选择和监听耳机。");
+    else toast(s(R.string.nearby_required));
   }
 
   void choose(boolean phone) {
@@ -801,7 +1064,7 @@ public final class Home extends Activity {
     devices.removeIf(d -> d.getAddress().equals(excluded));
     devices.sort(Comparator.comparing(d -> String.valueOf(d.getName())));
     if (devices.isEmpty()) {
-      toast("请先在系统设置中完成蓝牙配对");
+      toast(s(R.string.pair_first));
       openSettings(Settings.ACTION_BLUETOOTH_SETTINGS);
       return;
     }
@@ -809,11 +1072,13 @@ public final class Home extends Activity {
     for (int i = 0; i < names.length; i++) {
       BluetoothDevice d = devices.get(i);
       names[i] =
-          (d.getName() == null ? "蓝牙设备" : d.getName()) + "   ·   " + d.getAddress().substring(12);
+          (d.getName() == null ? s(R.string.bt_device) : d.getName())
+              + "   ·   "
+              + d.getAddress().substring(12);
     }
     Palette.tintDialog(
         new AlertDialog.Builder(this)
-            .setTitle(phone ? "选择另一台手机" : "选择你的 AirPods Pro 3")
+            .setTitle(phone ? s(R.string.choose_phone) : s(R.string.choose_pro))
             .setItems(
                 names,
                 (dialog, i) -> {
@@ -831,7 +1096,7 @@ public final class Home extends Activity {
                   BatteryWidget.refresh(this);
                   render();
                 })
-            .setNegativeButton("取消", null)
+            .setNegativeButton(s(R.string.cancel), null)
             .show(),
         accent);
   }
@@ -839,16 +1104,16 @@ public final class Home extends Activity {
   void associate(boolean peer) {
     String mac = prefs.getString(peer ? "peer" : "pod", "");
     if (mac.isEmpty()) {
-      toast(peer ? "请先选择对端手机" : "请先选择耳机");
+      toast(peer ? s(R.string.choose_peer_first) : s(R.string.choose_pod_first));
       return;
     }
     CompanionDeviceManager m = getSystemService(CompanionDeviceManager.class);
     if (m == null) {
-      toast("系统未提供伴生设备管理");
+      toast(s(R.string.no_cdm));
       return;
     }
     if (Presence.association(this, mac) >= 0) {
-      toast(peer ? "对端手机已获得系统授权" : "这副耳机已获得系统授权");
+      toast(peer ? s(R.string.allow_other) : s(R.string.allow_pod));
       return;
     }
     AssociationRequest req =
@@ -863,7 +1128,7 @@ public final class Home extends Activity {
             try {
               startIntentSenderForResult(sender, 11, null, 0, 0, 0);
             } catch (IntentSender.SendIntentException ex) {
-              toast("无法打开系统授权页");
+              toast(s(R.string.permission_error));
             }
           }
 
@@ -871,18 +1136,18 @@ public final class Home extends Activity {
           public void onAssociationCreated(AssociationInfo info) {
             Presence.configure(Home.this);
             render();
-            toast(peer ? "对端手机已获得授权" : "耳机已获得授权");
+            toast(peer ? s(R.string.other_ok) : s(R.string.pod_ok));
           }
 
           @Override
           public void onFailure(CharSequence reason) {
-            toast(peer ? "请让另一台手机在系统蓝牙页保持可发现，再次授权" : "授权未完成，可将耳机靠近并开盖后重试");
+            toast(peer ? s(R.string.visible_retry) : s(R.string.case_retry));
           }
         };
     try {
       m.associate(req, getMainExecutor(), callback);
     } catch (RuntimeException ex) {
-      toast("系统未能开始授权，请检查蓝牙设置");
+      toast(s(R.string.bt_error));
     }
   }
 

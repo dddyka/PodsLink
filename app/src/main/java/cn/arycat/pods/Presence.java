@@ -17,8 +17,15 @@ public final class Presence extends CompanionDeviceService {
   static void configure(Context c) {
     SharedPreferences p = Store.of(c);
     CompanionDeviceManager m = c.getSystemService(CompanionDeviceManager.class);
-    if (m == null) return;
-    boolean on = Restore.wanted(p);
+    if (m == null
+        || !c.getPackageManager()
+            .hasSystemFeature(android.content.pm.PackageManager.FEATURE_COMPANION_DEVICE_SETUP))
+      return;
+    boolean on =
+        Restore.wanted(p)
+            || (Monitor.active
+                && p.getBoolean("listeningWanted", false)
+                && p.getBoolean("autoBackground", true));
     try {
       observe(p, m, "observation", on ? association(c, p.getString("pod", "")) : -1);
       observe(
@@ -50,12 +57,20 @@ public final class Presence extends CompanionDeviceService {
 
   @Override
   public void onDevicePresenceEvent(DevicePresenceEvent event) {
-    SharedPreferences p = Store.of(this);
-    if (!Restore.wanted(p)
-        || Monitor.active
-        || (event.getAssociationId() != p.getInt("observation", -1)
-            && event.getAssociationId() != p.getInt("peerObservation", -1))) return;
     if (event.getEvent() == DevicePresenceEvent.EVENT_BT_CONNECTED
-        || event.getEvent() == DevicePresenceEvent.EVENT_BLE_APPEARED) Restore.start(this);
+        || event.getEvent() == DevicePresenceEvent.EVENT_BLE_APPEARED)
+      appeared(event.getAssociationId());
+  }
+
+  void appeared(int id) {
+    SharedPreferences p = Store.of(this);
+    if (id < 0 || !p.getBoolean("listeningWanted", false)) return;
+    boolean pod = id == p.getInt("observation", -1);
+    if (!pod && id != p.getInt("peerObservation", -1)) return;
+    if (Monitor.active) {
+      if (pod && Monitor.present != null) Monitor.present.accept(id);
+    } else if (Restore.wanted(p)) {
+      Restore.start(this, pod ? id : -1);
+    }
   }
 }

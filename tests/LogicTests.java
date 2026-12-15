@@ -27,7 +27,16 @@ public final class LogicTests {
         ready = true,
         manual,
         mediaPaused;
-    boolean async, confirmed, ignorePause;
+    boolean async, confirmed, ignorePause, dual = true, background;
+    int inspections;
+    boolean changing;
+
+    public void inspect(Consumer<Integer> result) {
+      inspections++;
+      if (async) pending = result;
+      else result.accept(reply);
+    }
+
     int changes, asks, reply = READY;
     long now = 20_000;
     Consumer<Integer> pending;
@@ -42,9 +51,10 @@ public final class LogicTests {
               note = s;
               manual = f;
             },
-            () -> true);
+            () -> dual);
 
     Rig() {
+      h.background = () -> background;
       h.peer = this;
     }
 
@@ -61,7 +71,7 @@ public final class LogicTests {
     }
 
     public boolean released() {
-      return !connected;
+      return !connected && !changing;
     }
 
     public boolean streaming() {
@@ -673,6 +683,180 @@ public final class LogicTests {
     r.playing = false;
     r.take();
     check("a stale initial callback cannot start a handoff", r.asks == 0);
+    r = new Rig();
+    r.dual = false;
+    r.h.peer = null;
+    r.take();
+    r.h.appeared(false);
+    check("opt out disables solo playback and presence connection", r.changes == 0);
+    r.background = true;
+    r.take();
+    r.take();
+    r.h.appeared(false);
+    check(
+        "solo media requests exactly one direct connection without opening UI",
+        r.changes == 1 && r.asks == 0 && r.h.busy);
+    r.connected = true;
+    r.h.routeEvent();
+    check("single phone verifies actual A2DP connection", !r.h.busy && r.note.contains("已连接"));
+    r = new Rig();
+    r.dual = false;
+    r.background = true;
+    r.playing = false;
+    r.h.appeared(false);
+    r.advance(11000);
+    r.h.appeared(false);
+    check(
+        "single phone presence timeout is quiet and debounced",
+        r.changes == 1 && !r.manual && !r.h.busy);
+    r.advance(600000);
+    check("idle does not retry on a timer", r.changes == 1 && r.queue.isEmpty());
+    r.h.appeared(false);
+    check("later appearance can reconnect", r.changes == 2);
+    r = new Rig();
+    r.background = true;
+    r.h.appeared(false);
+    check("previous non-owner stays passive", r.inspections == 0 && r.asks == 0 && r.changes == 0);
+    r.reply = Handoff.Link.OCCUPIED;
+    r.h.appeared(true);
+    check(
+        "passive check cannot evict even an idle connected peer",
+        r.inspections == 1 && r.asks == 0 && r.changes == 0);
+    r.advance(31000);
+    r.reply = Handoff.Link.NO_CONTACT;
+    r.h.appeared(true);
+    check("offline peer blocks passive claims", r.inspections == 2 && r.changes == 0);
+    r.advance(31000);
+    r.reply = Handoff.Link.READY;
+    r.h.appeared(true);
+    check(
+        "previous owner may reconnect after a read-only peer check",
+        r.inspections == 3 && r.asks == 0 && r.changes == 1);
+    for (int state = 0; state < 6; state++) {
+      r = new Rig();
+      r.dual = false;
+      r.background = true;
+      r.call = state == 0;
+      r.alternate = state == 1;
+      r.allow = state != 2;
+      r.ready = state != 3;
+      r.connected = state == 4;
+      r.changing = state == 5;
+      r.h.appeared(false);
+      r.take();
+      check("solo route guard " + state, r.changes == 0 && r.asks == 0);
+    }
+    r = new Rig();
+    r.background = true;
+    r.async = true;
+    r.h.appeared(true);
+    r.call = true;
+    r.pending.accept(Handoff.Link.READY);
+    check("call during passive status check keeps current output", r.changes == 0);
+    r = new Rig();
+    r.background = true;
+    r.async = true;
+    r.h.appeared(true);
+    r.h.close();
+    r.pending.accept(Handoff.Link.READY);
+    check("stop cancels in-flight passive response", r.changes == 0);
+    r = new Rig();
+    r.background = true;
+    r.reply = Handoff.Link.NO_CONTACT;
+    r.take();
+    check(
+        "active playback without a peer can use one local request", r.changes == 1 && r.asks == 1);
+    r.advance(30000);
+    check("no repeated fallback after timeout", r.changes == 1 && !r.h.busy && r.queue.isEmpty());
+    for (int refusal :
+        new int[] {
+          Handoff.Link.UNAVAILABLE,
+          Handoff.Link.BUSY,
+          Handoff.Link.MANUAL,
+          Handoff.Link.WRONG_DEVICE,
+          Handoff.Link.OCCUPIED
+        }) {
+      r = new Rig();
+      r.background = true;
+      r.reply = refusal;
+      r.take();
+      check(
+          "refusal or sent-but-unknown prevents automatic direct fallback " + refusal,
+          r.changes == 0);
+    }
+    r = new Rig();
+    r.background = true;
+    r.async = true;
+    r.take();
+    r.playing = false;
+    r.pending.accept(Handoff.Link.NO_CONTACT);
+    check("no late offline connection after playback stops", r.changes == 0);
+    r = new Rig();
+    r.background = true;
+    r.async = true;
+    r.take();
+    r.background = false;
+    r.pending.accept(Handoff.Link.NO_CONTACT);
+    check("switching off auto-connect cancels direct fallback", r.changes == 0);
+    r = new Rig();
+    r.background = true;
+    r.async = true;
+    r.h.appeared(true);
+    var earlier = r.pending;
+    r.take();
+    r.pending.accept(Handoff.Link.BUSY);
+    r.advance(5000);
+    earlier.accept(Handoff.Link.READY);
+    check("stale presence status cannot override a newer media request", r.changes == 0);
+    r = new Rig();
+    r.background = true;
+    r.dual = false;
+    // 120 playback starts, e.g. scrolling through 10 min of videos while the case is closed.
+    for (int i = 0; i < 120; i++) {
+      r.take();
+      r.advance(5000);
+    }
+    check("120 rapid play events with no headset bound the request count", r.changes == 4);
+    r.h.heardHeadset(false, () -> true);
+    check("fresh headset signal can bypass failed playback backoff", r.changes == 5);
+    r.advance(11000);
+    r.h.manual();
+    check("manual notification action bypasses automatic pacing", r.changes == 6);
+    r = new Rig();
+    r.background = true;
+    r.h.heardHeadset(false, () -> true);
+    check(
+        "active playback on a non-owner requests a normal handoff",
+        r.asks == 1 && r.inspections == 0);
+    r = new Rig();
+    r.background = true;
+    r.connected = true;
+    r.playing = false;
+    r.h.release(r.address, v -> reply[0] = v);
+    r.connected = false;
+    r.h.routeEvent();
+    r.advance(10000);
+    r.h.heardHeadset(true, () -> false);
+    check(
+        "old phone never reclaims while awaiting a receipt", r.changes == 1 && r.inspections == 0);
+    check(
+        "Traditional Chinese detail fields",
+        Arrays.equals(DetailText.levels("左耳機電量 0% 右耳機 86% 充電盒 99%"), new int[] {0, 86, 99, -1}));
+    check(
+        "Japanese detail fields",
+        Arrays.equals(
+            DetailText.levels("左イヤホン 30％ 右イヤホン 20％ 充電ケース 10％"), new int[] {30, 20, 10, -1}));
+    check(
+        "Korean detail fields",
+        Arrays.equals(
+            DetailText.levels("왼쪽 이어버드 12% 오른쪽 이어버드 89% 충전 케이스 100%"),
+            new int[] {12, 89, 100, -1}));
+    check(
+        "Multilingual system listening labels",
+        DetailText.mode("主動降噪") == 2
+            && DetailText.mode("外部音取り込み") == 3
+            && DetailText.mode("적응형 오디오") == 4
+            && DetailText.mode("노이즈 캔슬링 강도") == 0);
     System.out.println(count + " checks passed");
   }
 }

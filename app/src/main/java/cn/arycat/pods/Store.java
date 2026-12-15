@@ -122,6 +122,7 @@ final class Store {
           .remove(k + "Live");
     for (String k :
         new String[] {
+          "lastOwner",
           "left",
           "right",
           "box",

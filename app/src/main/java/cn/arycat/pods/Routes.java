@@ -23,7 +23,10 @@ final class Routes implements BluetoothProfile.ServiceListener, Handoff.Route {
     this.changed = changed;
     pod = adapter.getRemoteDevice(address);
     audio = c.getSystemService(AudioManager.class);
-    adapter.getProfileProxy(c, this, BluetoothProfile.A2DP);
+  }
+
+  void start() {
+    if (!closed) adapter.getProfileProxy(c, this, BluetoothProfile.A2DP);
   }
 
   @Override
