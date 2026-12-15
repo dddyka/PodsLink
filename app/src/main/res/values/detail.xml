@@ -1,0 +1,2 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources><string name="detail_description">由你点按后，在已选耳机的系统蓝牙详情页读取电量或选择指定听音模式。每次最多运行 25 秒，只保存读数与操作结果。</string></resources>

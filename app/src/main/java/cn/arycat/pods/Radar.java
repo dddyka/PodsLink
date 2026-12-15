@@ -1,0 +1,380 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package cn.arycat.pods;
+
+import android.bluetooth.*;
+import android.bluetooth.le.*;
+import android.content.*;
+import android.os.*;
+import java.util.*;
+import java.util.function.IntConsumer;
+
+final class Radar extends ScanCallback {
+  final Context ctx;
+  final SharedPreferences prefs;
+  final Handler main;
+  final BluetoothAdapter adapter;
+  final WearEdges wear = new WearEdges();
+  final IntConsumer edge;
+  final Runnable resetMedia;
+  final String selected;
+  final Map<String, Long> recent = new HashMap<>();
+  BluetoothLeScanner scanner;
+  boolean legacyOnly, closed, burst, continuous;
+  int appleFrames, matchedFrames, caseFrames, verifiedCases, unknownProximity;
+  private int[] lastCase;
+  private long lastCaseAt;
+  private byte[] pendingCase;
+  private long pendingAt;
+  private boolean scanFailed;
+
+  private String result(int nearby) {
+    String detail =
+        "Apple 广播 "
+            + appleFrames
+            + " 次 · Pro 3 耳机 "
+            + matchedFrames
+            + " 次"
+            + "\n疑似充电盒 "
+            + caseFrames
+            + " 次 · 已解密 "
+            + verifiedCases
+            + " 次"
+            + "\n其他近距格式 "
+            + unknownProximity
+            + " 次";
+    if (scanFailed) return detail + "\n扫描未完成，请稍后重试";
+    if (caseFrames > 0 && verifiedCases == 0)
+      detail += enc == null ? "\n尚无 ENC，无法确认充电盒归属" : "\n未能验证充电盒格式或归属";
+    if (matchedFrames == 0 && caseFrames == 0) detail += "\n本次未收到可识别的耳机或充电盒广播";
+    if (nearby > 1) detail += "\n多组相似广播，未采纳未验证的估值";
+    return detail;
+  }
+
+  final Set<String> candidates = new HashSet<>();
+  private ScanResult tentative;
+  long nextBurst;
+  final Runnable endBurst = this::finishBurst;
+
+  private void finishBurst() {
+    if (closed) return;
+    int nearby = candidates.size();
+    if (tentative != null && nearby == 1) accept(tentative, true);
+    tentative = null;
+    candidates.clear();
+    stopScan();
+    burst = false;
+    start();
+    if (!continuous) note("待机省电，蓝牙电量扫描已暂停");
+    prefs.edit().putString("probeNote", result(nearby)).apply();
+  }
+
+  void probe() {
+    long now = SystemClock.elapsedRealtime();
+    if (closed || burst) return;
+    if (now < nextBurst) {
+      note("为避免系统限流，约 " + ((nextBurst - now + 999) / 1000) + " 秒后可重新近场检测");
+      return;
+    }
+    main.removeCallbacks(retry);
+    stopScan();
+    appleFrames = matchedFrames = caseFrames = verifiedCases = unknownProximity = 0;
+    scanFailed = false;
+    if (!Monitor.connected && !continuous) reloadKeys();
+    tentative = null;
+    candidates.clear();
+    burst = true;
+    nextBurst = now + 45_000;
+    prefs.edit().putString("probeNote", "正在近场检测，请贴近并打开充电盒").apply();
+    start();
+    main.postDelayed(endBurst, 12_000);
+  }
+
+  private void stopScan() {
+    if (scanner != null)
+      try {
+        scanner.stopScan(this);
+      } catch (RuntimeException ignored) {
+      }
+    scanner = null;
+  }
+
+  long firstSeen, writeAt, lastGood;
+  int previousLeft = -2, previousRight = -2, previousBox = -2, previousCharge = -1;
+  String current = "";
+  byte[] irk, enc;
+  long keyVersion = -1;
+  int previousExactMask = -1;
+  boolean currentTrusted;
+  final Runnable retry = this::start;
+  final Runnable expire = this::expire;
+
+  private void expire() {
+    if (!closed) {
+      BatteryWidget.refresh(ctx);
+      Monitor.redraw();
+    }
+  }
+
+  Radar(Context c, Handler h, BluetoothAdapter adapter, IntConsumer edge, Runnable resetMedia) {
+    ctx = c;
+    main = h;
+    prefs = Store.of(c);
+    selected = prefs.getString("pod", "");
+    this.adapter = adapter;
+    this.edge = edge;
+    this.resetMedia = resetMedia;
+  }
+
+  void pauseForTransfer() {
+    main.removeCallbacks(endBurst);
+    main.removeCallbacks(retry);
+    if (burst) prefs.edit().putString("probeNote", "双机交接时已结束本次扫描").apply();
+    burst = false;
+    continuous = false;
+    tentative = null;
+    candidates.clear();
+    pendingCase = null;
+    stopScan();
+    wear.reset();
+    current = "";
+    recent.clear();
+    previousLeft = -2;
+    lastCase = null;
+  }
+
+  void continuous(boolean wanted) {
+    if (continuous == wanted) return;
+    continuous = wanted;
+    if (burst || closed) return;
+    if (wanted) start();
+    else {
+      main.removeCallbacks(retry);
+      stopScan();
+      wear.reset();
+      note("待机省电，蓝牙电量扫描已暂停");
+    }
+  }
+
+  void start() {
+    if (closed || scanner != null || !burst && !continuous) return;
+    try {
+      scanner = adapter.getBluetoothLeScanner();
+      if (scanner == null) {
+        later("蓝牙未开启");
+        return;
+      }
+      ScanFilter filter = new ScanFilter.Builder().setManufacturerData(76, new byte[0]).build();
+      scanner.startScan(
+          burst && ctx.getSystemService(PowerManager.class).isInteractive()
+              ? null
+              : Collections.singletonList(filter),
+          new ScanSettings.Builder()
+              .setLegacy(legacyOnly || !adapter.isLeExtendedAdvertisingSupported())
+              .setScanMode(
+                  burst ? ScanSettings.SCAN_MODE_LOW_LATENCY : ScanSettings.SCAN_MODE_LOW_POWER)
+              .build(),
+          this);
+      note("等待耳机广播，可将充电盒靠近手机并开盖");
+    } catch (RuntimeException ex) {
+      later("无法扫描，请检查附近设备权限和蓝牙");
+    }
+  }
+
+  private void note(String message) {
+    if (!message.equals(prefs.getString("scanNote", "")))
+      prefs.edit().putString("scanNote", message).apply();
+  }
+
+  private void later(String message) {
+    scanner = null;
+    if (burst) scanFailed = true;
+    note(message);
+    main.removeCallbacks(retry);
+    if (!closed && continuous) main.postDelayed(retry, 60_000);
+  }
+
+  @Override
+  public void onScanFailed(int code) {
+    if (closed) return;
+    if (code == SCAN_FAILED_FEATURE_UNSUPPORTED && !legacyOnly) {
+      legacyOnly = true;
+      stopScan();
+      start();
+      return;
+    }
+    later("系统扫描暂不可用（" + code + "），稍后重试");
+  }
+
+  @Override
+  public void onScanResult(int type, ScanResult result) {
+    accept(result, false);
+  }
+
+  private void accept(ScanResult result, boolean finalSample) {
+    if (closed || !burst && !continuous || result.getScanRecord() == null) return;
+    ScanRecord record = result.getScanRecord();
+    byte[] apple = record.getManufacturerSpecificData(76);
+    if (burst && !finalSample && apple != null) appleFrames++;
+    boolean truncated = result.getDataStatus() == ScanResult.DATA_TRUNCATED;
+    byte[] payload = Frame.proximity(apple, truncated);
+    if (payload == null) payload = Frame.fromRecord(record.getBytes(), truncated);
+    byte[] caseData = CaseFrame.fromManufacturer(apple);
+    if (caseData == null) caseData = CaseFrame.fromRecord(record.getBytes());
+    if (payload == null && caseData == null) {
+      if (burst && !finalSample && apple != null && apple.length > 0 && apple[0] == 7)
+        unknownProximity++;
+      return;
+    }
+    long now = SystemClock.elapsedRealtime();
+    String pod = prefs.getString("pod", "");
+    if (!selected.equals(pod)) return;
+    reloadKeys();
+    if (caseData != null && !finalSample) {
+      if (burst) caseFrames++;
+      if (enc == null) {
+        pendingCase = caseData;
+        pendingAt = now;
+      } else readCase(caseData);
+    }
+    Frame f = Frame.read(payload);
+    if (f == null) return;
+    if (burst && !finalSample) matchedFrames++;
+    String addr = result.getDevice().getAddress();
+    boolean trustworthy = addr.equalsIgnoreCase(pod) || PodKeys.identifies(irk, addr);
+    if (!trustworthy && !Monitor.connected && !burst) return;
+    if (irk != null && !trustworthy) {
+      note("广播身份未匹配 · 检查 IRK 或打开充电盒");
+      return;
+    }
+    if (burst && !finalSample && !trustworthy && irk == null) {
+      if (result.getRssi() >= -84) {
+        if (candidates.size() < 4) candidates.add(addr);
+        tentative = result;
+      }
+      return;
+    }
+    if (burst && trustworthy && !finalSample) {
+      tentative = null;
+      candidates.add(addr);
+    }
+    if (!trustworthy && currentTrusted && now - lastGood <= 12_000) return;
+    recent.entrySet().removeIf(e -> now - e.getValue() > 10_000);
+    recent.put(addr, now);
+    if (!trustworthy && !finalSample && recent.size() > 1) {
+      current = "";
+      wear.reset();
+      resetMedia.run();
+      note("附近有多个同型号广播，等待确认");
+      return;
+    }
+    if (!trustworthy && result.getRssi() < (burst ? -84 : -72) && !current.equals(addr)) return;
+    if (!current.equals(addr) || now - lastGood > 12_000) {
+      current = addr;
+      firstSeen = now;
+      wear.reset();
+      resetMedia.run();
+    }
+    currentTrusted = trustworthy;
+    lastGood = now;
+    if (!trustworthy && !finalSample && now - firstSeen < 600 && !Monitor.connected) return;
+    // A model ID is shared by all pairs. Ambiguous advertisers never drive playback.
+    note(trustworthy ? "已识别已配对耳机的广播" : "已识别附近唯一的 Pro 3 广播");
+    int[] exact = trustworthy ? PodKeys.exact(enc, payload, f) : null;
+    int[] values = {f.left, f.right, f.box};
+    int mask = f.chargeMask, exactMask = 0;
+    if (exact != null)
+      for (int i = 0; i < 3; i++)
+        if (exact[i] != 255) {
+          values[i] = exact[i] & 127;
+          exactMask |= 1 << i;
+          mask = (mask & ~(1 << i)) | (((exact[i] >>> 7) & 1) << i);
+        }
+    boolean changed =
+        previousExactMask != exactMask
+            || previousLeft != values[0]
+            || previousRight != values[1]
+            || previousBox != values[2]
+            || previousCharge != mask;
+    if (changed || now - writeAt > 75_000) {
+      previousExactMask = exactMask;
+      previousLeft = values[0];
+      previousRight = values[1];
+      previousBox = values[2];
+      previousCharge = mask;
+      writeAt = now;
+      long wall = System.currentTimeMillis();
+      SharedPreferences.Editor edit = prefs.edit();
+      for (int i = 0; i < 3; i++)
+        Store.reading(
+            prefs,
+            edit,
+            Store.PARTS[i],
+            values[i],
+            (mask & (1 << i)) != 0,
+            exact != null && exact[i] != 255 ? 2 : 1,
+            wall);
+      if (values[0] >= 0 || values[1] >= 0 || values[2] >= 0) edit.putLong("readAt", wall);
+      edit.apply();
+      BatteryWidget.refresh(ctx);
+      main.removeCallbacks(expire);
+      main.postDelayed(expire, 91_000);
+    }
+    if (!trustworthy && !Monitor.connected) return;
+    int delta = wear.update(f.worn, now);
+    if (delta != 0 && !finalSample) edge.accept(delta);
+  }
+
+  void reloadKeys() {
+    if (closed || !selected.equals(prefs.getString("pod", ""))) return;
+    long version = prefs.getLong("keysChanged", 0);
+    if (keyVersion == version) return;
+    irk = Vault.load(prefs, selected, 1);
+    enc = Vault.load(prefs, selected, 4);
+    keyVersion = version;
+    if (enc != null && pendingCase != null && SystemClock.elapsedRealtime() - pendingAt < 15000)
+      readCase(pendingCase);
+    pendingCase = null;
+  }
+
+  private void readCase(byte[] data) {
+    int[] values = CaseFrame.decode(enc, data);
+    if (values == null) return;
+    if (burst) verifiedCases++;
+    long now = SystemClock.elapsedRealtime();
+    if (Arrays.equals(values, lastCase) && now - lastCaseAt < 60000) return;
+    lastCase = values;
+    lastCaseAt = now;
+    long wall = System.currentTimeMillis();
+    SharedPreferences.Editor edit = prefs.edit();
+    for (int i = 0; i < 3; i++) {
+      if (values[i] == 255) continue;
+      Store.reading(prefs, edit, Store.PARTS[i], values[i] & 127, (values[i] & 128) != 0, 2, wall);
+    }
+    edit.putLong("readAt", wall).apply();
+    note("已解密充电盒电量");
+    BatteryWidget.refresh(ctx);
+    main.removeCallbacks(expire);
+    main.postDelayed(expire, 91000);
+  }
+
+  @Override
+  public void onBatchScanResults(List<ScanResult> results) {
+    for (ScanResult result : results) onScanResult(0, result);
+  }
+
+  void close() {
+    closed = true;
+    pendingCase = null;
+    irk = null;
+    enc = null;
+    main.removeCallbacks(endBurst);
+    main.removeCallbacks(retry);
+    main.removeCallbacks(expire);
+    if (scanner != null)
+      try {
+        scanner.stopScan(this);
+      } catch (RuntimeException ignored) {
+      }
+    scanner = null;
+  }
+}

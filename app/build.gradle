@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: GPL-3.0-only
+plugins { id 'com.android.application' version '9.2.0' }
+android {
+    namespace 'cn.arycat.pods'
+    compileSdk { version = release(37) }
+    defaultConfig {
+        applicationId 'cn.arycat.pods.android17'
+        minSdk 37
+        targetSdk 37
+        versionCode 7
+        versionName '0.5.2'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+android.testOptions.unitTests.includeAndroidResources = true
+dependencies {
+    implementation files('libs/hiddenapibypass-6.2.jar')
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
+}
