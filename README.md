@@ -2,7 +2,7 @@
 
 让 AirPods Pro 3 在两台 Android 17 手机上自动切换。只用蓝牙，无需联网或 root。
 
-**[下载 APK · 0.5.4 测试版](https://raw.githubusercontent.com/dddyka/PodsLink/main/downloads/PodsLink-0.5.4.apk)** · [对应源码](https://raw.githubusercontent.com/dddyka/PodsLink/main/downloads/PodsLink-0.5.4-source.zip) · [下载与历史版本](downloads/README.md)
+**[下载 APK · 0.5.4 测试版](https://github.com/dddyka/PodsLink/releases/download/v0.5.4/PodsLink-0.5.4.apk)** · [对应源码](https://github.com/dddyka/PodsLink/releases/download/v0.5.4/PodsLink-0.5.4-source.zip) · [下载与历史版本](downloads/README.md)
 
 ## 0.5.4 更新
 
@@ -10,7 +10,7 @@
 - **导航**　底部的「耳机」「双机」「设置」分别用于日常控制、切换手机和调整选项。点电量环就能看左右耳和充电盒各自的读数与时间。
 - **桌面小组件**　提供 16 种原生尺寸，包括竖排的 1×3、1×4 和横排的 3×1、4×1。点组件可查看电量详情。
 
-[完整更新说明](docs/releases/v0.5.4.md) · [下载旧版 0.5.2](https://raw.githubusercontent.com/dddyka/PodsLink/84cbc23926c8334ccef09d38ba25dae0f3cf8f2c/downloads/PodsLink-0.5.2.apk)
+[完整更新说明](https://github.com/dddyka/PodsLink/releases/tag/v0.5.4) · [下载旧版 0.5.2](https://raw.githubusercontent.com/dddyka/PodsLink/84cbc23926c8334ccef09d38ba25dae0f3cf8f2c/downloads/PodsLink-0.5.2.apk)
 
 ## 两台手机怎么切换
 
@@ -76,9 +76,9 @@ Android 17 框架测试位于 `app/src/test`，可用兼容的 Android Studio �
 <details>
 <summary>English</summary>
 
-PodsLink switches AirPods Pro 3 between two Android 17 phones over Bluetooth. Install the [APK](https://raw.githubusercontent.com/dddyka/PodsLink/main/downloads/PodsLink-0.5.4.apk) on both phones, pair the phones with each other, then pair the same AirPods with each phone. No root or internet connection is required. Battery readings and listening modes depend on the phone and earbud firmware.
+PodsLink switches AirPods Pro 3 between two Android 17 phones over Bluetooth. Install the [APK](https://github.com/dddyka/PodsLink/releases/download/v0.5.4/PodsLink-0.5.4.apk) on both phones, pair the phones with each other, then pair the same AirPods with each phone. No root or internet connection is required. Battery readings and listening modes depend on the phone and earbud firmware.
 
-[Source code](https://raw.githubusercontent.com/dddyka/PodsLink/main/downloads/PodsLink-0.5.4-source.zip) · [GPL-3.0-only](LICENSE) · [Third-party notices](THIRD_PARTY.md)
+[Source code](https://github.com/dddyka/PodsLink/releases/download/v0.5.4/PodsLink-0.5.4-source.zip) · [GPL-3.0-only](LICENSE) · [Third-party notices](THIRD_PARTY.md)
 
 </details>
 
