@@ -4,7 +4,7 @@
 
 Switch AirPods Pro 3 between two Android 17 phones over Bluetooth. No root or internet permission required.
 
-**[Download APK · 0.8.0](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0.apk)** · [Source](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0-source.zip) · [Previous versions](downloads/README.md#history) · [SHA-256](downloads/SHA256SUMS)
+**[Download APK · 0.8.0](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0.apk)** · [Source](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0-source.zip) · [Previous versions](downloads/README.en.md#history) · [SHA-256](downloads/SHA256SUMS)
 
 ## What’s new in 0.8.0
 

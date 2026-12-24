@@ -4,7 +4,7 @@
 
 透過藍牙讓 AirPods Pro 3 在兩支 Android 17 手機間切換。無須 root，應用程式不要求網路權限。
 
-**[下載 APK · 0.8.0](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0.apk)** · [原始碼](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0-source.zip) · [歷史版本](downloads/README.md#history) · [SHA-256](downloads/SHA256SUMS)
+**[下載 APK · 0.8.0](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0.apk)** · [原始碼](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0-source.zip) · [歷史版本](downloads/README.zh-Hant.md#history) · [SHA-256](downloads/SHA256SUMS)
 
 ## 0.8.0 更新
 

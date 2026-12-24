@@ -4,7 +4,7 @@
 
 블루투스로 Android 17 휴대전화 두 대 사이에서 AirPods Pro 3 연결을 전환합니다. 루팅이나 인터넷 권한이 필요 없습니다.
 
-**[APK 다운로드 · 0.8.0](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0.apk)** · [소스 코드](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0-source.zip) · [이전 버전](downloads/README.md#history) · [SHA-256](downloads/SHA256SUMS)
+**[APK 다운로드 · 0.8.0](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0.apk)** · [소스 코드](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0-source.zip) · [이전 버전](downloads/README.ko.md#history) · [SHA-256](downloads/SHA256SUMS)
 
 ## 0.8.0 업데이트
 

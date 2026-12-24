@@ -4,7 +4,7 @@
 
 Bluetooth で AirPods Pro 3 の接続先を Android 17 スマートフォン 2 台の間で切り替えます。root 化やインターネット権限は不要です。
 
-**[APK をダウンロード · 0.8.0](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0.apk)** · [ソースコード](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0-source.zip) · [過去のバージョン](downloads/README.md#history) · [SHA-256](downloads/SHA256SUMS)
+**[APK をダウンロード · 0.8.0](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0.apk)** · [ソースコード](https://github.com/dddyka/PodsLink/releases/download/v0.8.0/PodsLink-0.8.0-source.zip) · [過去のバージョン](downloads/README.ja.md#history) · [SHA-256](downloads/SHA256SUMS)
 
 ## 0.8.0 の更新内容
 
