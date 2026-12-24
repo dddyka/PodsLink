@@ -104,10 +104,10 @@
   <string name="widget_size">"Add to home screen"</string>
   <string name="widget_guide">"Choose a size to preview, then tap Add to home screen. Sizes are columns × rows."</string>
   <string name="widget_color">"Widget color"</string>
-  <string name="widget_hint">"Touch and hold a widget to resize. In compact layouts a dot marks the last reading. ϟ indicates charging. Tap for details."</string>
+  <string name="widget_hint">Dimmed readings show the last known levels. ϟ means charging. Tap for details or hold to resize.</string>
   <string name="widget_manual">"Touch and hold the home screen and find PodsLink under Widgets."</string>
   <string name="widget_desc">"Battery and charging status for both earbuds and the case"</string>
-  <string name="about_text">"0.7.1 beta · Android 17\nIndependent, AI-assisted project with third-party components."</string>
+  <string name="about_text">"0.8.0 · Android 17\nIndependent, AI-assisted project with third-party components."</string>
   <string name="license">"License &amp; source"</string>
   <string name="license_text">"Use, modify and redistribute under GPL version 3 only. No warranty to the extent permitted by law. Third-party licenses are retained. Source accompanies the APK."</string>
   <string name="third_party">"Third-party licenses"</string>
@@ -193,22 +193,22 @@
   <string name="hue">"Hue"</string>
   <string name="apply">"Apply"</string>
   <string name="palette_guide">"Drag horizontally for saturation and vertically for brightness"</string>
-  <string name="widget_1_1">"PodsLink · 1×1"</string>
-  <string name="widget_1_2">"PodsLink · 1×2"</string>
-  <string name="widget_1_3">"PodsLink · 1×3"</string>
-  <string name="widget_1_4">"PodsLink · 1×4"</string>
-  <string name="widget_2_1">"PodsLink · 2×1"</string>
-  <string name="widget_3_1">"PodsLink · 3×1"</string>
-  <string name="widget_4_1">"PodsLink · 4×1"</string>
-  <string name="widget_5_1">"PodsLink · 5×1"</string>
-  <string name="widget_2_2">"PodsLink · 2×2"</string>
-  <string name="widget_3_2">"PodsLink · 3×2"</string>
-  <string name="widget_4_2">"PodsLink · 4×2"</string>
-  <string name="widget_5_2">"PodsLink · 5×2"</string>
-  <string name="widget_2_3">"PodsLink · 2×3"</string>
-  <string name="widget_2_4">"PodsLink · 2×4"</string>
-  <string name="widget_3_3">"PodsLink · 3×3"</string>
-  <string name="widget_4_4">"PodsLink · 4×4"</string>
+  <string name="widget_1_1">"PodsLink 1×1"</string>
+  <string name="widget_1_2">"PodsLink 1×2"</string>
+  <string name="widget_1_3">"PodsLink 1×3"</string>
+  <string name="widget_1_4">"PodsLink 1×4"</string>
+  <string name="widget_2_1">"PodsLink 2×1"</string>
+  <string name="widget_3_1">"PodsLink 3×1"</string>
+  <string name="widget_4_1">"PodsLink 4×1"</string>
+  <string name="widget_5_1">"PodsLink 5×1"</string>
+  <string name="widget_2_2">"PodsLink 2×2"</string>
+  <string name="widget_3_2">"PodsLink 3×2"</string>
+  <string name="widget_4_2">"PodsLink 4×2"</string>
+  <string name="widget_5_2">"PodsLink 5×2"</string>
+  <string name="widget_2_3">"PodsLink 2×3"</string>
+  <string name="widget_2_4">"PodsLink 2×4"</string>
+  <string name="widget_3_3">"PodsLink 3×3"</string>
+  <string name="widget_4_4">"PodsLink 4×4"</string>
   <string-array name="status_source" translatable="false">
     <item>"正在复核对端是否持续空闲…"</item>
     <item>"对端状态变化中，稍后复查"</item>

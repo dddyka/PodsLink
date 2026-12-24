@@ -57,7 +57,7 @@ final class StylePicker {
     if (msg != 0)
       pinNote.setText(
           (ix >= 0 && ix < BatteryWidget.PRESETS.length && (ix == host.previewIndex || wait)
-                  ? BatteryWidget.PRESETS[ix].label() + "  ·  "
+                  ? BatteryWidget.PRESETS[ix].label() + "  "
                   : "")
               + host.s(msg));
     pinButton.setEnabled(!wait);
@@ -166,9 +166,8 @@ final class StylePicker {
             h.applyLook(true);
           });
     } else {
+      h.groupTitle(R.string.app_style);
       h.addNightSwitch();
-      h.section = h.card();
-      h.heading(h.s(R.string.app_style));
     }
 
     Style[] options = Style.values();
@@ -177,6 +176,19 @@ final class StylePicker {
       line.setBaselineAligned(false);
       h.section.addView(line, -1, -2);
       for (int k = i; k < i + 2; k++) tile(line, options[k], k == i);
+    }
+    if (current.glass && !widget) {
+      h.section = h.card();
+      h.groupTitle(R.string.group_glass);
+      Switch useWallpaper =
+          h.makeSwitch(h.s(R.string.wallpaper_blur), h.prefs.getBoolean("wallpaperGlass", false));
+      useWallpaper.setOnCheckedChangeListener(
+          (v, enabled) -> {
+            h.prefs.edit().putBoolean("wallpaperGlass", enabled).apply();
+            h.updateWallpaper();
+            h.retintGlass(h.appearance.opacity, true);
+          });
+      h.note(h.s(R.string.app_glass_note));
     }
     if (current.glass) addOpacity();
     Button color =
@@ -198,20 +210,11 @@ final class StylePicker {
             h.prefs.edit().remove(current.style.colorKey(widget)).apply();
             h.applyLook(widget);
           });
-    if (current.glass && !widget) {
-      Switch useWallpaper =
-          h.makeSwitch(h.s(R.string.wallpaper_blur), h.prefs.getBoolean("wallpaperGlass", false));
-      useWallpaper.setOnCheckedChangeListener(
-          (v, enabled) -> {
-            h.prefs.edit().putBoolean("wallpaperGlass", enabled).apply();
-            h.updateWallpaper();
-          });
-    }
-    if (current.glass) h.note(h.s(widget ? R.string.widget_glass_note : R.string.app_glass_note));
+    if (widget && current.glass) h.note(h.s(R.string.widget_glass_note));
     if (widget) h.note(h.s(R.string.widget_hint));
     if (!widget) {
       h.section = h.card();
-      h.row(h.s(R.string.widgets), () -> h.showPage(Home.WIDGETS));
+      h.menu(R.string.widgets, R.drawable.grid_widget, Home.WIDGETS);
     }
   }
 
@@ -234,7 +237,7 @@ final class StylePicker {
     tile.setBackground(new RippleDrawable(ColorStateList.valueOf(alpha(a.heroText, 40)), bg, null));
     tile.setSelected(on);
     tile.setFocusable(true);
-    Motion.press(tile);
+    Motion.touch(h, tile);
     tile.setContentDescription(h.s(style.title));
     tile.setOnClickListener(
         v -> {
@@ -300,7 +303,7 @@ final class StylePicker {
     // Scale the sample, never the actual launcher widget, in a narrow settings window.
     sample.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitPreview());
     preview.addView(sample, new FrameLayout.LayoutParams(h.dp(w), h.dp(height), Gravity.CENTER));
-    if (animate) Motion.arrive(preview, h.dp(5));
+    if (animate) Motion.enter(sample, h.dp(5));
   }
 
   private void fitPreview() {
@@ -357,31 +360,59 @@ final class StylePicker {
 
   private void addOpacity() {
     Home h = host;
-    String key = widget ? "widgetOpacity" : "appOpacity";
+    String title = h.s(widget ? R.string.glass_opacity : R.string.glass_transparency);
+    LinearLayout header = new LinearLayout(h);
+    header.setGravity(Gravity.CENTER_VERTICAL);
+    header.setBaselineAligned(false);
+    header.setPadding(0, h.dp(6), 0, 0);
+    h.section.addView(header, -1, -2);
     TextView name = h.label("", 14, h.INK, false);
-    name.setPadding(0, h.dp(13), 0, 0);
-    h.section.addView(name, -1, -2);
+    header.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
     SeekBar slider = opacityBar = new SeekBar(h);
-    slider.setContentDescription(h.s(R.string.glass_opacity));
-    slider.setMin(widget ? 64 : 30);
-    slider.setMax(95);
-    slider.setProgress(current.opacity);
+    slider.setContentDescription(title);
+    slider.setMin(widget ? 64 : 0);
+    slider.setMax(widget ? 95 : Appearance.MAX_TRANSPARENCY);
+    slider.setProgress(widget ? current.opacity : 100 - current.opacity);
+    slider.setKeyProgressIncrement(1);
     slider.setThumbTintList(ColorStateList.valueOf(h.actionColor));
     slider.setProgressTintList(ColorStateList.valueOf(h.actionColor));
     slider.setProgressBackgroundTintList(ColorStateList.valueOf(alpha(h.actionColor, 48)));
-    h.section.addView(slider, -1, h.dp(46));
-    name.setText(h.s(R.string.glass_opacity) + "   " + slider.getProgress() + "%");
+    h.section.addView(slider, -1, h.dp(48));
+    Runnable label =
+        () -> {
+          String percent = slider.getProgress() + "%";
+          name.setText(title + "   " + percent);
+          slider.setStateDescription(percent);
+        };
+    label.run();
+    if (!widget) {
+      Button reset =
+          h.button(
+              header,
+              h.s(R.string.reset_glass),
+              () -> {
+                slider.setProgress(Appearance.DEFAULT_TRANSPARENCY);
+                label.run();
+                h.retintGlass(100 - Appearance.DEFAULT_TRANSPARENCY, true);
+                h.prefs.edit().remove("appOpacity").apply();
+              });
+      reset.setTextSize(13);
+      reset.setGravity(Gravity.CENTER);
+      reset.setPadding(h.dp(9), 0, h.dp(9), 0);
+      reset.setMinWidth(h.dp(48));
+      reset.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
+    }
     slider.setOnSeekBarChangeListener(
         new SeekBar.OnSeekBarChangeListener() {
           boolean dragging;
 
           public void onProgressChanged(SeekBar bar, int value, boolean user) {
             if (!user) return;
-            name.setText(h.s(R.string.glass_opacity) + "   " + value + "%");
-            Appearance a = new Appearance(current.style, current.seed, value);
-            if (widget) {
-              if (sample != null) sample.setBackgroundTintList(ColorStateList.valueOf(a.widgetBg));
-            } else h.retintGlass(a);
+            label.run();
+            if (widget && sample != null) {
+              Appearance a = new Appearance(current.style, current.seed, value);
+              sample.setBackgroundTintList(ColorStateList.valueOf(a.widgetBg));
+            } else if (!widget && dragging) h.retintGlass(100 - value, false);
             if (!dragging) save(value);
           }
 
@@ -395,8 +426,14 @@ final class StylePicker {
           }
 
           private void save(int value) {
-            h.prefs.edit().putInt(key, value).apply();
-            if (widget) BatteryWidget.refresh(h);
+            if (widget) {
+              h.prefs.edit().putInt("widgetOpacity", value).apply();
+              BatteryWidget.refresh(h);
+            } else {
+              // Preserve existing installations' opacity values and the widget's independent key.
+              h.retintGlass(100 - value, true);
+              h.prefs.edit().putInt("appOpacity", 100 - value).apply();
+            }
           }
         });
   }

@@ -121,7 +121,7 @@ public class AppearanceTest {
           KeyEvent.KEYCODE_DPAD_RIGHT,
           new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
       assertTrue(h.prefs.getInt("widgetOpacity", 0) > 72);
-      assertEquals(48, Appearance.load(h.prefs, false).opacity);
+      assertEquals(42, Appearance.load(h.prefs, false).opacity);
       h.widgetChoices[PEACH.ordinal()].performClick();
       assertNull(h.widgetPicker.opacityBar);
     }
@@ -158,7 +158,7 @@ public class AppearanceTest {
   }
 
   @Test
-  public void allPresetsAndStylesPreserveRealDataAndOldMarker() {
+  public void allPresetsAndStylesShowCachedValuesWithoutPrefixes() {
     var app = RuntimeEnvironment.getApplication();
     var prefs = Store.of(app);
     var e = prefs.edit();
@@ -184,7 +184,11 @@ public class AppearanceTest {
               label, cell.getPaint().measureText(cell.getText().toString()) <= cell.getWidth() + 1);
         }
         TextView name = v.findViewById(R.id.leftName);
-        assertTrue(label, name.getText().toString().contains("·"));
+        assertFalse(label, name.getText().toString().contains("·"));
+        for (int nameId : new int[] {R.id.leftName, R.id.rightName, R.id.boxName}) {
+          TextView item = v.findViewById(nameId);
+          assertFalse(label, item.getText().toString().startsWith("·"));
+        }
         assertEquals(
             style == SIMPLE ? View.GONE : View.VISIBLE,
             v.findViewById(R.id.finish).getVisibility());

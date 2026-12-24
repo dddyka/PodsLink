@@ -42,7 +42,7 @@ public class RenderTest {
 
   void screen(Home a, int w, int h, String id) throws Exception {
     View v = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
-    Motion.reset(a.scroll);
+    a.bottomTabs.snap();
     Motion.reset(a.message);
     for (View item : a.levels) Motion.reset(item);
     for (View item : a.modeButtons) Motion.reset(item);
@@ -95,7 +95,7 @@ public class RenderTest {
     v.draw(retained);
     for (int dest : new int[] {Home.DUAL, Home.SETTINGS, Home.DEVICES, Home.RULES, Home.HOME}) {
       h.showPage(dest);
-      Motion.reset(h.scroll);
+      h.bottomTabs.snap();
       measure(v, 360, 796);
       v.jumpDrawablesToCurrentState();
       int width = previous.getWidth(), height = h.header.getBottom();

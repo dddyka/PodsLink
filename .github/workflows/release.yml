@@ -1,4 +1,4 @@
-name: Publish Android test release
+name: Publish Android release
 
 on:
   push:
@@ -39,5 +39,5 @@ jobs:
           (cd downloads && sha256sum --check SHA256SUMS)
           (cd downloads && sha256sum "$apk" "$source") > "$RUNNER_TEMP/SHA256SUMS"
           gh release create "$tag" "downloads/$apk" "downloads/$source" "$RUNNER_TEMP/SHA256SUMS" \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "随听 Pods 17 · $version 测试版" --notes-file "$notes"
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "随听双机 · PodsLink Duo $version" --notes-file "$notes"

@@ -6,11 +6,13 @@
   <string name="look_simple">经典简约</string>
   <string name="look_night">星夜蓝</string>
   <string name="look_peach">杏桃奶油</string>
-  <string name="preview_sample">小组件预览 · 示例电量</string>
+  <string name="preview_sample">小组件预览（示例电量）</string>
   <string name="match_app">跟随应用风格和颜色</string>
   <string name="default_color">恢复当前风格的默认色</string>
+  <string name="glass_transparency">玻璃透明度</string>
+  <string name="reset_glass">恢复默认</string>
   <string name="glass_opacity">玻璃不透明度</string>
-  <string name="app_glass_note">默认显示浅蓝云朵。打开后，支持模糊的手机还会透出少量壁纸颜色。</string>
+  <string name="app_glass_note">开启后用桌面壁纸替换云朵背景。系统支持时会轻微模糊壁纸。</string>
   <string name="widget_glass_note">点选风格或颜色可单独设置小组件。半透明面板会透出桌面壁纸。</string>
   <string name="wallpaper_blur">透出桌面壁纸</string>
   <string name="size_short">尺寸</string>
@@ -30,4 +32,11 @@
   <string name="earbuds_known">已选择耳机</string>
   <string name="earbuds_empty">尚未选择耳机</string>
   <string name="pending_earbuds">等待耳机连接</string>
+  <string name="group_display">显示与通知</string>
+  <string name="group_audio">连接与播放</string>
+  <string name="group_general">通用</string>
+  <string name="group_handoff">自动切换</string>
+  <string name="group_wear">佩戴检测</string>
+  <string name="group_controls">媒体控制</string>
+  <string name="group_glass">玻璃与壁纸</string>
 </resources>

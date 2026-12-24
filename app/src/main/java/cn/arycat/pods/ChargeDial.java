@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package cn.arycat.pods;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.*;
 import android.view.View;
@@ -12,6 +13,8 @@ final class ChargeDial extends View {
   private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final Path path = new Path();
   private int level = -1;
+  private float displayed;
+  private ValueAnimator progress;
   private boolean stale, charging;
 
   ChargeDial(Context c, int part, Appearance look) {
@@ -47,10 +50,46 @@ final class ChargeDial extends View {
 
   void setLevel(int n, boolean old, boolean charge) {
     if (n == level && stale == old && charging == charge) return;
+    boolean changed = level != n;
     level = n;
     stale = old;
     charging = charge;
+    if (changed || old) {
+      if (progress != null) progress.cancel();
+      if (n >= 0 && !old && isShown() && Motion.enabled(this) && displayed != n) {
+        progress = ValueAnimator.ofFloat(displayed, n);
+        progress.setDuration(140 + Math.min(150, Math.round(Math.abs(displayed - n) * 2)));
+        progress.setInterpolator(Motion.OUT);
+        progress.addUpdateListener(
+            a -> {
+              displayed = (float) a.getAnimatedValue();
+              invalidate();
+            });
+        progress.start();
+      } else finish();
+    }
     invalidate();
+  }
+
+  void finish() {
+    if (progress != null) {
+      progress.cancel();
+      progress = null;
+    }
+    displayed = Math.max(0, level);
+    invalidate();
+  }
+
+  @Override
+  protected void onVisibilityChanged(View v, int visibility) {
+    super.onVisibilityChanged(v, visibility);
+    if (visibility != VISIBLE && progress != null) finish();
+  }
+
+  @Override
+  protected void onDetachedFromWindow() {
+    finish();
+    super.onDetachedFromWindow();
   }
 
   @Override
@@ -59,7 +98,7 @@ final class ChargeDial extends View {
     c.save();
     c.translate((getWidth() - side) / 2, (getHeight() - side) / 2);
     if (art != null) {
-      art.draw(c, side, level, stale, charging);
+      art.draw(c, side, displayed, stale, charging);
       c.restore();
       return;
     }
@@ -69,7 +108,7 @@ final class ChargeDial extends View {
     p.setColor(Palette.mix(base, ink, .22f));
     c.drawCircle(34, 34, 30, p);
     p.setColor(stale ? Palette.mix(base, ink, .68f) : ink);
-    if (level > 0) c.drawArc(4, 4, 64, 64, -90, Math.min(100, level) * 3.6f, false, p);
+    if (displayed > 0) c.drawArc(4, 4, 64, 64, -90, Math.min(100, displayed) * 3.6f, false, p);
     c.save();
     if (part == 1) c.scale(-1, 1, 34, 34);
     p.setStrokeWidth(2.5f);

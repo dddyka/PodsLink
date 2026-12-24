@@ -6,13 +6,15 @@
   <string name="look_simple">經典簡約</string>
   <string name="look_night">星夜藍</string>
   <string name="look_peach">杏桃奶油</string>
-  <string name="preview_sample">小工具預覽 · 範例電量</string>
+  <string name="preview_sample">小工具預覽（範例電量）</string>
   <string name="match_app">跟隨應用程式風格和顏色</string>
   <string name="default_color">還原目前風格的預設顏色</string>
+  <string name="glass_transparency">玻璃透明度</string>
+  <string name="reset_glass">恢復預設</string>
   <string name="glass_opacity">玻璃不透明度</string>
-  <string name="app_glass_note">預設顯示淺藍雲朵。開啟後，支援模糊的手機也會透出少量桌布色彩。</string>
+  <string name="app_glass_note">開啟後以主畫面桌布取代雲朵背景。系統支援時會稍微模糊桌布。</string>
   <string name="widget_glass_note">點選風格或顏色可單獨設定小工具。半透明面板會透出桌布。</string>
-  <string name="wallpaper_blur">顯示霧面桌布</string>
+  <string name="wallpaper_blur">透出主畫面桌布</string>
   <string name="size_short">尺寸</string>
   <string name="display_mode">顯示模式</string>
   <string name="mode_automatic">跟隨系統</string>
@@ -30,4 +32,11 @@
   <string name="earbuds_known">已選擇耳機</string>
   <string name="earbuds_empty">尚未選擇耳機</string>
   <string name="pending_earbuds">等待耳機連線</string>
+  <string name="group_display">顯示與通知</string>
+  <string name="group_audio">連線與播放</string>
+  <string name="group_general">一般</string>
+  <string name="group_handoff">自動切換</string>
+  <string name="group_wear">佩戴偵測</string>
+  <string name="group_controls">媒體控制</string>
+  <string name="group_glass">玻璃與桌布</string>
 </resources>

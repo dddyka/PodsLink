@@ -6,13 +6,15 @@
   <string name="look_simple">Minimal</string>
   <string name="look_night">Night sky</string>
   <string name="look_peach">Apricot</string>
-  <string name="preview_sample">Widget preview · Sample</string>
+  <string name="preview_sample">Widget preview (sample levels)</string>
   <string name="match_app">Match app style and color</string>
   <string name="default_color">Reset this color</string>
+  <string name="glass_transparency">Glass transparency</string>
+  <string name="reset_glass">Reset</string>
   <string name="glass_opacity">Glass opacity</string>
-  <string name="app_glass_note">Soft blue clouds are on by default. Supported devices can blend in a little wallpaper color.</string>
+  <string name="app_glass_note">Replaces the clouds with your wallpaper. A light blur is applied when available.</string>
   <string name="widget_glass_note">Tap a style or pick a color to customize widgets separately. The translucent panel lets your wallpaper show through.</string>
-  <string name="wallpaper_blur">Show blurred wallpaper</string>
+  <string name="wallpaper_blur">Show home screen wallpaper</string>
   <string name="size_short">Size</string>
   <string name="display_mode">Display mode</string>
   <string name="mode_automatic">Use system setting</string>
@@ -30,4 +32,11 @@
   <string name="earbuds_known">Earbuds selected</string>
   <string name="earbuds_empty">No earbuds selected</string>
   <string name="pending_earbuds">Waiting for earbuds</string>
+  <string name="group_display">Display and notifications</string>
+  <string name="group_audio">Connections and playback</string>
+  <string name="group_general">General</string>
+  <string name="group_handoff">Automatic switching</string>
+  <string name="group_wear">Ear detection</string>
+  <string name="group_controls">Media controls</string>
+  <string name="group_glass">Glass and wallpaper</string>
 </resources>

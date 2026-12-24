@@ -111,7 +111,7 @@ final class MeterArt {
     c.drawCircle(48, 51, 1.9f, p);
   }
 
-  void draw(Canvas c, float side, int level, boolean old, boolean charging) {
+  void draw(Canvas c, float side, float level, boolean old, boolean charging) {
     c.save();
     c.scale(side / 96f, side / 96f);
     float progress = Math.max(0, Math.min(level, 100)) * .01f;

@@ -97,7 +97,7 @@ public class BatteryWidget extends AppWidgetProvider {
       String description) {}
 
   private static final class Snapshot {
-    final String pkg, previous;
+    final String pkg;
     final Reading[] readings = new Reading[3];
     final PendingIntent tap;
     final int bg, fg;
@@ -128,7 +128,6 @@ public class BatteryWidget extends AppWidgetProvider {
       String saved = p.getString("podName", "AirPods Pro 3");
       int suffix = saved.lastIndexOf("   ·   ");
       title = suffix > 0 ? saved.substring(0, suffix) : saved;
-      previous = c.getString(R.string.previous);
       tap =
           PendingIntent.getActivity(
               c,
@@ -230,18 +229,21 @@ public class BatteryWidget extends AppWidgetProvider {
     StringJoiner summary = new StringJoiner(", ");
     for (int i = 0; i < 3; i++) {
       Reading r = snapshot.readings[i];
-      String prefix =
-          r.old ? (layout == R.layout.widget_tall ? snapshot.previous + " · " : "·") : "";
       String name = shortest ? r.compact : r.label;
       if (layout != R.layout.widget_micro) {
         v.setViewVisibility(art[i], look.simple ? View.GONE : View.VISIBLE);
         if (!look.simple) v.setImageViewBitmap(art[i], snapshot.meter(i, rail));
       }
-      v.setTextColor(names[i], look.widgetSecondary);
-      v.setTextColor(values[i], fg);
+      // The meter, quieter type and the existing timestamp distinguish cached readings.
+      // Keep the full status in content descriptions, including on the smallest layout.
+      int nameColor =
+          r.old ? Palette.mix(look.widgetSecondary, look.widgetBg, .19f) : look.widgetSecondary;
+      int valueColor = r.old ? Palette.mix(fg, look.widgetBg, .24f) : fg;
+      v.setTextColor(names[i], nameColor);
+      v.setTextColor(values[i], valueColor);
       boolean mark =
           !r.old && r.charging && (look.simple || rail || layout == R.layout.widget_micro);
-      v.setTextViewText(names[i], prefix + name + (mark && labelCharge ? " ϟ" : ""));
+      v.setTextViewText(names[i], name + (mark && labelCharge ? " ϟ" : ""));
       v.setTextViewText(values[i], r.value + (mark && !labelCharge ? "ϟ" : ""));
       if (!mini) {
         v.setTextColor(times[i], look.widgetSecondary);

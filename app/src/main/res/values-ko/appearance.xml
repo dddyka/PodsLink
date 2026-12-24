@@ -6,13 +6,15 @@
   <string name="look_simple">미니멀</string>
   <string name="look_night">밤하늘</string>
   <string name="look_peach">살구 크림</string>
-  <string name="preview_sample">위젯 미리보기 · 예시</string>
+  <string name="preview_sample">위젯 미리보기(예시 배터리 잔량)</string>
   <string name="match_app">앱 스타일 및 색상 따르기</string>
   <string name="default_color">기본 색상 복원</string>
+  <string name="glass_transparency">유리 투명도</string>
+  <string name="reset_glass">초기화</string>
   <string name="glass_opacity">유리 불투명도</string>
-  <string name="app_glass_note">기본 배경은 하늘색 구름입니다. 지원 기기에서 배경화면 색을 살짝 비출 수 있습니다.</string>
+  <string name="app_glass_note">구름 대신 홈 화면 배경화면을 표시합니다. 지원하는 기기에서는 배경이 살짝 흐려집니다.</string>
   <string name="widget_glass_note">스타일이나 색상을 선택하면 위젯을 별도로 꾸밀 수 있습니다. 반투명 패널을 통해 배경화면이 보입니다.</string>
-  <string name="wallpaper_blur">배경화면 흐리게 표시</string>
+  <string name="wallpaper_blur">홈 화면 배경화면 표시</string>
   <string name="size_short">크기</string>
   <string name="display_mode">화면 모드</string>
   <string name="mode_automatic">시스템 설정 사용</string>
@@ -30,4 +32,11 @@
   <string name="earbuds_known">이어폰 선택됨</string>
   <string name="earbuds_empty">이어폰 미선택</string>
   <string name="pending_earbuds">이어폰 연결 대기 중</string>
+  <string name="group_display">화면 및 알림</string>
+  <string name="group_audio">연결 및 재생</string>
+  <string name="group_general">일반</string>
+  <string name="group_handoff">자동 전환</string>
+  <string name="group_wear">착용 감지</string>
+  <string name="group_controls">미디어 제어</string>
+  <string name="group_glass">유리 효과 및 배경화면</string>
 </resources>

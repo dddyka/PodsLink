@@ -170,7 +170,7 @@ public class ReleaseTest {
       assertEquals(Long.MAX_VALUE, (long) ReflectionHelpers.getField(m, "nextWidgetExpiry"));
       String label =
           ((TextView) host.getViewFor(id).findViewById(R.id.leftName)).getText().toString();
-      assertTrue(label, label.startsWith("·"));
+      assertFalse(label, label.startsWith("·"));
       assertFalse(label, label.contains("ϟ"));
       assertEquals(46, p.getInt("left", -1));
     } finally {

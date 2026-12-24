@@ -6,13 +6,15 @@
   <string name="look_simple">シンプル</string>
   <string name="look_night">夜空</string>
   <string name="look_peach">アプリコット</string>
-  <string name="preview_sample">プレビュー · 表示例</string>
+  <string name="preview_sample">ウィジェットのプレビュー（表示例）</string>
   <string name="match_app">アプリのスタイルと色に合わせる</string>
   <string name="default_color">このスタイルの標準色に戻す</string>
+  <string name="glass_transparency">ガラスの透明度</string>
+  <string name="reset_glass">リセット</string>
   <string name="glass_opacity">ガラスの不透明度</string>
-  <string name="app_glass_note">通常は青空と雲が表示されます。対応機種では壁紙の色を少し重ねられます。</string>
+  <string name="app_glass_note">雲の背景をホーム画面の壁紙に置き換えます。対応端末では壁紙を少しぼかします。</string>
   <string name="widget_glass_note">スタイルか色を選ぶとウィジェットを個別に設定できます。半透明の背景から壁紙が透けて見えます。</string>
-  <string name="wallpaper_blur">壁紙をぼかして表示</string>
+  <string name="wallpaper_blur">ホーム画面の壁紙を表示</string>
   <string name="size_short">サイズ</string>
   <string name="display_mode">表示モード</string>
   <string name="mode_automatic">システムに合わせる</string>
@@ -30,4 +32,11 @@
   <string name="earbuds_known">イヤホンを選択済み</string>
   <string name="earbuds_empty">イヤホン未選択</string>
   <string name="pending_earbuds">接続待ち</string>
+  <string name="group_display">表示と通知</string>
+  <string name="group_audio">接続と再生</string>
+  <string name="group_general">一般</string>
+  <string name="group_handoff">自動切り替え</string>
+  <string name="group_wear">装着検出</string>
+  <string name="group_controls">メディア操作</string>
+  <string name="group_glass">ガラスと壁紙</string>
 </resources>

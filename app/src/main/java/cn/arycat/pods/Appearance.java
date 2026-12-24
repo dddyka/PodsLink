@@ -111,8 +111,12 @@ final class Appearance {
     return load(p, widget);
   }
 
+  static final int DEFAULT_TRANSPARENCY = 58;
+  static final int MAX_TRANSPARENCY = 85;
+
   static int opacity(SharedPreferences p, boolean widget) {
-    return p.getInt(widget ? "widgetOpacity" : "appOpacity", widget ? 72 : 48);
+    if (widget) return Math.max(64, Math.min(95, p.getInt("widgetOpacity", 72)));
+    return p.getInt("appOpacity", 100 - DEFAULT_TRANSPARENCY);
   }
 
   static Appearance load(SharedPreferences p, boolean widget) {
@@ -144,7 +148,7 @@ final class Appearance {
   Appearance(Style s, int seed, int amount) {
     style = s;
     this.seed = seed | 0xff000000;
-    opacity = Math.max(30, Math.min(amount, 95));
+    opacity = Math.max(100 - MAX_TRANSPARENCY, Math.min(amount, 100));
     glass = s == Style.GLASS;
     simple = s == Style.SIMPLE;
     dark = s == Style.NIGHT;

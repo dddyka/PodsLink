@@ -19,14 +19,14 @@ def require(ok, detail):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('old', type=Path, help='0.7.0 APK')
-    parser.add_argument('new', type=Path, help='0.7.1 APK')
+    parser.add_argument('old', type=Path, help='0.7.1 APK')
+    parser.add_argument('new', type=Path, help='0.8.0 APK')
     sdk = Path(os.environ.get('ANDROID_HOME', os.environ.get('ANDROID_SDK_ROOT', '.')))
     parser.add_argument('--tools', type=Path, default=sdk / 'build-tools/37.0.0')
     args = parser.parse_args()
     bt, pkg = args.tools, 'cn.arycat.pods.android17.dual'
     results = []
-    for apk, version, code in [(args.old, '0.7.0', 13), (args.new, '0.7.1', 14)]:
+    for apk, version, code in [(args.old, '0.7.1', 14), (args.new, '0.8.0', 19)]:
         print(version, 'SHA-256', hashlib.sha256(apk.read_bytes()).hexdigest())
         with zipfile.ZipFile(apk) as z:
             names = z.namelist()
@@ -55,8 +55,7 @@ def main():
     require(before[0] == after[0], 'same signing certificate ' + next(iter(after[0])))
     perms = lambda text: set(re.findall(r"uses-permission[^:]*: name='([^']+)'", text))
     old_perms, new_perms = perms(before[1]), perms(after[1])
-    require(old_perms and new_perms == old_perms | {'com.android.launcher.permission.INSTALL_SHORTCUT'}
-            and len(new_perms) == len(old_perms) + 1, 'only new permission is launcher shortcut compatibility')
+    require(old_perms and new_perms == old_perms, 'unchanged permissions')
     require(before[2] == after[2], 'same provider class names')
     print(after[1].strip())
 

@@ -18,6 +18,60 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 37, qualifiers = "zh-rCN")
 public final class ScreenTest {
+  private void swipe(Home h, float from, float to, float down, int end) {
+    View area = (View) h.scroll.getParent();
+    int w = area.getWidth(), height = area.getHeight();
+    assertTrue(w > 0 && height > 0);
+    long t = android.os.SystemClock.uptimeMillis();
+    for (int i = 0; i <= 4; i++) {
+      android.view.MotionEvent event =
+          android.view.MotionEvent.obtain(
+              t,
+              t + i * 70,
+              i == 0 ? 0 : i == 4 ? end : 2,
+              (from + (to - from) * i / 4) * w,
+              (.06f + down * i / 4) * height,
+              0);
+      area.dispatchTouchEvent(event);
+      event.recycle();
+    }
+  }
+
+  @Test
+  public void mainSwipeNavigation() {
+    try (ActivityController<Home> controller = Robolectric.buildActivity(Home.class).setup()) {
+      Home h = controller.get();
+      swipe(h, .25f, .8f, 0, 1);
+      assertEquals(Home.HOME, h.page);
+      swipe(h, .8f, .2f, 0, 1);
+      assertEquals(Home.DUAL, h.page);
+      assertTrue(h.tabs[1].isSelected());
+      swipe(h, .8f, .2f, 0, 1);
+      assertEquals(Home.SETTINGS, h.page);
+      swipe(h, .8f, .2f, 0, 1);
+      assertEquals(Home.SETTINGS, h.page);
+      swipe(h, .2f, .8f, 0, 1);
+      assertEquals(Home.DUAL, h.page);
+      swipe(h, .2f, .8f, 0, 1);
+      assertEquals(Home.HOME, h.page);
+    }
+  }
+
+  @Test
+  public void ignoresNonNavigationGestures() {
+    try (ActivityController<Home> controller = Robolectric.buildActivity(Home.class).setup()) {
+      Home h = controller.get();
+      swipe(h, .99f, .2f, 0, 1);
+      swipe(h, .8f, .2f, 0, 3);
+      swipe(h, .8f, .74f, 0, 1);
+      swipe(h, .8f, .6f, .6f, 1);
+      assertEquals(Home.HOME, h.page);
+      h.showPage(Home.APPEARANCE);
+      swipe(h, .8f, .2f, 0, 1);
+      assertEquals(Home.APPEARANCE, h.page);
+    }
+  }
+
   @Test
   public void projectLicenseAndSourceOfferAreReadableOffline() {
     try (ActivityController<Home> controller = Robolectric.buildActivity(Home.class).setup()) {
@@ -29,7 +83,7 @@ public final class ScreenTest {
       TextView message = dialog.findViewById(android.R.id.message);
       String text = message.getText().toString();
       assertTrue(text.contains("GPL-3.0-only"));
-      assertTrue(text.contains("PodsLink-0.7.1-source.zip"));
+      assertTrue(text.contains("PodsLink-0.8.0-source.zip"));
       assertTrue(text.contains("Version 3, 29 June 2007"));
       assertTrue(text.contains("END OF TERMS AND CONDITIONS"));
       dialog.dismiss();

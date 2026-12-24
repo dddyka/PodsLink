@@ -14,15 +14,30 @@ final class Backdrop extends Drawable {
   private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final Path far = new Path(), near = new Path(), wisps = new Path(), stars = new Path();
   private Shader sky;
-  private boolean wallpaper;
+  private boolean wallpaper, blurred;
+  private int opacity;
 
   Backdrop(Appearance a) {
     this.a = a;
+    opacity = a.opacity;
   }
 
   void wallpaper(boolean on) {
-    if (wallpaper == on) return;
+    wallpaper(on, true);
+  }
+
+  void wallpaper(boolean on, boolean blur) {
+    if (wallpaper == on && blurred == blur) return;
     wallpaper = on;
+    blurred = blur;
+    onBoundsChange(getBounds());
+    invalidateSelf();
+  }
+
+  void opacity(int value) {
+    if (opacity == value) return;
+    opacity = value;
+    if (!wallpaper) return;
     onBoundsChange(getBounds());
     invalidateSelf();
   }
@@ -50,8 +65,25 @@ final class Backdrop extends Drawable {
     float w = b.width(), h = b.height();
     if (w <= 0 || h <= 0) return;
     if (!a.glass && !a.dark) return;
-    // The top band is always opaque even if a system wallpaper was explicitly enabled.
-    int op = wallpaper ? 210 : 255;
+    if (wallpaper) {
+      // Keep system icons readable. Do not paint sky artwork on top of the wallpaper.
+      int veil = Math.round(opacity * .85f) + (blurred ? 2 : 25);
+      sky =
+          new LinearGradient(
+              0,
+              0,
+              0,
+              h,
+              new int[] {
+                0xe6ecf5ff,
+                alpha(0xfff6faff, veil),
+                alpha(0xfff6faff, veil),
+                alpha(0xfff6faff, veil + 28)
+              },
+              new float[] {0, .10f, .90f, 1},
+              Shader.TileMode.CLAMP);
+      return;
+    }
     int middle = a.dark ? 0xff162e53 : 0xffaed6ff;
     int lower = a.dark ? 0xff183963 : 0xffc5e5ff;
     sky =
@@ -60,13 +92,7 @@ final class Backdrop extends Drawable {
             0,
             0,
             h,
-            new int[] {
-              a.canvas,
-              a.canvas,
-              alpha(middle, op),
-              alpha(lower, op),
-              alpha(a.dark ? 0xff102749 : 0xffdcefff, op)
-            },
+            new int[] {a.canvas, a.canvas, middle, lower, a.dark ? 0xff102749 : 0xffdcefff},
             new float[] {0, .14f, .43f, .73f, 1},
             Shader.TileMode.CLAMP);
     far.reset();
@@ -121,6 +147,10 @@ final class Backdrop extends Drawable {
       c.drawRect(0, 0, b.width(), b.height(), p);
       p.setBlendMode(BlendMode.SRC_OVER);
       p.setShader(null);
+      if (wallpaper) {
+        c.restore();
+        return;
+      }
       p.setColor(a.dark ? 0xff224571 : 0x94ecf7ff);
       c.drawPath(far, p);
       p.setColor(a.dark ? 0xff193459 : 0xdaf7fbff);
@@ -147,15 +177,30 @@ final class Backdrop extends Drawable {
     return wallpaper ? PixelFormat.TRANSLUCENT : PixelFormat.OPAQUE;
   }
 
+  static void tintGlass(
+      GradientDrawable g, int opacity, boolean hero, boolean nav, boolean wallpaper) {
+    // Leave a little more white under navigation labels, without fading any text or icons.
+    int amount = Math.round(opacity * 2.55f);
+    // Keep a white backing under labels even on a very dark or patterned wallpaper.
+    if (wallpaper) amount += Math.round((255 - amount) * .41f);
+    if (nav) amount += Math.round((255 - amount) * .28f);
+    int light = Math.min(255, amount + (hero ? 42 : 30));
+    g.setColors(new int[] {alpha(Color.WHITE, light), alpha(0xfff8fcff, amount)});
+  }
+
   static GradientDrawable panel(Appearance a, float d, boolean hero, boolean nav) {
+    return panel(a, d, hero, nav, false);
+  }
+
+  static GradientDrawable panel(
+      Appearance a, float d, boolean hero, boolean nav, boolean wallpaper) {
     GradientDrawable g = new GradientDrawable();
     g.setCornerRadius((nav ? 29 : a.roundness()) * d);
     int edge = 0;
     if (a.glass) {
-      int amount = Math.min(255, 118 + Math.round(a.opacity * 1.52f));
-      g.setColor(
-          nav ? 0xf5ffffff : alpha(hero ? 0xfffafdff : Color.WHITE, amount + (hero ? 8 : 0)));
-      edge = 0xeeffffff;
+      g.setOrientation(GradientDrawable.Orientation.TL_BR);
+      tintGlass(g, a.opacity, hero, nav, wallpaper);
+      edge = 0xb8ffffff;
     } else if (a.dark) {
       g.setColor(nav ? 0xff13243e : hero ? mix(a.surface, a.primary, .038f) : a.surface);
       edge = alpha(a.primary, nav ? 70 : 44);

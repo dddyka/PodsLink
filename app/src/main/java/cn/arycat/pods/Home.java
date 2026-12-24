@@ -28,10 +28,7 @@ public final class Home extends Activity {
   private final long[] previousRead = new long[Store.PARTS.length];
   private long previousSystem, latestAction;
   private String lastStatus = "";
-  private final Runnable hideMessage =
-      () -> {
-        if (message != null) message.setVisibility(View.GONE);
-      };
+  private final Runnable hideMessage = () -> Motion.hide(message, true);
   private final Runnable readTimeout =
       () -> {
         if (waitingForPower) {
@@ -47,10 +44,8 @@ public final class Home extends Activity {
   void feedback(String text) {
     if (message == null || !resumed || text == null || text.isBlank()) return;
     main.removeCallbacks(hideMessage);
-    boolean wasVisible = message.getVisibility() == View.VISIBLE;
     message.setText(text);
-    message.setVisibility(View.VISIBLE);
-    if (!wasVisible) Motion.arrive(message, dp(6));
+    Motion.notice(message, dp(8));
     main.postDelayed(hideMessage, Math.max(2600, Math.min(5200, text.length() * 90)));
   }
 
@@ -154,7 +149,7 @@ public final class Home extends Activity {
     setTheme(
         Appearance.forDisplay(this, prefs, false).dark ? R.style.NightTheme : R.style.DayTheme);
     super.onCreate(state);
-    wallpaper = new WallpaperGlass(getWindow(), dp(25));
+    wallpaper = new WallpaperGlass(getWindow(), dp(6));
     page =
         state == null
             ? ("WIDGET".equals(getIntent().getAction()) ? READINGS : HOME)
@@ -198,6 +193,13 @@ public final class Home extends Activity {
       PROBES = 11,
       KEYS = 12,
       APPEARANCE = 13;
+  static final int[] TAB_ORDER = {HOME, DUAL, SETTINGS};
+  BottomTabs bottomTabs;
+
+  static int tabIndex(int page) {
+    return page == DUAL ? 1 : page == SETTINGS ? 2 : 0;
+  }
+
   final Button[] tabs = new Button[3];
   final ChargeDial[] dials = new ChargeDial[3];
   final TextView[] summaries = new TextView[3];
@@ -214,19 +216,27 @@ public final class Home extends Activity {
     return UiText.local(this, value);
   }
 
+  private final int[] menuOffsets = new int[APPEARANCE + 1];
+
+  private void returnTo(int destination) {
+    showPage(destination);
+    if (menuOffsets[destination] > 0) restorePosition(menuOffsets[destination]);
+  }
+
   void goBack() {
     if (page == DIAGNOSTICS && (diagnosticsOrigin == RULES || diagnosticsOrigin == DEVICES)) {
-      showPage(diagnosticsOrigin);
+      returnTo(diagnosticsOrigin);
       return;
     }
     if (page == WIDGETS && widgetViaAppearance) {
-      showPage(APPEARANCE);
+      returnTo(APPEARANCE);
       return;
     }
-    showPage(
-        page == RADIO || page == PROBES || page == KEYS
-            ? DIAGNOSTICS
-            : isMain(page) ? HOME : parentPage);
+    if (isMain(page)) {
+      showPage(HOME);
+      return;
+    }
+    returnTo(page == RADIO || page == PROBES || page == KEYS ? DIAGNOSTICS : parentPage);
   }
 
   boolean isMain(int n) {
@@ -243,6 +253,7 @@ public final class Home extends Activity {
     b.setCompoundDrawablesWithIntrinsicBounds(0, icon, 0, 0);
     b.setCompoundDrawablePadding(dp(3));
     b.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+    bottomTabs.prepare(b);
     tabs[index] = b;
   }
 
@@ -258,7 +269,7 @@ public final class Home extends Activity {
     b.setBackground(
         new android.graphics.drawable.RippleDrawable(ripple, rounded(background, radius), null));
     b.setTextColor(color);
-    if (b.getStateListAnimator() == null) Motion.press(b);
+    if (b.getStateListAnimator() == null && b.getForeground() == null) Motion.press(b);
   }
 
   Button row(String name, Runnable action) {
@@ -271,9 +282,16 @@ public final class Home extends Activity {
     return b;
   }
 
+  void groupTitle(int key) {
+    TextView heading = label(s(key), 13, actionColor, true);
+    heading.setAccessibilityHeading(true);
+    heading.setPadding(dp(2), dp(5), dp(2), dp(3));
+    section.addView(heading, -1, -2);
+  }
+
   private void divider() {
     View line = new View(this);
-    line.setBackgroundColor(Palette.mix(surface, INK, .095f));
+    line.setBackgroundColor(Appearance.alpha(INK, appearance.dark ? 32 : 23));
     LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, Math.max(1, dp(.65f)));
     p.setMargins(0, dp(6), 0, dp(6));
     section.addView(line, p);
@@ -319,7 +337,7 @@ public final class Home extends Activity {
         android.content.res.ColorStateList.valueOf(connected ? onAccent : actionColor));
   }
 
-  private Button menu(int name, int icon, int dest) {
+  Button menu(int name, int icon, int dest) {
     Button item = row(s(name), () -> showPage(dest));
     decorate(item, icon);
     return item;
@@ -371,7 +389,6 @@ public final class Home extends Activity {
   }
 
   private void appBar(LinearLayout shell) {
-    // Exactly one opaque header, independent of the scroll animation and the wallpaper.
     header = new LinearLayout(this);
     header.setBackgroundColor(canvasColor);
     header.setBaselineAligned(false);
@@ -436,6 +453,7 @@ public final class Home extends Activity {
   void note(String text) {
     TextView t = label(text, 13, DIM, false);
     t.setPadding(0, dp(4), 0, dp(8));
+    t.setLineSpacing(dp(2), 1);
     section.addView(t);
   }
 
@@ -451,6 +469,9 @@ public final class Home extends Activity {
     onAccent = appearance.onPrimary;
     int heroInk = appearance.heroText;
     boolean compact = getResources().getConfiguration().screenHeightDp < 745;
+    if (bottomTabs != null) bottomTabs.snap();
+    main.removeCallbacks(hideMessage);
+    Motion.hide(message, false);
     sections.clear();
     Arrays.fill(appChoices, null);
     Arrays.fill(widgetChoices, null);
@@ -460,7 +481,6 @@ public final class Home extends Activity {
     LinearLayout shell = column();
     backdrop = new Backdrop(appearance);
     shell.setBackground(backdrop);
-    if (resumed) updateWallpaper();
     shell.setOnApplyWindowInsetsListener(
         (v, i) -> {
           Insets bars =
@@ -476,11 +496,12 @@ public final class Home extends Activity {
     WindowInsetsController bars = getWindow().getInsetsController();
     if (bars != null) bars.setSystemBarsAppearance(appearance.dark ? 0 : lightBars, lightBars);
     appBar(shell);
+    if (resumed) updateWallpaper();
     scroll = new ScrollView(this);
     scroll.setFillViewport(true);
     scroll.setVerticalScrollBarEnabled(true);
     scroll.setScrollbarFadingEnabled(true);
-    FrameLayout content = new FrameLayout(this);
+    FrameLayout content = new TabSwipe(this);
     shell.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
     content.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
     message = label("", 13, appearance.dark ? 0xff17232b : Color.WHITE, true);
@@ -499,7 +520,7 @@ public final class Home extends Activity {
     scroll.addView(root);
     int gutter = dp(getResources().getConfiguration().screenWidthDp < 345 ? 12 : 16);
     root.setPadding(gutter, 0, gutter, dp(12));
-    LinearLayout bar = new LinearLayout(this);
+    BottomTabs bar = bottomTabs = new BottomTabs(this);
     bar.setPadding(dp(12), dp(6), dp(12), dp(6));
     bar.setGravity(Gravity.CENTER_VERTICAL);
     bar.setBaselineAligned(false);
@@ -509,7 +530,12 @@ public final class Home extends Activity {
     } else {
       bar.setPadding(dp(6), dp(5), dp(6), dp(5));
       bar.setBackground(
-          Backdrop.panel(appearance, getResources().getDisplayMetrics().density, false, true));
+          Backdrop.panel(
+              appearance,
+              getResources().getDisplayMetrics().density,
+              false,
+              true,
+              showsWallpaper()));
       LinearLayout.LayoutParams bottom = new LinearLayout.LayoutParams(-1, -2);
       bottom.setMargins(gutter, dp(6), gutter, dp(10));
       shell.addView(bar, bottom);
@@ -583,6 +609,7 @@ public final class Home extends Activity {
       summaries[i] = label("", 11, appearance.heroMuted, false);
       summaries[i].setGravity(Gravity.CENTER);
       col.addView(summaries[i]);
+      Motion.touch(this, col);
       col.setOnClickListener(v -> showPage(READINGS));
     }
     LinearLayout actions = new LinearLayout(this);
@@ -729,7 +756,7 @@ public final class Home extends Activity {
     openBluetooth =
         button(s(R.string.bt_settings), () -> openSettings(Settings.ACTION_BLUETOOTH_SETTINGS));
     divider();
-    row(s(R.string.switch_rules), () -> showPage(RULES));
+    menu(R.string.switch_rules, R.drawable.swap, RULES);
 
     group = RULES;
     section = card();
@@ -739,6 +766,7 @@ public final class Home extends Activity {
     handoffNote = label(s(R.string.dual_hint), 13, DIM, false);
     section.addView(handoffNote);
     section = card();
+    groupTitle(R.string.group_handoff);
     toggle(s(R.string.auto_open), "autoOpen", true, false);
     idleToggle = toggle(s(R.string.idle_open), "idleOpen", true, false);
     note(s(R.string.idle_tip));
@@ -748,27 +776,32 @@ public final class Home extends Activity {
     toggle(s(R.string.protect_playback), "protectPlayback", false, false);
     note(s(R.string.protect_hint));
     section = card();
-    row(s(R.string.diagnostics), () -> showPage(DIAGNOSTICS));
+    menu(R.string.diagnostics, R.drawable.sliders, DIAGNOSTICS);
 
     group = SETTINGS;
     section = card();
+    groupTitle(R.string.group_display);
     autoTheme = addNightSwitch();
     menu(R.string.appearance, R.drawable.look_cloud, APPEARANCE);
     menu(R.string.widgets, R.drawable.grid_widget, WIDGETS);
-    section = card();
+    divider();
     statusToggle = toggle(s(R.string.status_battery), "statusBattery", true, false);
     statusToggle.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.battery, 0, 0, 0);
     statusToggle.setCompoundDrawablePadding(dp(10));
     statusToggle.setCompoundDrawableTintList(
         android.content.res.ColorStateList.valueOf(actionColor));
     noticeGuide = label("", 13, DIM, false);
+    noticeGuide.setPaddingRelative(dp(2), 0, dp(2), dp(2));
+    noticeGuide.setLineSpacing(dp(2), 1);
     section.addView(noticeGuide);
     notificationButton = button("", this::notificationSettings);
     section = card();
+    groupTitle(R.string.group_audio);
     menu(R.string.device_access, R.drawable.phone, DEVICES);
     menu(R.string.switch_rules, R.drawable.swap, RULES);
     menu(R.string.wear_media, R.drawable.buds, MEDIA);
     section = card();
+    groupTitle(R.string.group_general);
     languageButton = row("", this::showLanguages);
     decorate(languageButton, R.drawable.lang_globe);
     menu(R.string.about, R.drawable.audio_mark, ABOUT);
@@ -816,11 +849,14 @@ public final class Home extends Activity {
                     Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     android.net.Uri.fromParts("package", getPackageName(), null))));
     section = card();
-    row(s(R.string.diagnostics), () -> showPage(DIAGNOSTICS));
+    menu(R.string.diagnostics, R.drawable.sliders, DIAGNOSTICS);
     group = MEDIA;
     section = card();
+    groupTitle(R.string.group_wear);
     toggle(s(R.string.pause), "wear", true, false);
     toggle(s(R.string.resume), "resume", true, false);
+    section = card();
+    groupTitle(R.string.group_controls);
     accessButton = button("", () -> openSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
     note(s(R.string.media_hint));
     group = DIAGNOSTICS;
@@ -928,11 +964,13 @@ public final class Home extends Activity {
 
   void showPage(int n) {
     boolean moving = page != n;
+    boolean horizontal = isMain(page) && isMain(n);
     if (n == DIAGNOSTICS && (page == RULES || page == DEVICES || isMain(page)))
       diagnosticsOrigin = page;
     if (moving) {
+      menuOffsets[page] = scroll.getScrollY();
       main.removeCallbacks(hideMessage);
-      hideMessage.run();
+      Motion.hide(message, false);
     }
     if (n == WIDGETS && page != WIDGETS) widgetViaAppearance = page == APPEARANCE;
     if (n == APPEARANCE && appChoices[0] == null) {
@@ -990,25 +1028,6 @@ public final class Home extends Activity {
     nav.setVisibility(isMain(page) ? View.GONE : View.VISIBLE);
     header.invalidate();
     int which = isMain(page) ? page : parentPage;
-    for (int i = 0; i < 3; i++) {
-      boolean on = which == new int[] {HOME, DUAL, SETTINGS}[i];
-      Button b = tabs[i];
-      b.setSelected(on);
-      b.setTypeface(Typeface.DEFAULT, on ? Typeface.BOLD : Typeface.NORMAL);
-      int fg = on ? actionColor : DIM;
-      b.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(fg));
-      paintButton(
-          b,
-          on
-              ? (appearance.simple
-                  ? canvasColor
-                  : appearance.dark
-                      ? Palette.mix(surface, accent, .17f)
-                      : Palette.mix(accent, Color.WHITE, .855f))
-              : Color.TRANSPARENT,
-          fg,
-          appearance.simple ? 17 : 23);
-    }
     if (page != HOME && !backRegistered) {
       getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, back);
       backRegistered = true;
@@ -1017,10 +1036,9 @@ public final class Home extends Activity {
       getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
       backRegistered = false;
     }
-    if (moving) Motion.reset(scroll);
     scroll.scrollTo(0, 0);
     render();
-    if (moving && resumed) Motion.arrive(scroll, dp(isMain(n) ? 5 : 9));
+    bottomTabs.select(which, moving, horizontal);
   }
 
   void showProjectLicense() {
@@ -1028,9 +1046,9 @@ public final class Home extends Activity {
         s(R.string.license),
         "GPL-3.0.txt",
         s(R.string.app_name)
-            + " · 0.7.1\nGPL-3.0-only\n"
+            + " · 0.8.0\nGPL-3.0-only\n"
             + s(R.string.license_text)
-            + "\nPodsLink-0.7.1-source.zip\n\n");
+            + "\nPodsLink-0.8.0-source.zip\n\n");
   }
 
   void showLicenses() {
@@ -1053,18 +1071,32 @@ public final class Home extends Activity {
         accent);
   }
 
-  void updateWallpaper() {
-    wallpaper.attach(
-        appearance.glass && prefs.getBoolean("wallpaperGlass", false) ? backdrop : null);
+  private boolean showsWallpaper() {
+    return appearance.glass && prefs.getBoolean("wallpaperGlass", false);
   }
 
-  void retintGlass(Appearance updated) {
+  void updateWallpaper() {
+    boolean show = showsWallpaper();
+    wallpaper.attach(show ? backdrop : null);
+    // Let the same wallpaper layer span the status bar, toolbar and content.
+    // Keep the controls fully opaque and soften only the edge of the dark title.
+    header.setBackgroundColor(show ? Color.TRANSPARENT : canvasColor);
+    title.setShadowLayer(show ? dp(2) : 0, 0, 0, show ? 0xe6ffffff : Color.TRANSPARENT);
+  }
+
+  void retintGlass(int opacity, boolean commit) {
     if (!appearance.glass) return;
-    appearance = updated;
+    // Only repaint visible cards while dragging. Apply to other pages once on release.
+    boolean behind = showsWallpaper();
+    backdrop.opacity(opacity);
+    if (commit) appearance = new Appearance(appearance.style, appearance.seed, opacity);
     for (View v : sections.keySet()) {
-      v.setBackground(
-          Backdrop.panel(updated, getResources().getDisplayMetrics().density, v == hero, false));
+      if ((commit || v.getVisibility() == View.VISIBLE)
+          && v.getBackground() instanceof GradientDrawable bg)
+        Backdrop.tintGlass(bg, opacity, v == hero, false, behind);
     }
+    if (bottomTabs.getBackground() instanceof GradientDrawable bar)
+      Backdrop.tintGlass(bar, opacity, false, true, behind);
   }
 
   void applyLook(boolean widget) {
@@ -1083,6 +1115,7 @@ public final class Home extends Activity {
       widgetPicker = null;
       showPage(WIDGETS);
     } else buildScreen();
+    Motion.enter(scroll, dp(4));
     feedback(s(R.string.look_applied));
     restorePosition(y);
   }
@@ -1197,7 +1230,7 @@ public final class Home extends Activity {
   }
 
   void heading(String text) {
-    TextView t = label(text, appearance.simple ? 20 : 18, INK, true);
+    TextView t = label(text, isMain(group) ? (appearance.simple ? 20 : 18) : 16, INK, true);
     t.setAccessibilityHeading(true);
     t.setPadding(0, 0, 0, dp(appearance.simple ? 7 : 11));
     section.addView(t);
@@ -1217,14 +1250,15 @@ public final class Home extends Activity {
     LinearLayout c = column();
     boolean main = group == HOME && sections.isEmpty();
     c.setBackground(
-        Backdrop.panel(appearance, getResources().getDisplayMetrics().density, main, false));
+        Backdrop.panel(
+            appearance, getResources().getDisplayMetrics().density, main, false, showsWallpaper()));
     if (appearance.glass) {
       c.setElevation(dp(2));
       c.setOutlineAmbientShadowColor(0xff657fa4);
       c.setOutlineSpotShadowColor(0xff8b9dcd);
     }
     int pad = dp(getResources().getConfiguration().screenWidthDp < 345 ? 14 : 17);
-    int v = dp(group == SETTINGS ? 8 : 14);
+    int v = dp(group == SETTINGS ? 8 : isMain(group) ? 14 : 12);
     c.setPadding(pad, v, pad, v);
     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
     lp.topMargin = dp(11);
@@ -1258,7 +1292,8 @@ public final class Home extends Activity {
     b.setTextColor(actionColor);
     b.setTextSize(15);
     b.setText(s);
-    Motion.press(b);
+    if (group == SETTINGS || !isMain(group)) Motion.touch(this, b);
+    else Motion.press(b);
     b.setOnClickListener(v -> action.run());
     parent.addView(b);
     return b;
@@ -1296,6 +1331,7 @@ public final class Home extends Activity {
               states,
               new int[] {appearance.dark ? onAccent : Palette.ink(actionColor), Color.WHITE}));
     }
+    Motion.touch(this, s);
     s.setChecked(initial);
     section.addView(s, -1, -2);
     return s;
@@ -1616,8 +1652,23 @@ public final class Home extends Activity {
     power.setText(s(active ? R.string.stop : R.string.start));
     accessButton.setText(s(media ? R.string.media_manage : R.string.media_allow));
     platform.setText(s(authorized ? R.string.has_access : R.string.need_access));
-    languageButton.setText(
-        s(R.string.language) + "   ·   " + Languages.labels(this)[Languages.current(this)]);
+    String language = s(R.string.language);
+    String choice = Languages.labels(this)[Languages.current(this)];
+    String value = language + "    " + choice;
+    if (!value.contentEquals(languageButton.getText())) {
+      android.text.SpannableString item = new android.text.SpannableString(value);
+      item.setSpan(
+          new android.text.style.ForegroundColorSpan(DIM),
+          language.length(),
+          item.length(),
+          android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+      item.setSpan(
+          new android.text.style.RelativeSizeSpan(.9f),
+          language.length(),
+          item.length(),
+          android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+      languageButton.setText(item);
+    }
   }
 
   private boolean managed() {
@@ -2038,8 +2089,9 @@ public final class Home extends Activity {
     main.removeCallbacks(hideMessage);
     main.removeCallbacks(readTimeout);
     waitingForPower = false;
-    hideMessage.run();
-    Motion.reset(scroll);
+    Motion.hide(message, false);
+    bottomTabs.snap();
+    for (ChargeDial dial : dials) dial.finish();
     main.removeCallbacks(refreshVisible);
     super.onPause();
   }

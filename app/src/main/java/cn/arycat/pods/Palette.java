@@ -39,7 +39,10 @@ final class Palette {
           AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL
         }) {
       Button b = dialog.getButton(role);
-      if (b != null) b.setTextColor(text);
+      if (b != null) {
+        b.setTextColor(text);
+        Motion.press(b);
+      }
     }
   }
 
