@@ -1,0 +1,28 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="pin_wait">ホーム画面で追加を確認してください。応答待ち…</string>
+  <string name="pin_done">ウィジェットを追加しました</string>
+  <string name="pin_pending">確認中…</string>
+  <string name="pin_missing">追加を確認できません。ホーム画面を確認し、未追加なら空白部分を長押ししてウィジェットから PodsLink を選択してください。</string>
+  <string name="pin_manual">追加できません。配置ロックと空きスペースを確認するか、ホーム画面を長押ししてウィジェットから PodsLink を追加してください。</string>
+  <string name="pin_home">ホーム画面を確認</string>
+  <string name="protect_playback">相手の再生を優先</string>
+  <string name="protect_hint">相手の再生が停止するまで最大20秒待ち、一度だけ再確認します。手動切り替えは可能です。</string>
+  <string name="unverified">近くの未確認の推定値</string>
+  <string name="scan_path">読み取りを要求しました。スキャンの権限はデバイス設定で確認できます。</string>
+  <string name="read_missing">新しい値が届かないため、前回の値を保持しています</string>
+  <string name="read_pending">読み取り中…</string>
+  <string name="read_done">バッテリー情報を更新しました</string>
+  <string name="look_applied">スタイルを適用しました</string>
+  <string name="contacting">接続を確認中…</string>
+  <string name="operation_blocked">操作できません。Bluetooth と権限を確認してください</string>
+  <string name="mode_requested">イヤホンの応答待ち</string>
+  <string name="option_on">オン</string>
+  <string name="option_off">オフ</string>
+  <string name="night_auto">ダークモードをシステムに合わせる</string>
+  <string name="scan_enable">位置情報設定を開く</string>
+  <string name="service_retry">Bluetooth 接続を利用できません</string>
+  <string name="read_empty">バッテリー情報がありません。イヤホンに近づいて再試行してください。</string>
+  <string name="probe_pending">イヤホンの制御接続を確認中…</string>
+  <string name="keys_pending">イヤホンのキーを要求しました。応答を待っています…</string>
+</resources>

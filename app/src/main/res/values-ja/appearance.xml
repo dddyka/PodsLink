@@ -1,0 +1,33 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="appearance">外観</string>
+  <string name="app_style">アプリのスタイル</string>
+  <string name="look_glass">クラウドブルー</string>
+  <string name="look_simple">シンプル</string>
+  <string name="look_night">夜空</string>
+  <string name="look_peach">アプリコット</string>
+  <string name="preview_sample">プレビュー · 表示例</string>
+  <string name="match_app">アプリのスタイルと色に合わせる</string>
+  <string name="default_color">このスタイルの標準色に戻す</string>
+  <string name="glass_opacity">ガラスの不透明度</string>
+  <string name="app_glass_note">通常は青空と雲が表示されます。対応機種では壁紙の色を少し重ねられます。</string>
+  <string name="widget_glass_note">スタイルか色を選ぶとウィジェットを個別に設定できます。半透明の背景から壁紙が透けて見えます。</string>
+  <string name="wallpaper_blur">壁紙をぼかして表示</string>
+  <string name="size_short">サイズ</string>
+  <string name="display_mode">表示モード</string>
+  <string name="mode_automatic">システムに合わせる</string>
+  <string name="mode_light">ライト</string>
+  <string name="mode_dark">ダーク</string>
+  <string name="mi_grant">ホーム画面の権限</string>
+  <string name="mi_hint">Xiaomiで確認画面が出ない場合、「その他の権限」で「ホーム画面のショートカット」を許可してから追加してください。</string>
+  <string name="mi_wait">リクエストを送信しました。ホーム画面を確認中…</string>
+  <string name="mi_unconfirmed">追加は未確認です。ホーム画面にない場合は権限を確認してください。</string>
+  <string name="pin_retry">再試行</string>
+  <string name="pin_layout">ホーム画面設定</string>
+  <string name="pin_layout_tip">ホーム画面のロックを解除し、必要な空きスペースを確保してください。</string>
+  <string name="pin_return">ホーム画面になければ「再試行」をタップしてください。</string>
+  <string name="pin_failed">追加できませんでした。権限や配置を確認してください。</string>
+  <string name="earbuds_known">イヤホンを選択済み</string>
+  <string name="earbuds_empty">イヤホン未選択</string>
+  <string name="pending_earbuds">接続待ち</string>
+</resources>

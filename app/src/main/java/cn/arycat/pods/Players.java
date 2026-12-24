@@ -32,6 +32,7 @@ final class Players implements Handoff.Media {
       new AudioManager.AudioPlaybackCallback() {
         @Override
         public void onPlaybackConfigChanged(List<AudioPlaybackConfiguration> configs) {
+          if (!audioEventsOn) return;
           boolean next = mediaTrack(configs);
           if (next && !trackActive && audioEventsOn) main.postDelayed(trackStarted, 160);
           if (!next) {
@@ -134,12 +135,15 @@ final class Players implements Handoff.Media {
           t.sample(c.getPlaybackState(), emit);
         }
       }
+    boolean removed = false;
     for (MediaSession.Token k : new ArrayList<>(tracks.keySet()))
       if (!live.contains(k)) {
         Track t = tracks.remove(k);
+        removed = true;
         t.c.unregisterCallback(t);
         if (k.equals(paused)) forgetPause();
       }
+    if (removed) activityChanged.run();
   }
 
   private final class Track extends MediaController.Callback {
@@ -157,10 +161,13 @@ final class Players implements Handoff.Media {
 
     @Override
     public void onSessionDestroyed() {
+      if (!tracks.remove(c.getSessionToken(), this)) return;
       if (c.getSessionToken().equals(paused)) forgetPause();
+      activityChanged.run();
     }
 
     void sample(PlaybackState state, boolean emit) {
+      if (!listening || tracks.get(c.getSessionToken()) != this) return;
       if (c.getSessionToken().equals(paused) && emit)
         ticket.observe(
             state != null && state.getState() == PlaybackState.STATE_PAUSED,
@@ -209,8 +216,13 @@ final class Players implements Handoff.Media {
       if (playing(t.c) && can(t.c.getPlaybackState(), PlaybackState.ACTION_PAUSE)) {
         paused = resumable ? t.c.getSessionToken() : null;
         ticket.arm(SystemClock.elapsedRealtime(), item(t.c), fromWear);
-        t.c.getTransportControls().pause();
-        return true;
+        try {
+          t.c.getTransportControls().pause();
+          return true;
+        } catch (RuntimeException ended) {
+          forgetPause();
+          return false;
+        }
       }
     if (!fromWear && audio.isMusicActive()) {
       long now = SystemClock.uptimeMillis();
@@ -262,7 +274,13 @@ final class Players implements Handoff.Media {
     PlaybackState s = t.c.getPlaybackState();
     if (s != null
         && s.getState() == PlaybackState.STATE_PAUSED
-        && can(s, PlaybackState.ACTION_PLAY)) t.c.getTransportControls().play();
+        && can(s, PlaybackState.ACTION_PLAY)) {
+      try {
+        t.c.getTransportControls().play();
+      } catch (RuntimeException ended) {
+        /* consumed */
+      }
+    }
   }
 
   public void forgetPause() {
@@ -291,7 +309,9 @@ final class Players implements Handoff.Media {
     }
     listening = false;
     for (Track t : tracks.values()) t.c.unregisterCallback(t);
+    boolean removed = !tracks.isEmpty();
     tracks.clear();
     forgetPause();
+    if (removed && audioEventsOn) activityChanged.run();
   }
 }

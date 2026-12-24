@@ -1,0 +1,33 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="appearance">Appearance</string>
+  <string name="app_style">App style</string>
+  <string name="look_glass">Cloud blue</string>
+  <string name="look_simple">Minimal</string>
+  <string name="look_night">Night sky</string>
+  <string name="look_peach">Apricot</string>
+  <string name="preview_sample">Widget preview · Sample</string>
+  <string name="match_app">Match app style and color</string>
+  <string name="default_color">Reset this color</string>
+  <string name="glass_opacity">Glass opacity</string>
+  <string name="app_glass_note">Soft blue clouds are on by default. Supported devices can blend in a little wallpaper color.</string>
+  <string name="widget_glass_note">Tap a style or pick a color to customize widgets separately. The translucent panel lets your wallpaper show through.</string>
+  <string name="wallpaper_blur">Show blurred wallpaper</string>
+  <string name="size_short">Size</string>
+  <string name="display_mode">Display mode</string>
+  <string name="mode_automatic">Use system setting</string>
+  <string name="mode_light">Light</string>
+  <string name="mode_dark">Dark</string>
+  <string name="mi_grant">Home screen permissions</string>
+  <string name="mi_hint">No prompt on Xiaomi? Under Other permissions, allow Home screen shortcuts. Return here to add the widget.</string>
+  <string name="mi_wait">Request sent. Checking the home screen…</string>
+  <string name="mi_unconfirmed">No confirmation yet. Check your home screen before trying permissions.</string>
+  <string name="pin_retry">Try again</string>
+  <string name="pin_layout">Home screen settings</string>
+  <string name="pin_layout_tip">Unlock the home screen layout and make room for this size.</string>
+  <string name="pin_return">Check the home screen first. If the widget is missing, tap Try again.</string>
+  <string name="pin_failed">The launcher declined the request. Check permissions or the layout.</string>
+  <string name="earbuds_known">Earbuds selected</string>
+  <string name="earbuds_empty">No earbuds selected</string>
+  <string name="pending_earbuds">Waiting for earbuds</string>
+</resources>

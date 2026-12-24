@@ -68,7 +68,8 @@ public final class Presence extends CompanionDeviceService {
     boolean pod = id == p.getInt("observation", -1);
     if (!pod && id != p.getInt("peerObservation", -1)) return;
     if (Monitor.active) {
-      if (pod && Monitor.present != null) Monitor.present.accept(id);
+      if ((pod || p.getBoolean("switch", false)) && Monitor.present != null)
+        Monitor.present.accept(id);
     } else if (Restore.wanted(p)) {
       Restore.start(this, pod ? id : -1);
     }

@@ -4,10 +4,11 @@ package cn.arycat.pods;
 import android.app.PendingIntent;
 import android.appwidget.*;
 import android.content.*;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.util.SizeF;
+import android.view.View;
 import android.widget.RemoteViews;
-import android.widget.Toast;
 import java.util.*;
 
 public class BatteryWidget extends AppWidgetProvider {
@@ -72,16 +73,6 @@ public class BatteryWidget extends AppWidgetProvider {
     new Preset(Board.class, 4, 4)
   };
 
-  static void pin(Context c, Preset preset) {
-    try {
-      AppWidgetManager m = AppWidgetManager.getInstance(c);
-      if (m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(preset.name(c), null, null))
-        return;
-    } catch (IllegalStateException | SecurityException | IllegalArgumentException ignored) {
-    }
-    Toast.makeText(c, R.string.widget_manual, Toast.LENGTH_LONG).show();
-  }
-
   static int layoutFor(float w, float h) {
     if (w >= 145 && h >= 142) return R.layout.widget_large;
     if (w >= 136 && h >= 72) return R.layout.widget_wide;
@@ -98,6 +89,7 @@ public class BatteryWidget extends AppWidgetProvider {
       String label,
       String compact,
       String value,
+      int level,
       boolean charging,
       boolean old,
       String time,
@@ -109,12 +101,33 @@ public class BatteryWidget extends AppWidgetProvider {
     final Reading[] readings = new Reading[3];
     final PendingIntent tap;
     final int bg, fg;
+    final Appearance look;
+    final Bitmap[] dials = new Bitmap[3], rails = new Bitmap[3];
+    final String title;
+
+    // A single small bitmap per component and shape is shared across all host sizes.
+    Bitmap meter(int n, boolean rail) {
+      Bitmap[] cache = rail ? rails : dials;
+      if (cache[n] == null) {
+        Reading value = readings[n];
+        cache[n] =
+            rail
+                ? MeterArt.rail(look, n, value.level, value.old)
+                : new MeterArt(look, n)
+                    .bitmap(value.level, value.old, value.charging && !value.old);
+      }
+      return cache[n];
+    }
 
     Snapshot(Context c) {
       SharedPreferences p = Store.of(c);
       pkg = c.getPackageName();
-      bg = p.getInt("widgetColor", Palette.DEFAULT);
-      fg = Palette.ink(bg);
+      look = Appearance.forDisplay(c, p, true);
+      bg = look.widgetBg;
+      fg = look.widgetFg;
+      String saved = p.getString("podName", "AirPods Pro 3");
+      int suffix = saved.lastIndexOf("   ·   ");
+      title = suffix > 0 ? saved.substring(0, suffix) : saved;
       previous = c.getString(R.string.previous);
       tap =
           PendingIntent.getActivity(
@@ -127,6 +140,9 @@ public class BatteryWidget extends AppWidgetProvider {
       Locale locale = c.getResources().getConfiguration().getLocales().get(0);
       var clock = new java.text.SimpleDateFormat("HH:mm", locale);
       var day = new java.text.SimpleDateFormat("MM/dd", locale);
+      var zone = java.time.ZoneId.systemDefault();
+      var today =
+          java.time.Instant.ofEpochMilli(System.currentTimeMillis()).atZone(zone).toLocalDate();
       for (int i = 0; i < readings.length; i++) {
         String key = Store.PARTS[i];
         long at = p.getLong(key + "At", 0);
@@ -140,7 +156,9 @@ public class BatteryWidget extends AppWidgetProvider {
         Date date = new Date(at);
         String time = at == 0 ? "" : clock.format(date);
         String shortTime =
-            at == 0 || android.text.format.DateUtils.isToday(at) ? time : day.format(date);
+            at == 0 || date.toInstant().atZone(zone).toLocalDate().equals(today)
+                ? time
+                : day.format(date);
         String fullTime = shortTime.equals(time) ? time : shortTime + " " + time;
         String description = label + " " + value + " " + UiText.local(c, Store.detail(p, key));
         readings[i] =
@@ -148,6 +166,7 @@ public class BatteryWidget extends AppWidgetProvider {
                 label,
                 c.getString(compact[i]),
                 value,
+                p.getInt(key, -1),
                 charging,
                 old,
                 fullTime,
@@ -155,6 +174,19 @@ public class BatteryWidget extends AppWidgetProvider {
                 description);
       }
     }
+  }
+
+  // Sample values are confined to this unpinned, noninteractive settings preview.
+  static RemoteViews preview(Context c, int layout) {
+    Snapshot sample = new Snapshot(c);
+    int[] levels = {82, 79, 51};
+    for (int i = 0; i < 3; i++) {
+      Reading r = sample.readings[i];
+      sample.readings[i] =
+          new Reading(
+              r.label, r.compact, levels[i] + "%", levels[i], i == 2, false, "09:41", "09:41", "");
+    }
+    return view(sample, layout);
   }
 
   static RemoteViews view(Context c, int layout) {
@@ -171,28 +203,48 @@ public class BatteryWidget extends AppWidgetProvider {
             || layout == R.layout.widget_short
             || layout == R.layout.widget_bar;
     boolean shortest = mini || layout == R.layout.widget_rows || layout == R.layout.widget_stack;
-    boolean labelCharge =
-        layout == R.layout.widget_bar
-            || layout == R.layout.widget_short
-            || layout == R.layout.widget_stack;
+    boolean labelCharge = layout == R.layout.widget_bar || layout == R.layout.widget_short;
     int fg = snapshot.fg;
     v.setColorStateList(
         R.id.widget,
         "setBackgroundTintList",
         android.content.res.ColorStateList.valueOf(snapshot.bg));
-    if (layout == R.layout.widget_large) v.setTextColor(R.id.widgetTitle, fg);
+    Appearance look = snapshot.look;
+    boolean compact = mini || layout == R.layout.widget_stack;
+    v.setViewVisibility(R.id.finish, look.simple ? View.GONE : View.VISIBLE);
+    if (!look.simple) {
+      int finish =
+          look.glass
+              ? (compact ? R.drawable.glaze_compact : R.drawable.glaze)
+              : look.dark
+                  ? (compact ? R.drawable.night_compact : R.drawable.night)
+                  : (compact ? R.drawable.peach_compact : R.drawable.peach);
+      v.setImageViewResource(R.id.finish, finish);
+    }
+    int[] art = {R.id.leftArt, R.id.rightArt, R.id.boxArt};
+    boolean rail = layout == R.layout.widget_bar || layout == R.layout.widget_short;
+    if (layout == R.layout.widget_large) {
+      v.setTextColor(R.id.widgetTitle, fg);
+      v.setTextViewText(R.id.widgetTitle, snapshot.title);
+    }
     StringJoiner summary = new StringJoiner(", ");
     for (int i = 0; i < 3; i++) {
       Reading r = snapshot.readings[i];
       String prefix =
           r.old ? (layout == R.layout.widget_tall ? snapshot.previous + " · " : "·") : "";
       String name = shortest ? r.compact : r.label;
-      v.setTextColor(names[i], fg);
+      if (layout != R.layout.widget_micro) {
+        v.setViewVisibility(art[i], look.simple ? View.GONE : View.VISIBLE);
+        if (!look.simple) v.setImageViewBitmap(art[i], snapshot.meter(i, rail));
+      }
+      v.setTextColor(names[i], look.widgetSecondary);
       v.setTextColor(values[i], fg);
-      v.setTextViewText(names[i], prefix + name + (r.charging && labelCharge ? " ϟ" : ""));
-      v.setTextViewText(values[i], r.value + (r.charging && !labelCharge ? "ϟ" : ""));
+      boolean mark =
+          !r.old && r.charging && (look.simple || rail || layout == R.layout.widget_micro);
+      v.setTextViewText(names[i], prefix + name + (mark && labelCharge ? " ϟ" : ""));
+      v.setTextViewText(values[i], r.value + (mark && !labelCharge ? "ϟ" : ""));
       if (!mini) {
-        v.setTextColor(times[i], fg);
+        v.setTextColor(times[i], look.widgetSecondary);
         v.setTextViewText(times[i], shortest ? r.date : r.time);
       }
       summary.add(r.description);
@@ -255,12 +307,28 @@ public class BatteryWidget extends AppWidgetProvider {
   }
 
   private static void draw(Snapshot snapshot, AppWidgetManager m, int id) {
-    m.updateAppWidget(id, responsive(snapshot, m.getAppWidgetOptions(id)));
+    draw(snapshot, m, id, m.getAppWidgetOptions(id));
+  }
+
+  private static void draw(Snapshot snapshot, AppWidgetManager m, int id, Bundle options) {
+    try {
+      m.updateAppWidget(id, responsive(snapshot, options));
+    } catch (RuntimeException incompatibleHost) {
+      // A single layout still works if an OEM rejects a multi-size parcel.
+      try {
+        int w = options == null ? 0 : options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+        int h = options == null ? 0 : options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT);
+        m.updateAppWidget(id, view(snapshot, layoutFor(w, h)));
+      } catch (RuntimeException removedDuringUpdate) {
+        found = false;
+      }
+    }
   }
 
   @Override
   public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
     Snapshot snapshot = new Snapshot(c);
+    WidgetPin.updated(c, getClass(), ids);
     for (int id : ids) {
       installed.add(id);
       draw(snapshot, m, id);
@@ -269,8 +337,9 @@ public class BatteryWidget extends AppWidgetProvider {
 
   @Override
   public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle options) {
+    WidgetPin.updated(c, getClass(), new int[] {id});
     installed.add(id);
-    m.updateAppWidget(id, responsive(c, options));
+    draw(new Snapshot(c), m, id, options);
   }
 
   @Override

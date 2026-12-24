@@ -1,11 +1,52 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <resources>
-  <string name="app_name">"PodsLink 17"</string>
-  <string name="brand">"PodsLink"</string>
+  <string name="app_name">"PodsLink Duo"</string>
+  <string name="brand">"PodsLink Duo"</string>
   <string name="back">"戻る"</string>
   <string name="buds">"イヤホン"</string>
   <string name="dual">"切り替え"</string>
   <string name="settings">"設定"</string>
+  <string name="switch_rules">"切り替え設定"</string>
+  <string name="idle_open">"未使用時の引き継ぎ"</string>
+  <string name="idle_tip">"両方で許可し、起動時の接続を有効にしてください。通話中や再生中は引き継ぎません。"</string>
+  <string name="status_battery">"ステータスバーの電池残量"</string>
+  <string name="icons_hidden">"サイレント通知のアイコンが非表示です。システムの通知設定で変更できます。"</string>
+  <string name="status_hint">"左右のうち少ない方を表示します。通知を開くと左右とケースを確認できます。"</string>
+  <string name="status_blocked">"通知を許可"</string>
+  <string name="channel_settings">"モニター通知の管理"</string>
+  <string name="this_phone">"この端末"</string>
+  <string name="live_idle">"接続済み · 再生なし"</string>
+  <string name="live_music">"イヤホンで再生中"</string>
+  <string name="live_call">"通話中 · 切り替えを保留"</string>
+  <string name="live_remote_idle">"相手に接続中 · 再生なし"</string>
+  <string name="standby">"待機中 · 再生時に相手へ接続"</string>
+  <string name="last_event">"前回の記録"</string>
+  <string name="check_more">"詳細チェック"</string>
+  <string name="radio_detail">"Bluetooth の詳細"</string>
+  <string name="classic">"従来の Bluetooth"</string>
+  <string name="audio_link">"メディア接続"</string>
+  <string name="call_link">"通話用接続"</string>
+  <string name="audio_stream">"メディア転送"</string>
+  <string name="control_link">"端末間リンク"</string>
+  <string name="radio_idle">"待機中"</string>
+  <string name="radio_play">"転送中"</string>
+  <string name="radio_none">"未接続"</string>
+  <string name="radio_join">"接続中"</string>
+  <string name="radio_leave">"切断中"</string>
+  <string name="radio_unknown">"取得不可"</string>
+  <string name="radio_park">"待機中"</string>
+  <string name="idle_explained">"再生を一時停止しても接続は維持できます。転送の待機表示は正常です。"</string>
+  <string name="fallback_media">"システム音声から再生を検出できます。プレーヤーの操作にはメディア制御を許可してください。"</string>
+  <string name="status_lower">"左右の少ない方、片耳のみ、またはシステムの残量を表示します。ケースは含みません。"</string>
+  <string name="choose_devices">"端末のペアリング"</string>
+  <string name="auto_short">"自動切り替え"</string>
+  <string name="short_monitor">"監視中"</string>
+  <string name="setting_options">"デバイスと操作"</string>
+  <string name="check_power">"電池とモードの確認"</string>
+  <string name="notice_needed">"残量の表示には通知の許可が必要です"</string>
+  <string name="need_paired">"相手の端末を選択してください"</string>
+  <string name="link_check">"両方の端末が接続を報告しています。再確認してください"</string>
+  <string name="scan_optional">"イヤホンの残量を取得しました。未取得分のみスキャンで補います。"</string>
   <string name="details">"詳細"</string>
   <string name="left">"左耳"</string>
   <string name="right">"右耳"</string>
@@ -20,6 +61,13 @@
   <string name="listening">"リスニングモード"</string>
   <string name="other_phone">"もう一台の端末"</string>
   <string name="transfer_auto">"もう一台で再生が始まると切り替える"</string>
+  <string name="radio_status">"この端末の Bluetooth"</string>
+  <string name="quick_link">"再生中に端末間の Bluetooth 接続を維持"</string>
+  <string name="remote_call">"相手の端末で通話中"</string>
+  <string name="remote_playing">"相手の端末でイヤホンを使用中"</string>
+  <string name="remote_connected">"相手の端末にイヤホンを接続中"</string>
+  <string name="remote_busy">"相手の端末は切り替え中か利用不可"</string>
+  <string name="remote_free">"相手の端末はイヤホン未接続"</string>
   <string name="switching">"切り替え状況"</string>
   <string name="check">"接続と権限を確認"</string>
   <string name="device_access">"デバイスとバックグラウンド"</string>
@@ -54,12 +102,12 @@
   <string name="get_keys">"イヤホンから鍵を取得"</string>
   <string name="enter_keys">"IRK / ENC を手動入力"</string>
   <string name="widget_size">"ホーム画面に追加"</string>
-  <string name="widget_guide">"サイズを選んで追加します。列数 × 行数で、1×3 は縦、3×1 は横です。"</string>
+  <string name="widget_guide">"列数 × 行数で選んでプレビューし、ホーム画面に追加します。1×3 は縦、3×1 は横です。"</string>
   <string name="widget_color">"ウィジェットの色"</string>
   <string name="widget_hint">"長押しでサイズを変更できます。小型では点が前回の値、ϟ が充電中を示します。タップで詳細を表示します。"</string>
   <string name="widget_manual">"ホーム画面を長押しし、ウィジェットから PodsLink を選んでください。"</string>
   <string name="widget_desc">"左右のイヤホンとケースの電池残量と充電状態"</string>
-  <string name="about_text">"0.5.4 ベータ版 · Android 17\nAI 支援で開発した独立プロジェクトです。第三者の部品を含みます。"</string>
+  <string name="about_text">"0.7.1 ベータ版 · Android 17\nAI 支援で開発した独立プロジェクトです。第三者の部品を含みます。"</string>
   <string name="license">"ライセンスとソース"</string>
   <string name="license_text">"GPL 第3版のみに従って利用、変更、再配布できます。法令の範囲内で無保証です。第三者のライセンスは維持されます。ソースは APK に同梱の別ファイルです。"</string>
   <string name="third_party">"第三者ライセンス"</string>
@@ -77,7 +125,7 @@
   <string name="need_access">"自動接続にはイヤホン管理の許可が必要です。"</string>
   <string name="need_monitor">"バックグラウンド監視を開始してください"</string>
   <string name="bg_ready">"バックグラウンド監視中"</string>
-  <string name="dual_hint">"端末同士をペアリングし、両方で同じイヤホンと相手端末を選び、監視を開始します。"</string>
+  <string name="dual_hint">"2 台をペアリングして、互いの端末と同じイヤホンを選び、両方で監視を開始します。接続の維持中は状態の変化だけを送信します。電池消費が増える場合があります。相手がオフラインのときは手動で切り替えてください。"</string>
   <string name="change_phone">"相手端末を変更"</string>
   <string name="choose_phone">"相手端末を選択"</string>
   <string name="dual_off">"端末切り替えはオフです"</string>
@@ -98,13 +146,11 @@
   <string name="media_manage">"メディア権限の管理"</string>
   <string name="media_allow">"メディア制御を許可"</string>
   <string name="has_access">"この端末で管理できます"</string>
-  <string name="detail_name">"PodsLink · イヤホン設定"</string>
-  <string name="media_service">"PodsLink · 再生制御"</string>
+  <string name="detail_name">"PodsLink Duo · イヤホン設定"</string>
+  <string name="media_service">"PodsLink Duo · 再生制御"</string>
   <string name="detail_description">"操作後の最大25秒間、選択したイヤホンの設定画面で電池残量の取得またはモード選択を行います。測定値と結果だけを保存します。"</string>
   <string name="channel">"イヤホン監視"</string>
-  <string name="help">"切り替えの確認"</string>
   <string name="stop_short">"停止"</string>
-  <string name="help_title">"AirPods Pro 3 · 切り替え"</string>
   <string name="license_error">"ライセンスを読み込めません。ソースの LICENSE と THIRD_PARTY.md をご確認ください。"</string>
   <string name="close">"閉じる"</string>
   <string name="mode_pick">"システムのモードを選択"</string>
@@ -164,6 +210,17 @@
   <string name="widget_3_3">"PodsLink · 3×3"</string>
   <string name="widget_4_4">"PodsLink · 4×4"</string>
   <string-array name="status_display">
+    <item>"未使用状態を再確認中…"</item>
+    <item>"相手の状態が変化中です。まもなく再確認します"</item>
+    <item>"相手の端末は通話中です"</item>
+    <item>"相手の再生を継続します"</item>
+    <item>"相手に接続中です。この端末で再生すると切り替わります"</item>
+    <item>"相手は切り替え中か利用できません"</item>
+    <item>"オンライン · 同じイヤホン"</item>
+    <item>"未使用状態を確認中…"</item>
+    <item>"相手がオフラインのため自動切り替えを一時停止"</item>
+    <item>"両方の端末で音声を使用中のため現在の接続を維持"</item>
+    <item>"接続の確認がないため次の再生を待っています"</item>
     <item>"起動時に空き状態を確認するには端末切り替えを有効にしてください"</item>
     <item>"切り替え未承認。両端末を更新し監視を開始してください。"</item>
     <item>"相手端末と通信できません。互いを選択し、両方で監視を開始してください。"</item>
@@ -190,7 +247,6 @@
     <item>"認識できるイヤホンやケースの広告なし"</item>
     <item>"スキャンできません。Bluetooth と付近のデバイス権限をご確認ください。"</item>
     <item>"近くの Pro 3 信号を1つ検出しました"</item>
-    <item>"空き状態を確認できません。この端末に接続をタップしてください。"</item>
     <item>"時間切れです。Bluetooth 設定でイヤホンを選択してください。"</item>
     <item>"一時停止が未確認のため接続を維持しました"</item>
     <item>"再接続失敗。Bluetooth 設定を開いてください。"</item>

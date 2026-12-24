@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.function.IntConsumer;
 
 final class Palette {
-  static final int DEFAULT = 0xff24574d;
+  static final int DEFAULT = 0xff295fba;
 
   static int ink(int color) {
     return Color.luminance(color) > .179 ? Color.BLACK : Color.WHITE;
@@ -23,8 +23,17 @@ final class Palette {
         Math.round(Color.blue(a) * (1 - t) + Color.blue(b) * t));
   }
 
+  private static int withDialogContrast(AlertDialog d, int color) {
+    android.util.TypedValue v = new android.util.TypedValue();
+    d.getContext().getTheme().resolveAttribute(android.R.attr.colorBackground, v, true);
+    return Appearance.withContrast(color, v.data, 4.5f);
+  }
+
   static void tintDialog(AlertDialog dialog, int color) {
-    int text = mix(color, Color.BLACK, .55f);
+    int text =
+        dialog.getOwnerActivity() instanceof Home h
+            ? h.actionColor
+            : withDialogContrast(dialog, color);
     for (int role :
         new int[] {
           AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL
@@ -58,9 +67,8 @@ final class Palette {
     layout.addView(caption);
     SeekBar hue = new SeekBar(host);
     hue.setContentDescription(host.getString(R.string.hue));
-    int accent = Store.of(host).getInt("appColor", DEFAULT);
-    android.content.res.ColorStateList tint =
-        android.content.res.ColorStateList.valueOf(mix(accent, Color.BLACK, .35f));
+    int accent = Appearance.forDisplay(host, Store.of(host), false).action;
+    android.content.res.ColorStateList tint = android.content.res.ColorStateList.valueOf(accent);
     hue.setThumbTintList(tint);
     hue.setProgressTintList(tint);
     hue.setMax(359);

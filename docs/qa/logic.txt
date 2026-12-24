@@ -1,0 +1,256 @@
+PASS synthetic Pro 3 advertisement maps right=70, left/case absent, one ear worn
+PASS primary-left order, low case nibble, both ears worn
+PASS zero distinct from reserved values
+PASS both pods in case overrides transient wear bits
+PASS rejects Pro 2 USB-C, truncated and missing packets
+PASS startup baseline and one noisy sample
+PASS confirmed removal and reinsertion
+PASS silence rebaselines; no false transport command
+PASS new playback asks peer only once; no optimistic success
+PASS A2DP connection confirms arrival
+PASS old phone pauses before release and withholds acknowledgment
+PASS old phone acknowledges observed disconnect
+PASS failed arrival requests return to the original phone
+PASS restore is confirmed by A2DP
+PASS simultaneous claims report busy
+PASS cancelled source does not take over
+PASS connect timeout exposes manual fallback
+PASS ineligible requester never releases peer
+PASS missing peer leaves route untouched
+PASS call on old phone blocks takeover
+PASS refuses mismatched headphones
+PASS another local output is respected
+PASS release failure restores original playback
+PASS callbacks from stopped monitor cannot switch
+PASS right-primary charging bits map to right bud and case
+PASS left-primary charging bits map to left bud and case
+PASS listening mode must be acknowledged by the accessory
+PASS manual pause before removal has no resume ticket
+PASS no automatic replay without a pause acknowledgment
+PASS confirmed ear pause resumes once
+PASS second pause callback cancels replay
+PASS a handoff pause cannot be resumed by ear insertion
+PASS changed track cannot replay
+PASS expired ticket does not replay
+PASS one-tap directly requests the route without a peer
+PASS manual action cannot second-guess a lost reply
+PASS manual tap can recover if the peer was never reached
+PASS unconfirmed old-player pause never disconnects headphones
+PASS opening uses only a read-only inspection
+PASS idle enquiry does not pause an active player
+PASS actual new playback while checking idle gets a separate handoff
+PASS A2DP broadcast settles handoff without waiting for another poll
+PASS opening again during cooldown cannot reclaim the route
+PASS enabled dual phone setup requires a configured peer for startup
+PASS rapid reverse playback waits through cooldown
+PASS latest continuing playback makes a single request after cooldown
+PASS stopped playback drops the deferred claim
+PASS paired state machines wait for old route to release
+PASS paired state machines finish with one owner
+PASS Apple advertisements may contain another element before proximity
+PASS truncated compound advertisement is ignored
+PASS manual key accepts hex and base64
+PASS malformed key does not replace stored data
+PASS synthetic ah test vector matches only correct private address
+PASS encrypted right bud reports 70 and charging while other values are absent
+PASS key, battery, wear and mode survive every stream chunk size
+PASS distinct IRK and ENC entries survive an embedded frame header
+PASS in-ear report distinguishes one bud and invalid state
+PASS duplicate Apple manufacturer structures preserve the Pro 3 reading
+PASS incomplete raw advertisement is rejected
+PASS media pause callback releases before the timer tick
+PASS late pause callbacks do not issue a second release
+PASS only explicitly truncated advertising reports accept a complete cleartext header
+PASS incomplete cleartext is never decoded
+PASS Android truncated AD structure still yields complete public fields
+PASS per-component settings labels including zero
+PASS aggregate is never attributed to unidentified components
+PASS English component percent excludes aggregate
+PASS reject ambiguous repeated fields, unrelated and impossible values
+PASS do not actuate similar but distinct controls
+PASS offered route preserves calls
+PASS offer does not supersede another active output
+PASS offer must name the same headset
+PASS authorized offer queued for normal handoff
+PASS lost return link never pulls headphones directly
+PASS source-initiated offer preserves audio until target requests it
+PASS background target requests pause and disconnect on source
+PASS background target only connects after release
+PASS source-initiated handoff confirmed end to end
+PASS case advertisement does not masquerade as a pod
+PASS encrypted case and both charging pods decoded without a pod address
+PASS no key and wrong key never produce levels
+PASS truncated case is rejected
+PASS second Apple AD entry can hold a case
+PASS all incomplete case boundaries are ignored
+PASS counter rolls over, case charges and both pods are absent
+PASS impossible case percentage rejected
+PASS unknown case layout rejected
+PASS only latest tap survives handshake and is consumed once
+PASS stale commands cannot run on a late connection
+PASS headset detach clears pending mode
+PASS bounded wire frames contain no audio or keys
+PASS duplex requests, acknowledgements and diagnostics survive framing
+PASS broken frames never dispatch a partial handoff
+PASS unknown opcode, zero id and invalid receipts rejected
+PASS slow old profile release retries the local connect only
+PASS local retry is still confirmed exactly once
+PASS stopped playback cannot retry connection
+PASS calls suppress local retries
+PASS a stale initial callback cannot start a handoff
+PASS opt out disables solo playback and presence connection
+PASS solo media requests exactly one direct connection without opening UI
+PASS single phone verifies actual A2DP connection
+PASS single phone presence timeout is quiet and debounced
+PASS idle does not retry on a timer
+PASS later appearance can reconnect
+PASS previous non-owner stays passive
+PASS passive check cannot evict even an idle connected peer
+PASS offline peer blocks passive claims
+PASS previous owner may reconnect after a read-only peer check
+PASS solo route guard 0
+PASS solo route guard 1
+PASS solo route guard 2
+PASS solo route guard 3
+PASS solo route guard 4
+PASS solo route guard 5
+PASS call during passive status check keeps current output
+PASS stop cancels in-flight passive response
+PASS dual auto playback requires a peer answer
+PASS no repeated fallback after timeout
+PASS refusal or sent-but-unknown prevents automatic direct fallback 4
+PASS refusal or sent-but-unknown prevents automatic direct fallback 2
+PASS refusal or sent-but-unknown prevents automatic direct fallback 3
+PASS refusal or sent-but-unknown prevents automatic direct fallback 5
+PASS refusal or sent-but-unknown prevents automatic direct fallback 7
+PASS no late offline connection after playback stops
+PASS switching off auto-connect cancels direct fallback
+PASS stale presence status cannot override a newer media request
+PASS 120 rapid play events with no headset bound the request count
+PASS fresh headset signal can bypass failed playback backoff
+PASS manual notification action bypasses automatic pacing
+PASS active playback on a non-owner requests a normal handoff
+PASS old phone never reclaims while awaiting a receipt
+PASS peer lost during pause keeps both the route and original media
+PASS queued request from a dead peer cannot release audio
+PASS A2DP down alone cannot release a live hands-free route
+PASS profile release waits briefly for the classic transport
+PASS ACL down dispatches a single immediate grant
+PASS old owner cannot reclaim while receipt is outstanding
+PASS lost receipt retires the ticket without taking ownership
+PASS new playback can recover after a lost receipt
+PASS an unrelated ACL gets a bounded grace period
+PASS residual ACL does not stall both phones
+PASS a stuck HFP connection never becomes a successful grant
+PASS disabled idle transfer keeps a paused owner
+PASS no claim while Android is connecting
+PASS HFP-only owner does not advertise the headset as free
+PASS other audio outputs cannot be paused by the remote phone
+PASS dual backoff even with a live control channel 8
+PASS a newly confirmed remote owner lifts failed-attempt backoff 8
+PASS same owner updates do not reset backoff 8
+PASS dual backoff even with a live control channel 4
+PASS a newly confirmed remote owner lifts failed-attempt backoff 4
+PASS same owner updates do not reset backoff 4
+PASS dual backoff even with a live control channel 3
+PASS a newly confirmed remote owner lifts failed-attempt backoff 3
+PASS same owner updates do not reset backoff 3
+PASS dual mode with both earbuds in the case cannot loop on video changes
+PASS idle with audio fallback and no listener permission
+PASS idle with listener permission
+PASS a call outranks playback
+PASS playing cannot be classified idle
+PASS unmanaged connected owner never idle
+PASS unknown is never free
+PASS HFP transition is busy
+PASS unattached known route
+PASS non-idle snapshots preserve the other phone 10
+PASS non-idle snapshots preserve the other phone 11
+PASS non-idle snapshots preserve the other phone 4
+PASS non-idle snapshots preserve the other phone 7
+PASS non-idle snapshots preserve the other phone 8
+PASS non-idle snapshots preserve the other phone 5
+PASS foreground open requests only IDLE
+PASS IDLE uses the normal receipt
+PASS requester can opt out
+PASS legacy refusal never downgrades to a forced TAKE
+PASS cold proxy gets one delayed read
+PASS busy proxy cannot make a poll loop
+PASS transient busy followed by confirmed free
+PASS leaving the screen cancels deferred check
+PASS background requester returns negative receipt after a grant
+PASS silence interval blocks early release 0
+PASS silence invalidated safely 0
+PASS silence interval blocks early release 1
+PASS silence invalidated safely 1
+PASS silence interval blocks early release 2
+PASS silence invalidated safely 2
+PASS silence interval blocks early release 3
+PASS silence invalidated safely 3
+PASS silence interval blocks early release 4
+PASS silence invalidated safely 4
+PASS silence interval blocks early release 5
+PASS silence invalidated safely 5
+PASS silence interval blocks early release 6
+PASS silence invalidated safely 6
+PASS silence interval blocks early release 7
+PASS silence invalidated safely 7
+PASS silence interval blocks early release 8
+PASS silence invalidated safely 8
+PASS stable owner disconnects without a media key
+PASS IDLE waits for HFP
+PASS owner acknowledges after profiles clear
+PASS no reverse passive transfer shortly after handoff
+PASS preflight retry remains scoped to current playback 0
+PASS preflight retry remains scoped to current playback 1
+PASS preflight retry remains scoped to current playback 2
+PASS preflight retry remains scoped to current playback 3
+PASS a new play during a declined idle check gets its own claim
+PASS local call ending starts a single handshake even with a sleeping channel
+PASS actual BUSY reply does not replay TAKE
+PASS no page during HFP tail
+PASS HFP disconnect resumes pending playback exactly once
+PASS protected play inspects, never pauses a playing owner
+PASS owner stops, recheck once then use IDLE, never TAKE
+PASS protected play cancellation 0
+PASS protected play cancellation 1
+PASS protected play cancellation 2
+PASS protected play cancellation 3
+PASS protected play cancellation 4
+PASS protected automatic rejection never escalates
+PASS manual claim still explicit with protection enabled
+PASS cancelled priority check cannot connect
+PASS no immediate busy loop 0
+PASS one live preflight recheck, never replay sent TAKE 0
+PASS no immediate busy loop 1
+PASS one live preflight recheck, never replay sent TAKE 1
+PASS no immediate busy loop 2
+PASS one live preflight recheck, never replay sent TAKE 2
+PASS no immediate busy loop 3
+PASS one live preflight recheck, never replay sent TAKE 3
+PASS no immediate busy loop 4
+PASS one live preflight recheck, never replay sent TAKE 4
+PASS classic link in progress suppresses local connect retry
+PASS hands-free in progress suppresses local connect retry
+PASS a second active session prevents forced disconnection
+PASS direct wear transient rejected
+PASS one stable direct removal needs no second packet
+PASS reinsertion does not resume early
+PASS stable direct insertion produces one event
+PASS pending removal cancelled on detach
+PASS invalid worn counts ignored
+PASS new session takes a baseline
+PASS short media bursts never claim the route
+PASS session and mixer make one request for continuous media
+PASS a later genuine play event is accepted
+PASS stopped monitor invalidates a queued media event
+PASS both peers must enable warm standby
+PASS unknown peer, silence and calls alone do not keep a link
+PASS warm link works in either direction
+PASS 16-byte push state conveys flags but no media data
+PASS unassigned route flags rejected
+PASS Traditional Chinese detail fields
+PASS Japanese detail fields
+PASS Korean detail fields
+PASS Multilingual system listening labels
+255 checks passed

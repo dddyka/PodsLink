@@ -18,7 +18,6 @@ local.properties
 *.idsig
 *.aab
 *.apk
-!/downloads/PodsLink-*.apk
 __pycache__/
 *.pyc
 .DS_Store

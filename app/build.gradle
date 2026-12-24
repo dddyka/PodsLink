@@ -4,11 +4,11 @@ android {
     namespace 'cn.arycat.pods'
     compileSdk { version = release(37) }
     defaultConfig {
-        applicationId 'cn.arycat.pods.android17'
+        applicationId 'cn.arycat.pods.android17.dual'
         minSdk 37
         targetSdk 37
-        versionCode 9
-        versionName '0.5.4'
+        versionCode 14
+        versionName '0.7.1'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

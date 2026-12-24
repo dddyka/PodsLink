@@ -1,12 +1,40 @@
-# 随听 Pods 17 下载
+# PodsLink Duo · 0.7.1 Beta
+
+Android 17 (API 37) · [SHA-256](SHA256SUMS) · [Release notes](https://github.com/dddyka/PodsLink/releases/tag/v0.7.1) · [ZIP + APK](https://github.com/dddyka/PodsLink/archive/refs/heads/main.zip)
+
+### [简体中文](../README.md)
+
+**[下载 APK · 0.7.1](https://github.com/dddyka/PodsLink/releases/download/v0.7.1/PodsLink-0.7.1.apk)** · [源码](https://github.com/dddyka/PodsLink/releases/download/v0.7.1/PodsLink-0.7.1-source.zip) · [历史版本](#history)
+
+建议两台手机都覆盖更新。若提示签名冲突，请保留原应用并核对安装包来源。
+
+### [繁體中文](../README.zh-Hant.md)
+
+**[下載 APK · 0.7.1](https://github.com/dddyka/PodsLink/releases/download/v0.7.1/PodsLink-0.7.1.apk)** · [原始碼](https://github.com/dddyka/PodsLink/releases/download/v0.7.1/PodsLink-0.7.1-source.zip) · [歷史版本](#history)
+
+建議兩支手機都直接更新。若簽章不符，請保留原應用程式並確認安裝包來源。
+
+### [English](../README.en.md)
+
+**[Download APK · 0.7.1](https://github.com/dddyka/PodsLink/releases/download/v0.7.1/PodsLink-0.7.1.apk)** · [Source](https://github.com/dddyka/PodsLink/releases/download/v0.7.1/PodsLink-0.7.1-source.zip) · [Previous versions](#history)
+
+Update both phones in place. If Android reports a signature mismatch, keep the installed app and check the download source.
+
+### [日本語](../README.ja.md)
+
+**[APK をダウンロード · 0.7.1](https://github.com/dddyka/PodsLink/releases/download/v0.7.1/PodsLink-0.7.1.apk)** · [ソースコード](https://github.com/dddyka/PodsLink/releases/download/v0.7.1/PodsLink-0.7.1-source.zip) · [過去のバージョン](#history)
+
+両方の端末で上書き更新してください。署名が一致しない場合はアンインストールせず、入手元を確認してください。
+
+### [한국어](../README.ko.md)
+
+**[APK 다운로드 · 0.7.1](https://github.com/dddyka/PodsLink/releases/download/v0.7.1/PodsLink-0.7.1.apk)** · [소스 코드](https://github.com/dddyka/PodsLink/releases/download/v0.7.1/PodsLink-0.7.1-source.zip) · [이전 버전](#history)
+
+두 기기 모두 기존 앱 위에 업데이트하세요. 서명이 일치하지 않으면 기존 앱을 유지하고 다운로드 출처를 확인하세요.
+
+## History
 
 **[下载 0.5.4 测试版 APK](https://github.com/dddyka/PodsLink/releases/download/v0.5.4/PodsLink-0.5.4.apk)** · [对应源码](https://github.com/dddyka/PodsLink/releases/download/v0.5.4/PodsLink-0.5.4-source.zip) · [更新说明](https://github.com/dddyka/PodsLink/releases/tag/v0.5.4) · [SHA-256 校验值](SHA256SUMS)
-
-最低系统版本为 Android 17（API 37）。两台手机都安装同一份 APK。此包沿用 0.5.2 的应用包名及签名，可以直接覆盖安装并保留设置。安装后按[双机设置指南](../PodsLink-Setup.md)检查连接。
-
-如果手机打开 APK 链接时显示以 `PK` 开头的乱码，可以用系统浏览器下载[仓库 ZIP](https://codeload.github.com/dddyka/PodsLink/zip/refs/tags/v0.5.4)，解压后进入 `downloads`，选择 `PodsLink-0.5.4.apk` 安装。
-
-## 历史版本
 
 | 版本 | 安装包 | 备用下载 | 对应源码 |
 | --- | --- | --- | --- |

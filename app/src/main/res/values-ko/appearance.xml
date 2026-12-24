@@ -1,0 +1,33 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="appearance">모양</string>
+  <string name="app_style">앱 스타일</string>
+  <string name="look_glass">구름빛 하늘</string>
+  <string name="look_simple">미니멀</string>
+  <string name="look_night">밤하늘</string>
+  <string name="look_peach">살구 크림</string>
+  <string name="preview_sample">위젯 미리보기 · 예시</string>
+  <string name="match_app">앱 스타일 및 색상 따르기</string>
+  <string name="default_color">기본 색상 복원</string>
+  <string name="glass_opacity">유리 불투명도</string>
+  <string name="app_glass_note">기본 배경은 하늘색 구름입니다. 지원 기기에서 배경화면 색을 살짝 비출 수 있습니다.</string>
+  <string name="widget_glass_note">스타일이나 색상을 선택하면 위젯을 별도로 꾸밀 수 있습니다. 반투명 패널을 통해 배경화면이 보입니다.</string>
+  <string name="wallpaper_blur">배경화면 흐리게 표시</string>
+  <string name="size_short">크기</string>
+  <string name="display_mode">화면 모드</string>
+  <string name="mode_automatic">시스템 설정 사용</string>
+  <string name="mode_light">라이트</string>
+  <string name="mode_dark">다크</string>
+  <string name="mi_grant">홈 화면 권한 설정</string>
+  <string name="mi_hint">Xiaomi에서 팝업이 뜨지 않으면 기타 권한에서 홈 화면 바로가기를 허용한 후 돌아와서 추가하세요.</string>
+  <string name="mi_wait">요청을 보냈습니다. 홈 화면 확인 중…</string>
+  <string name="mi_unconfirmed">추가 여부를 확인하지 못했습니다. 홈 화면에 없으면 권한을 확인하세요.</string>
+  <string name="pin_retry">다시 추가</string>
+  <string name="pin_layout">홈 화면 설정</string>
+  <string name="pin_layout_tip">홈 화면 배치 잠금을 풀고 선택한 크기만큼 공간을 확보하세요.</string>
+  <string name="pin_return">홈 화면에 위젯이 없으면 다시 추가를 누르세요.</string>
+  <string name="pin_failed">요청이 거절되었습니다. 권한이나 배치를 확인하세요.</string>
+  <string name="earbuds_known">이어폰 선택됨</string>
+  <string name="earbuds_empty">이어폰 미선택</string>
+  <string name="pending_earbuds">이어폰 연결 대기 중</string>
+</resources>

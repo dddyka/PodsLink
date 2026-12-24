@@ -1,11 +1,52 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <resources>
-  <string name="app_name">"PodsLink 17"</string>
-  <string name="brand">"PodsLink"</string>
+  <string name="app_name">"PodsLink Duo"</string>
+  <string name="brand">"PodsLink Duo"</string>
   <string name="back">"뒤로"</string>
   <string name="buds">"이어버드"</string>
   <string name="dual">"기기 전환"</string>
   <string name="settings">"설정"</string>
+  <string name="switch_rules">"전환 설정"</string>
+  <string name="idle_open">"사용하지 않을 때 전환 허용"</string>
+  <string name="idle_tip">"두 기기에서 허용하고 위 옵션을 켜세요. 앱을 열어도 통화나 재생 중에는 연결을 유지합니다."</string>
+  <string name="status_battery">"상태 표시줄 배터리"</string>
+  <string name="icons_hidden">"무음 알림 아이콘이 숨겨져 있습니다. 시스템 알림 설정에서 표시할 수 있습니다."</string>
+  <string name="status_hint">"더 낮은 쪽의 잔량을 표시합니다. 알림에서 양쪽과 케이스 잔량을 확인하세요."</string>
+  <string name="status_blocked">"알림 허용"</string>
+  <string name="channel_settings">"모니터링 알림 관리"</string>
+  <string name="this_phone">"이 휴대전화"</string>
+  <string name="live_idle">"연결됨 · 재생 대기"</string>
+  <string name="live_music">"이어버드로 재생 중"</string>
+  <string name="live_call">"통화 중 · 전환 일시 중지"</string>
+  <string name="live_remote_idle">"다른 휴대전화에 연결됨 · 재생 대기"</string>
+  <string name="standby">"대기 중 · 재생 시 다른 휴대전화에 연결"</string>
+  <string name="last_event">"최근 기록"</string>
+  <string name="check_more">"상세 점검"</string>
+  <string name="radio_detail">"블루투스 연결 세부정보"</string>
+  <string name="classic">"클래식 블루투스"</string>
+  <string name="audio_link">"미디어 연결"</string>
+  <string name="call_link">"통화 연결"</string>
+  <string name="audio_stream">"미디어 전송"</string>
+  <string name="control_link">"휴대전화 간 연결"</string>
+  <string name="radio_idle">"대기"</string>
+  <string name="radio_play">"전송 중"</string>
+  <string name="radio_none">"연결 안 됨"</string>
+  <string name="radio_join">"연결 중"</string>
+  <string name="radio_leave">"연결 해제 중"</string>
+  <string name="radio_unknown">"확인 불가"</string>
+  <string name="radio_park">"대기 중"</string>
+  <string name="idle_explained">"재생을 일시 중지해도 연결은 유지됩니다. 전송 대기는 정상입니다."</string>
+  <string name="fallback_media">"시스템 오디오로 재생을 감지할 수 있습니다. 플레이어를 제어하려면 미디어 제어를 허용하세요."</string>
+  <string name="status_lower">"양쪽 중 더 낮은 잔량, 한쪽 잔량 또는 시스템 잔량을 표시합니다. 케이스는 제외됩니다."</string>
+  <string name="choose_devices">"휴대전화 페어링"</string>
+  <string name="auto_short">"자동 전환"</string>
+  <string name="short_monitor">"모니터링 중"</string>
+  <string name="setting_options">"기기 및 기능"</string>
+  <string name="check_power">"배터리 및 모드 점검"</string>
+  <string name="notice_needed">"상태 표시줄에 표시하려면 알림 권한이 필요합니다"</string>
+  <string name="need_paired">"먼저 다른 휴대전화를 선택하세요"</string>
+  <string name="link_check">"두 휴대전화가 모두 연결된 것으로 표시됩니다. 다시 점검하세요."</string>
+  <string name="scan_optional">"이어버드 잔량을 받았습니다. 누락된 값은 스캔으로 확인합니다."</string>
   <string name="details">"상세 정보"</string>
   <string name="left">"왼쪽"</string>
   <string name="right">"오른쪽"</string>
@@ -20,6 +61,13 @@
   <string name="listening">"듣기 모드"</string>
   <string name="other_phone">"다른 휴대전화"</string>
   <string name="transfer_auto">"다른 휴대전화에서 재생하면 전환"</string>
+  <string name="radio_status">"이 휴대전화의 블루투스"</string>
+  <string name="quick_link">"재생 중 두 휴대전화의 블루투스 연결 유지"</string>
+  <string name="remote_call">"상대 휴대전화 통화 중"</string>
+  <string name="remote_playing">"상대 휴대전화에서 이어버드로 재생 중"</string>
+  <string name="remote_connected">"상대 휴대전화에 이어버드 연결됨"</string>
+  <string name="remote_busy">"상대 휴대전화가 전환 중이거나 응답하지 않음"</string>
+  <string name="remote_free">"상대 휴대전화에 이어버드 연결 안 됨"</string>
   <string name="switching">"전환 상태"</string>
   <string name="check">"두 기기의 연결 및 권한 확인"</string>
   <string name="device_access">"기기 및 백그라운드"</string>
@@ -54,12 +102,12 @@
   <string name="get_keys">"이어버드에서 키 읽기"</string>
   <string name="enter_keys">"IRK / ENC 직접 입력"</string>
   <string name="widget_size">"홈 화면에 추가"</string>
-  <string name="widget_guide">"크기를 눌러 추가합니다. 열 × 행 순서이며 1×3은 세로, 3×1은 가로입니다."</string>
+  <string name="widget_guide">"열 × 행으로 크기를 선택하여 미리 본 다음 홈 화면에 추가하세요. 1×3은 세로, 3×1은 가로입니다."</string>
   <string name="widget_color">"위젯 색상"</string>
   <string name="widget_hint">"길게 눌러 크기를 조절하세요. 작은 위젯의 점은 이전 값, ϟ는 충전 중을 뜻합니다. 눌러서 자세히 볼 수 있습니다."</string>
   <string name="widget_manual">"홈 화면을 길게 누르고 위젯에서 PodsLink를 선택하세요."</string>
   <string name="widget_desc">"양쪽 이어버드 및 케이스의 배터리와 충전 상태"</string>
-  <string name="about_text">"0.5.4 베타 · Android 17\nAI의 도움으로 개발한 독립 프로젝트입니다. 타사 구성요소를 포함합니다."</string>
+  <string name="about_text">"0.7.1 베타 · Android 17\nAI의 도움으로 개발한 독립 프로젝트입니다. 타사 구성요소를 포함합니다."</string>
   <string name="license">"라이선스 및 소스"</string>
   <string name="license_text">"GPL 3판에 따라 사용, 수정 및 재배포할 수 있습니다. 법이 허용하는 한 보증하지 않습니다. 타사 라이선스는 유지됩니다. 소스는 APK와 함께 제공됩니다."</string>
   <string name="third_party">"타사 라이선스"</string>
@@ -77,7 +125,7 @@
   <string name="need_access">"자동 연결하려면 이어버드 관리를 허용하세요."</string>
   <string name="need_monitor">"백그라운드 모니터링을 켜세요"</string>
   <string name="bg_ready">"백그라운드 모니터링 켜짐"</string>
-  <string name="dual_hint">"두 휴대전화를 블루투스로 페어링한 뒤 각각 같은 이어버드와 상대 기기를 선택하고 모니터링을 켜세요."</string>
+  <string name="dual_hint">"두 휴대전화를 페어링하고 서로와 같은 이어버드를 선택한 뒤 양쪽에서 모니터링을 켜세요. 연결을 유지하면 상태가 바뀔 때만 전송하며 배터리 사용량이 늘어날 수 있습니다. 상대가 오프라인이면 수동으로 전환하세요."</string>
   <string name="change_phone">"상대 기기 변경"</string>
   <string name="choose_phone">"다른 휴대전화 선택"</string>
   <string name="dual_off">"기기 전환 꺼짐"</string>
@@ -98,13 +146,11 @@
   <string name="media_manage">"미디어 권한 관리"</string>
   <string name="media_allow">"미디어 제어 허용"</string>
   <string name="has_access">"이 휴대전화에서 관리할 수 있습니다"</string>
-  <string name="detail_name">"PodsLink · 이어버드 설정"</string>
-  <string name="media_service">"PodsLink · 미디어 제어"</string>
+  <string name="detail_name">"PodsLink Duo · 이어버드 설정"</string>
+  <string name="media_service">"PodsLink Duo · 미디어 제어"</string>
   <string name="detail_description">"사용자가 누른 후 최대 25초 동안 선택한 이어버드 설정에서 배터리를 읽거나 모드를 선택합니다. 측정값과 결과만 저장합니다."</string>
   <string name="channel">"이어버드 모니터링"</string>
-  <string name="help">"전환 확인 필요"</string>
   <string name="stop_short">"중지"</string>
-  <string name="help_title">"AirPods Pro 3 · 전환"</string>
   <string name="license_error">"라이선스를 불러오지 못했습니다. 소스의 LICENSE와 THIRD_PARTY.md를 확인하세요."</string>
   <string name="close">"닫기"</string>
   <string name="mode_pick">"시스템 모드 선택"</string>
@@ -164,6 +210,17 @@
   <string name="widget_3_3">"PodsLink · 3×3"</string>
   <string name="widget_4_4">"PodsLink · 4×4"</string>
   <string-array name="status_display">
+    <item>"이어버드 사용 여부를 다시 확인하는 중…"</item>
+    <item>"다른 휴대전화의 상태가 바뀌고 있어 곧 다시 확인합니다"</item>
+    <item>"다른 휴대전화가 통화 중입니다"</item>
+    <item>"다른 휴대전화에서 재생을 유지합니다"</item>
+    <item>"다른 휴대전화에 연결되어 있습니다. 여기에서 재생하면 전환됩니다"</item>
+    <item>"다른 휴대전화가 전환 중이거나 사용할 수 없습니다"</item>
+    <item>"온라인 · 같은 이어버드"</item>
+    <item>"이어버드 사용 여부 확인 중…"</item>
+    <item>"상대가 오프라인이라 자동 전환이 일시 중지됨"</item>
+    <item>"양쪽에서 오디오를 사용 중이므로 현재 연결 유지"</item>
+    <item>"연결 확인을 받지 못해 다음 재생을 기다리는 중"</item>
     <item>"앱을 열 때 상대 기기를 확인하려면 기기 전환을 켜세요"</item>
     <item>"상대 기기가 수락하지 않았습니다. 두 기기를 업데이트하고 모니터링을 켜세요."</item>
     <item>"상대 기기와 연결할 수 없습니다. 서로를 선택하고 양쪽에서 모니터링을 시작하세요."</item>
@@ -190,7 +247,6 @@
     <item>"인식 가능한 이어버드 또는 케이스 광고 없음"</item>
     <item>"검색 불가. 블루투스와 근처 기기 권한을 확인하세요."</item>
     <item>"주변 Pro 3 신호 1개 확인됨"</item>
-    <item>"상대 기기를 확인할 수 없습니다. 이 기기에 연결을 누르세요."</item>
     <item>"시간이 초과되었습니다. 블루투스 설정에서 이어버드를 선택하세요."</item>
     <item>"일시 정지가 확인되지 않아 연결을 유지합니다"</item>
     <item>"재연결 실패. 블루투스 설정을 여세요."</item>

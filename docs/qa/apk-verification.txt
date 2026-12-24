@@ -1,0 +1,41 @@
+0.7.0 SHA-256 78bc2e4ba1fd97a011eb003fc08ae8f9d159aa650fde1d8853f162c93ceef4d4
+PASS  ZIP integrity, no duplicate entries
+PASS  compiled resources and classes
+PASS  original GPL-3.0.txt
+PASS  original THIRD_PARTY_NOTICES.txt
+PASS  zipalign -c -P 16 4
+PASS  APK v3 verified
+PASS  cn.arycat.pods.android17.dual code 13
+PASS  min/target/compile API 37
+PASS  offline and no privileged Bluetooth permission
+PASS  16 widget providers and update actions
+PASS  pin receipt receiver is private
+0.7.1 SHA-256 e602f1d5b0260f36dfb321e0b7e32c4d9f87251abb1e6fa7f308b7643e882d7f
+PASS  ZIP integrity, no duplicate entries
+PASS  compiled resources and classes
+PASS  original GPL-3.0.txt
+PASS  original THIRD_PARTY_NOTICES.txt
+PASS  zipalign -c -P 16 4
+PASS  APK v3 verified
+PASS  cn.arycat.pods.android17.dual code 14
+PASS  min/target/compile API 37
+PASS  offline and no privileged Bluetooth permission
+PASS  16 widget providers and update actions
+PASS  pin receipt receiver is private
+PASS  same signing certificate 568ecd5708bec76d95bedf362cbfb97da262ab781e29c1de42abd657f5bf6328
+PASS  only new permission is launcher shortcut compatibility
+PASS  same provider class names
+package: cn.arycat.pods.android17.dual
+uses-permission: name='android.permission.BLUETOOTH_SCAN'
+uses-permission: name='android.permission.BLUETOOTH_CONNECT'
+uses-permission: name='android.permission.ACCESS_COARSE_LOCATION'
+uses-permission: name='android.permission.ACCESS_FINE_LOCATION'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_LOCATION'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE'
+uses-permission: name='android.permission.REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND'
+uses-permission: name='com.android.launcher.permission.INSTALL_SHORTCUT'

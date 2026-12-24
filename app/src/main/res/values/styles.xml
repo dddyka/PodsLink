@@ -1,5 +1,29 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<resources><style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-  <item name="android:fontFamily">sans</item><item name="android:colorAccent">#176A59</item>
-  <item name="android:windowLightStatusBar">true</item><item name="android:windowLightNavigationBar">true</item><item name="android:windowBackground">#F4F7F2</item>
-</style></resources>
+<resources>
+  <style name="AppTheme" parent="@style/DayTheme"/>
+  <style name="DayTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:fontFamily">sans</item>
+    <item name="android:colorAccent">#2463D7</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+    <item name="android:windowBackground">#CDE8FF</item>
+    <item name="android:forceDarkAllowed">false</item>
+    <item name="android:alertDialogTheme">@style/DayDialog</item>
+  </style>
+  <style name="NightTheme" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:fontFamily">sans</item>
+    <item name="android:colorAccent">#91C6FF</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:windowLightNavigationBar">false</item>
+    <item name="android:windowBackground">#0C1B33</item>
+    <item name="android:forceDarkAllowed">false</item>
+    <item name="android:alertDialogTheme">@style/NightDialog</item>
+  </style>
+  <style name="DayDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+    <item name="android:colorAccent">#2463D7</item>
+  </style>
+  <style name="NightDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+    <item name="android:colorAccent">#91C6FF</item>
+    <item name="android:colorBackground">#182C49</item>
+  </style>
+</resources>

@@ -1,0 +1,28 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="pin_wait">Confirm on your home screen. Waiting for the launcher…</string>
+  <string name="pin_done">Widget added to home screen</string>
+  <string name="pin_pending">Waiting…</string>
+  <string name="pin_missing">No confirmation yet. Check your home screen. If missing, hold a blank area and find PodsLink in Widgets.</string>
+  <string name="pin_manual">Request unavailable. Check layout lock and space, or hold the home screen and add PodsLink from Widgets.</string>
+  <string name="pin_home">Check home screen</string>
+  <string name="protect_playback">Keep the other phone playing</string>
+  <string name="protect_hint">Automatic switching waits up to 20 s for the other phone to pause, then checks once. You can still switch manually.</string>
+  <string name="unverified">Nearby estimate, identity unknown</string>
+  <string name="scan_path">Read requested. Check scan access in device settings for BLE readings.</string>
+  <string name="read_missing">No new reading. Previous values kept.</string>
+  <string name="read_pending">Reading earbuds…</string>
+  <string name="read_done">Battery readings updated</string>
+  <string name="look_applied">Style applied</string>
+  <string name="contacting">Checking connection…</string>
+  <string name="operation_blocked">Request blocked. Check Bluetooth and permissions.</string>
+  <string name="mode_requested">Waiting for earbuds</string>
+  <string name="option_on">On</string>
+  <string name="option_off">Off</string>
+  <string name="night_auto">Match system dark mode</string>
+  <string name="scan_enable">Location settings</string>
+  <string name="service_retry">Bluetooth connection unavailable</string>
+  <string name="read_empty">No reading yet. Move closer to the earbuds and try again.</string>
+  <string name="probe_pending">Checking the earbud control channel…</string>
+  <string name="keys_pending">Earbud keys requested. Waiting for a response…</string>
+</resources>

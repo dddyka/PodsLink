@@ -261,7 +261,10 @@ public final class SystemDetail extends AccessibilityService {
       }
     if (!parts && values[3] < 0) return;
     if (parts) edit.putLong("readAt", now);
-    if (values[3] >= 0) edit.putInt("systemLevel", values[3]).putLong("systemAt", now);
+    if (values[3] >= 0)
+      edit.putBoolean("systemCached", false)
+          .putInt("systemLevel", values[3])
+          .putLong("systemAt", now);
     edit.apply();
     BatteryWidget.refresh(this);
     finish(parts ? "已读取系统详情中的分项电量" : "已读取系统详情中的整体电量");

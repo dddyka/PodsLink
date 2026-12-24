@@ -15,7 +15,9 @@ final class Store {
 
   static String battery(SharedPreferences p, String key) {
     int level = p.getInt(key, -1);
-    return level < 0 ? "—" : level + "%";
+    return level < 0 || level > 100
+        ? "—"
+        : (p.getInt(key + "Rank", 0) == 1 ? "≈" : "") + level + "%";
   }
 
   static final String[] PARTS = {"left", "right", "box"};
@@ -28,6 +30,16 @@ final class Store {
   }
 
   static void directBattery(SharedPreferences prefs, byte[] frame, long now) {
+    if (frame == null
+        || frame.length < 7
+        || frame[0] != 4
+        || frame[1] != 0
+        || frame[2] != 4
+        || frame[3] != 0
+        || frame[4] != 4
+        || frame[5] != 0
+        || (frame[6] & 255) > 8
+        || frame.length != 7 + 5 * (frame[6] & 255)) return;
     SharedPreferences.Editor edit = prefs.edit();
     boolean received = false;
     for (int off = 7; off + 5 <= frame.length; off += 5) {
@@ -38,7 +50,7 @@ final class Store {
       boolean present = level <= 100 && status != 4;
       Boolean charging =
           status == 1 || status == 5 ? Boolean.TRUE : status == 2 ? Boolean.FALSE : null;
-      reading(prefs, edit, part, present ? level : -1, charging, 3, now);
+      if (!reading(prefs, edit, part, present ? level : -1, charging, 3, now)) continue;
       if (present) edit.putBoolean(part + "Optimized", status == 5);
       received |= present;
     }
@@ -46,7 +58,7 @@ final class Store {
     edit.apply();
   }
 
-  static void reading(
+  static boolean reading(
       SharedPreferences p,
       SharedPreferences.Editor e,
       String key,
@@ -54,16 +66,25 @@ final class Store {
       Boolean charge,
       int rank,
       long now) {
+    if (level > 100 || now <= 0) return false;
     long age = now - p.getLong(key + "At", 0);
     int previousRank = p.getInt(key + "Rank", 0);
     if (previousRank == 5) previousRank = 0;
-    if ((previousRank == 4 ? 2 : previousRank) > (rank == 4 ? 2 : rank)
+    if (rank == 1 && previousRank >= 2 && age >= 0 && age < 90000) return false;
+    // A missing BLE slot says nothing about another source. Keep its time and validity.
+    if (level < 0 && previousRank > 0 && rank != previousRank) return false;
+    if (rank == 6) { // labelled GATT battery service, no charging bit
+      if (previousRank == 3 && age >= 0 && age < 90000 && p.getBoolean(key + "Live", false))
+        return false;
+    }
+    if (previousRank == 6) previousRank = 2;
+    if ((previousRank == 4 ? 2 : previousRank) > (rank == 4 || rank == 6 ? 2 : rank)
         && p.getBoolean(key + "Live", false)
         && age >= 0
-        && age < 45_000) return;
+        && age < 45_000) return false;
     if (level < 0) {
       e.putBoolean(key + "Live", false);
-      return;
+      return false;
     }
     e.putInt(key, level)
         .putBoolean(key + "Live", true)
@@ -72,6 +93,7 @@ final class Store {
         .putBoolean(key + "ChargeKnown", charge != null);
     e.remove(key + "Optimized");
     if (charge != null) e.putBoolean(key + "Charging", charge);
+    return true;
   }
 
   static boolean live(SharedPreferences p, String key) {
@@ -92,10 +114,18 @@ final class Store {
     if (at == 0) return "尚无读数";
     int source = p.getInt(key + "Rank", 1);
     String label =
-        source == 5
-            ? "系统缓存"
-            : source == 4 ? "系统详情" : source == 3 ? "耳机直读" : source == 2 ? "加密广播" : "广播估值";
+        source == 6
+            ? "BAS"
+            : source == 5
+                ? "系统缓存"
+                : source == 4 ? "系统详情" : source == 3 ? "耳机直读" : source == 2 ? "加密广播" : "广播估值";
     return (live(p, key) ? "" : "上次 · ") + charging(p, key) + "\n" + label + "\n" + time(at);
+  }
+
+  static long newest(SharedPreferences p) {
+    long t = 0;
+    for (String part : PARTS) if (p.contains(part)) t = Math.max(t, p.getLong(part + "At", 0));
+    return t;
   }
 
   static String time(long ms) {
@@ -133,6 +163,7 @@ final class Store {
           "basNote",
           "detailNote",
           "boundBle",
+          "systemCached",
           "systemLevel",
           "systemAt"
         }) e.remove(k);

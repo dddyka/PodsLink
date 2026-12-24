@@ -1,0 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+  <gradient android:angle="315" android:startColor="#68FFFFFF" android:centerColor="#0AEEF7FF" android:endColor="#36BFDEFF"/>
+  <stroke android:width="1dp" android:color="#D9FFFFFF"/>
+  <corners android:radius="21dp"/>
+</shape>

@@ -21,8 +21,7 @@ final class PowerReader implements AutoCloseable {
   private long lastAuto = -60000, lastBas = -60000;
   private boolean closed;
   private byte[] lastPacket;
-  private long lastDirect;
-  private final Runnable age = () -> refresh();
+  private long lastDirect, lastManual = -60000;
 
   private void refresh() {
     if (!closed) {
@@ -51,7 +50,7 @@ final class PowerReader implements AutoCloseable {
 
   void detach() {
     main.removeCallbacks(delayed);
-    main.removeCallbacks(age);
+
     lastPacket = null;
     generation++;
     if (bas != null) {
@@ -65,6 +64,15 @@ final class PowerReader implements AutoCloseable {
       refresh();
     }
     current = null;
+  }
+
+  void directRequest() {
+    if (closed || current == null) return;
+    long t = SystemClock.elapsedRealtime();
+    if (t - lastManual < 1800) return;
+    lastManual = t;
+    lastPacket = null;
+    snapshot();
   }
 
   void snapshot() {
@@ -90,7 +98,13 @@ final class PowerReader implements AutoCloseable {
 
   static void cached(SharedPreferences p, int total, String[] fields, long time) {
     SharedPreferences.Editor e = p.edit();
-    if (total >= 0 && total <= 100 && p.getLong("systemAt", 0) < time)
+    if (total >= 0 && total <= 100 && !p.contains("systemLevel"))
+      e.putInt("systemLevel", total).putLong("systemAt", time).putBoolean("systemCached", true);
+    else if (total >= 0
+        && total <= 100
+        && p.getBoolean("systemCached", false)
+        && total != p.getInt("systemLevel", -1)
+        && time > p.getLong("systemAt", 0))
       e.putInt("systemLevel", total).putLong("systemAt", time);
     for (int i = 0; i < 3; i++) {
       String key = Store.PARTS[i];
@@ -104,6 +118,10 @@ final class PowerReader implements AutoCloseable {
           "true".equalsIgnoreCase(flag) || "1".equals(flag)
               ? Boolean.TRUE
               : "false".equalsIgnoreCase(flag) || "0".equals(flag) ? Boolean.FALSE : null;
+      if (p.getInt(key + "Rank", -1) == 5
+          && p.getInt(key, -1) == level
+          && (charging != null) == p.getBoolean(key + "ChargeKnown", true)
+          && (charging == null || p.getBoolean(key + "Charging", false) == charging)) continue;
       Store.reading(p, e, key, level, charging, 5, time);
       e.putBoolean(key + "Live", false);
     }
@@ -137,8 +155,6 @@ final class PowerReader implements AutoCloseable {
       p.edit().putString("basNote", "已收到本次连接的耳机分项电量").apply();
     }
     refresh();
-    main.removeCallbacks(age);
-    main.postDelayed(age, 91000);
   }
 
   void supplement() {
@@ -150,6 +166,8 @@ final class PowerReader implements AutoCloseable {
   void request(boolean manual) {
     if (closed) return;
     long now = SystemClock.elapsedRealtime();
+    if (manual && now - lastManual < 1800) return;
+    if (manual) lastManual = now;
     if (!manual && now - lastAuto < 45000) {
       if (!fresh("left") && !fresh("right") && !main.hasCallbacks(delayed))
         main.postDelayed(delayed, 45010 - (now - lastAuto));
@@ -174,7 +192,7 @@ final class PowerReader implements AutoCloseable {
   public void close() {
     closed = true;
     detach();
-    main.removeCallbacks(age);
+
     io.shutdownNow();
   }
 }

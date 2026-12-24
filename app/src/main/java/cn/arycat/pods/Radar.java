@@ -17,7 +17,7 @@ final class Radar extends ScanCallback {
   final IntConsumer edge;
   final Runnable resetMedia;
   final String selected;
-  final Map<String, Long> recent = new HashMap<>();
+
   BluetoothLeScanner scanner;
   boolean legacyOnly, closed, burst, continuous;
   private boolean manualBurst, watchingWear, visible, quiet, screenRequested;
@@ -34,7 +34,7 @@ final class Radar extends ScanCallback {
   }
 
   private int retries;
-  private long wearSeenAt;
+  private long wearSeenAt, lastVisibleStart = -15_000;
   private final Runnable silence = this::stopIfSilent;
 
   private void stopIfSilent() {
@@ -52,9 +52,14 @@ final class Radar extends ScanCallback {
   void policy(boolean wearNeeded, boolean onScreen) {
     if (closed || (wearNeeded == watchingWear && screenRequested == onScreen)) return;
     if (screenRequested != onScreen) {
-      screenRequested = visible = onScreen;
+      screenRequested = onScreen;
+      long t = SystemClock.elapsedRealtime();
+      visible = onScreen && t - lastVisibleStart >= 12_000;
       main.removeCallbacks(screenLimit);
-      if (visible) main.postDelayed(screenLimit, 20_000);
+      if (visible) {
+        lastVisibleStart = t;
+        main.postDelayed(screenLimit, 12_000);
+      }
     }
     watchingWear = wearNeeded;
     quiet = false;
@@ -104,7 +109,26 @@ final class Radar extends ScanCallback {
   private void finishBurst() {
     if (closed) return;
     int nearby = candidates.size();
-    if (tentative != null && nearby == 1) accept(tentative, true);
+    String tentativeText = "";
+    if (manualBurst && tentative != null && nearby == 1 && tentative.getScanRecord() != null) {
+      Frame f =
+          Frame.read(
+              Frame.fromRecord(
+                  tentative.getScanRecord().getBytes(),
+                  tentative.getDataStatus() == ScanResult.DATA_TRUNCATED));
+      if (f != null)
+        tentativeText =
+            "\n"
+                + ctx.getString(R.string.unverified)
+                + "  L "
+                + estimate(f.left)
+                + "  R "
+                + estimate(f.right)
+                + "  "
+                + ctx.getString(R.string.case_short)
+                + " "
+                + estimate(f.box);
+    }
     tentative = null;
     candidates.clear();
     if (manualBurst || !continuous) stopScan();
@@ -112,21 +136,24 @@ final class Radar extends ScanCallback {
     manualBurst = false;
     start();
     if (!continuous) note("待机省电，蓝牙电量扫描已暂停");
-    prefs.edit().putString("probeNote", result(nearby)).apply();
+    prefs.edit().putString("probeNote", result(nearby) + tentativeText).apply();
+  }
+
+  private static String estimate(int n) {
+    return n < 0 ? "—" : "≈" + n + "%";
   }
 
   void probe(boolean manual) {
     long now = SystemClock.elapsedRealtime();
     if (closed || burst && (manualBurst || !manual)) return;
     if (!manual && continuous && scanner != null) return;
-    if (manual && burst) {
-      main.removeCallbacks(endBurst);
-      burst = false;
-    }
+
     if (now < nextBurst) {
       note("为避免系统限流，约 " + ((nextBurst - now + 999) / 1000) + " 秒后可重新近场检测");
       return;
     }
+    // Never cancel a running burst before checking the manual cooldown.
+    if (manual && burst) main.removeCallbacks(endBurst);
     main.removeCallbacks(retry);
     stopScan();
     appleFrames = matchedFrames = caseFrames = verifiedCases = unknownProximity = 0;
@@ -136,7 +163,10 @@ final class Radar extends ScanCallback {
     candidates.clear();
     burst = true;
     manualBurst = manual;
-    if (manual) nextBurst = now + 45_000;
+    if (manual) {
+      nextBurst = now + 45_000;
+      previousLeft = -2;
+    }
     prefs.edit().putString("probeNote", manual ? "正在近场检测，请贴近并打开充电盒" : "正在低功耗补读电量").apply();
     start();
     main.postDelayed(endBurst, manual ? 12_000 : 8000);
@@ -151,22 +181,14 @@ final class Radar extends ScanCallback {
     scanner = null;
   }
 
-  long firstSeen, writeAt, lastGood;
+  long writeAt, lastGood;
   int previousLeft = -2, previousRight = -2, previousBox = -2, previousCharge = -1;
   String current = "";
   byte[] irk, enc;
   long keyVersion = -1;
   int previousExactMask = -1;
-  boolean currentTrusted;
-  final Runnable retry = this::start;
-  final Runnable expire = this::expire;
 
-  private void expire() {
-    if (!closed) {
-      BatteryWidget.refresh(ctx);
-      Monitor.redraw();
-    }
-  }
+  final Runnable retry = this::start;
 
   Radar(Context c, Handler h, BluetoothAdapter adapter, IntConsumer edge, Runnable resetMedia) {
     ctx = c;
@@ -193,7 +215,7 @@ final class Radar extends ScanCallback {
     stopScan();
     wear.reset();
     current = "";
-    recent.clear();
+
     previousLeft = -2;
     lastCase = null;
     previousCaseData = null;
@@ -278,7 +300,7 @@ final class Radar extends ScanCallback {
 
   @Override
   public void onScanResult(int type, ScanResult result) {
-    accept(result, false);
+    accept(result);
   }
 
   private byte[] lastPayload, previousCaseData;
@@ -286,26 +308,25 @@ final class Radar extends ScanCallback {
   private long lastPacketAt, lastCasePacketAt;
   private boolean cachedIdentity;
 
-  private void accept(ScanResult result, boolean finalSample) {
+  private void accept(ScanResult result) {
     if (closed || !burst && !continuous || result.getScanRecord() == null) return;
     ScanRecord record = result.getScanRecord();
     byte[] apple = record.getManufacturerSpecificData(76);
-    if (burst && !finalSample && apple != null) appleFrames++;
+    if (burst && apple != null) appleFrames++;
     boolean truncated = result.getDataStatus() == ScanResult.DATA_TRUNCATED;
     byte[] payload = Frame.proximity(apple, truncated);
     if (payload == null) payload = Frame.fromRecord(record.getBytes(), truncated);
     byte[] caseData = CaseFrame.fromManufacturer(apple);
     if (caseData == null) caseData = CaseFrame.fromRecord(record.getBytes());
     if (payload == null && caseData == null) {
-      if (burst && !finalSample && apple != null && apple.length > 0 && apple[0] == 7)
-        unknownProximity++;
+      if (burst && apple != null && apple.length > 0 && apple[0] == 7) unknownProximity++;
       return;
     }
     long now = SystemClock.elapsedRealtime();
     String pod = prefs.getString("pod", "");
     if (!selected.equals(pod)) return;
     reloadKeys();
-    if (caseData != null && !finalSample) {
+    if (caseData != null) {
       if (burst) caseFrames++;
       if (enc == null) {
         pendingCase = caseData;
@@ -320,7 +341,7 @@ final class Radar extends ScanCallback {
     }
     Frame f = Frame.read(payload);
     if (f == null) return;
-    if (burst && !finalSample) matchedFrames++;
+    if (burst) matchedFrames++;
     String addr = result.getDevice().getAddress();
     boolean sameAddress = addr.equals(lastAddress);
     if (!burst && sameAddress && now - lastPacketAt < 300 && Arrays.equals(payload, lastPayload))
@@ -337,41 +358,33 @@ final class Radar extends ScanCallback {
       note("广播身份未匹配 · 检查 IRK 或打开充电盒");
       return;
     }
-    if (burst && !finalSample && !trustworthy && irk == null) {
+    if (burst && !trustworthy && irk == null) {
       if (result.getRssi() >= -84) {
         if (candidates.size() < 4) candidates.add(addr);
         tentative = result;
       }
       return;
     }
-    if (burst && trustworthy && !finalSample) {
+    if (burst && trustworthy) {
       tentative = null;
       candidates.add(addr);
     }
-    if (!trustworthy && currentTrusted && now - lastGood <= 12_000) return;
-    recent.entrySet().removeIf(e -> now - e.getValue() > 10_000);
-    recent.put(addr, now);
-    if (!trustworthy && !finalSample && recent.size() > 1) {
-      current = "";
-      wear.reset();
-      resetMedia.run();
-      note("附近有多个同型号广播，等待确认");
-      return;
-    }
-    if (!trustworthy && result.getRssi() < (burst ? -84 : -72) && !current.equals(addr)) return;
+    // A nearby advertising address alone is not an identity. Manual diagnostics
+    // can show an unverified sample, but it must never drive media or overwrite the pair.
+    if (!trustworthy) return;
     if (!current.equals(addr) || now - lastGood > 12_000) {
       current = addr;
-      firstSeen = now;
+
       wear.reset();
       resetMedia.run();
     }
     wearSeenAt = now;
-    currentTrusted = trustworthy;
+
     lastGood = now;
-    if (!trustworthy && !finalSample && now - firstSeen < 600 && !Monitor.connected) return;
+
     // A model ID is shared by all pairs. Ambiguous advertisers never drive playback.
-    note(trustworthy ? "已识别已配对耳机的广播" : "已识别附近唯一的 Pro 3 广播");
-    int[] exact = trustworthy ? PodKeys.exact(enc, payload, f) : null;
+    note("已识别已配对耳机的广播");
+    int[] exact = PodKeys.exact(enc, payload, f);
     int[] values = {f.left, f.right, f.box};
     int mask = f.chargeMask, exactMask = 0;
     if (exact != null)
@@ -396,24 +409,24 @@ final class Radar extends ScanCallback {
       writeAt = now;
       long wall = System.currentTimeMillis();
       SharedPreferences.Editor edit = prefs.edit();
+      boolean received = false;
       for (int i = 0; i < 3; i++)
-        Store.reading(
-            prefs,
-            edit,
-            Store.PARTS[i],
-            values[i],
-            (mask & (1 << i)) != 0,
-            exact != null && exact[i] != 255 ? 2 : 1,
-            wall);
-      if (values[0] >= 0 || values[1] >= 0 || values[2] >= 0) edit.putLong("readAt", wall);
+        received |=
+            Store.reading(
+                prefs,
+                edit,
+                Store.PARTS[i],
+                values[i],
+                (mask & (1 << i)) != 0,
+                exact != null && exact[i] != 255 ? 2 : 1,
+                wall);
+      if (received) edit.putLong("readAt", wall);
       edit.apply();
       BatteryWidget.refresh(ctx);
-      main.removeCallbacks(expire);
-      main.postDelayed(expire, 91_000);
     }
-    if (!trustworthy && !Monitor.connected) return;
+
     int delta = wear.update(f.worn, now);
-    if (delta != 0 && !finalSample) edge.accept(delta);
+    if (delta != 0) edge.accept(delta);
   }
 
   void reloadKeys() {
@@ -440,15 +453,17 @@ final class Radar extends ScanCallback {
     lastCaseAt = now;
     long wall = System.currentTimeMillis();
     SharedPreferences.Editor edit = prefs.edit();
+    boolean received = false;
     for (int i = 0; i < 3; i++) {
       if (values[i] == 255) continue;
-      Store.reading(prefs, edit, Store.PARTS[i], values[i] & 127, (values[i] & 128) != 0, 2, wall);
+      received |=
+          Store.reading(
+              prefs, edit, Store.PARTS[i], values[i] & 127, (values[i] & 128) != 0, 2, wall);
     }
-    edit.putLong("readAt", wall).apply();
+    if (received) edit.putLong("readAt", wall);
+    edit.apply();
     note("已解密充电盒电量");
     BatteryWidget.refresh(ctx);
-    main.removeCallbacks(expire);
-    main.postDelayed(expire, 91000);
   }
 
   @Override
@@ -465,7 +480,6 @@ final class Radar extends ScanCallback {
     enc = null;
     main.removeCallbacks(endBurst);
     main.removeCallbacks(retry);
-    main.removeCallbacks(expire);
     if (scanner != null)
       try {
         scanner.stopScan(this);

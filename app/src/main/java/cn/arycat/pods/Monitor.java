@@ -5,16 +5,56 @@ import android.app.*;
 import android.bluetooth.*;
 import android.content.*;
 import android.os.*;
-import android.provider.Settings;
 
 public final class Monitor extends Service {
-  static final String CHANNEL = "pods_monitor", HELP = "pods_switch";
+  static final String CHANNEL = "pods_monitor";
   static final int ID = 11;
   static volatile boolean active;
-  static volatile boolean connected;
+  static volatile boolean connected, transferring, onCall;
+  static volatile int localStream = -1;
   private final Handler main = new Handler(Looper.getMainLooper());
   private SharedPreferences prefs;
+  private long connectedSince;
+  private String displayedNotice;
+  private final Runnable updateNotice = this::refreshNotice;
+  private final Runnable expireNotice = this::refreshNotice;
+  private long nextWidgetExpiry = Long.MAX_VALUE;
+  private final Runnable refreshWidgets = this::scheduleParts;
+
+  private void scheduleParts() {
+    main.removeCallbacks(refreshWidgets);
+    if (!active) return;
+    long now = System.currentTimeMillis(), due = Long.MAX_VALUE;
+    // The notice can reach the same 90 s boundary a few ms earlier than the widget.
+    // Always consume a due refresh before rearming, regardless of which fired first.
+    if (now >= nextWidgetExpiry) BatteryWidget.refresh(this);
+    for (String part : Store.PARTS) {
+      long at = prefs.getLong(part + "At", 0);
+      if (prefs.getBoolean(part + "Live", false) && now >= at && now < at + 90000)
+        due = Math.min(due, at + 90000);
+    }
+    nextWidgetExpiry = due;
+    if (due != Long.MAX_VALUE) main.postDelayed(refreshWidgets, due - now + 5);
+  }
+
+  private final SharedPreferences.OnSharedPreferenceChangeListener noticeChanges =
+      (p, key) -> {
+        if (active && StatusBattery.relevant(key) && !main.hasCallbacks(updateNotice))
+          main.postDelayed(updateNotice, 180);
+      };
+
+  private void refreshNotice() {
+    if (!active) return;
+    scheduleParts();
+    String state = connected ? "耳机已连接本机" : "等待耳机连接";
+    String previous = displayedNotice;
+    Notification n = notice(state);
+    if (!displayedNotice.equals(previous))
+      getSystemService(NotificationManager.class).notify(ID, n);
+  }
+
   private Players players;
+  private PlaybackGate playback;
   private Routes routes;
   private Radar radar;
   private Handoff flow;
@@ -44,6 +84,10 @@ public final class Monitor extends Service {
 
   private void companionAppeared(int id) {
     if (id >= 0 && id == prefs.getInt("observation", -1)) queuePresence();
+    else if (id >= 0
+        && id == prefs.getInt("peerObservation", -1)
+        && flow != null
+        && flow.peer instanceof Peer peer) peer.appeared();
   }
 
   private void queuePresence() {
@@ -87,18 +131,68 @@ public final class Monitor extends Service {
         && (flow.peer != null || backgroundEnabled())) flow.take(players::playingNow);
   }
 
+  private void syncPeer() {
+    if (uiChanged != null) {
+      boolean call = routes != null && routes.blockedByCall();
+      int stream = routes != null && connected ? routes.streamState() : -1;
+      if (stream != localStream || onCall != call) {
+        onCall = call;
+        localStream = stream;
+        redraw();
+      }
+    }
+    if (flow != null && flow.peer instanceof Peer peer) peer.changed();
+  }
+
+  private int localState() {
+    if (flow == null || routes == null) return PeerWire.BUSY_FLAG;
+    boolean here = routes.connected();
+    boolean call = routes.blockedByCall();
+    boolean busy =
+        flow.busy
+            || flow.yielded
+            || releasing
+            || !routes.available()
+            || routes.competingOutput()
+            || (!here && (!routes.released() || !routes.handsFreeReleased()));
+    return (routes.canRequest(true) ? PeerWire.MANAGED : 0)
+        | (players != null && players.canControl() ? PeerWire.MEDIA_ACCESS : 0)
+        | (here ? PeerWire.CONNECTED : 0)
+        | (busy ? PeerWire.BUSY_FLAG : 0)
+        | (here && !call && (routes.streaming() || players != null && players.playingNow())
+            ? PeerWire.PLAYING
+            : 0)
+        | (call ? PeerWire.CALL : 0)
+        | (prefs.getBoolean("quickLink", true) ? PeerWire.KEEP_READY : 0);
+  }
+
   private void onVisibility() {
+    if (uiChanged == null) opening = false;
     scanPolicy();
-    if (uiChanged != null && power != null) power.foreground();
+    syncPeer();
+    if (uiChanged != null && powerVisible && power != null) power.foreground();
+    if (uiChanged != null && active) refreshNotice();
     if (uiChanged != null && flow != null && flow.peer instanceof Peer peer) peer.appeared();
   }
 
   static volatile boolean modeAvailable;
   static volatile int confirmedMode;
+  static java.util.function.Supplier<Routes.Snapshot> radio;
+  static volatile int peerFlags = -1;
   static volatile String peerNote = "对端未启用";
   static volatile String keyNote = "";
   private boolean locationForeground;
   private int directWear = -1;
+  private final WearDebounce wearEvents =
+      new WearDebounce(
+          main::postDelayed,
+          count -> {
+            int prev = directWear;
+            directWear = count;
+            scanPolicy();
+            if (prev < 0) players.forgetPause();
+            else if (count != prev) worn(Integer.compare(count, prev));
+          });
   static Runnable visibilityChanged;
   private long wearResumeUntil;
   private final Runnable endWearWindow = this::scanPolicy;
@@ -113,11 +207,21 @@ public final class Monitor extends Service {
             && players.canControl()
             && (players.playingNow() || SystemClock.elapsedRealtime() < wearResumeUntil);
     boolean visibleScan =
-        uiChanged != null
+        powerVisible
+            && uiChanged != null
             && (connected
                 ? !modeAvailable || !Store.live(prefs, "box")
                 : routes != null && Vault.saved(prefs, routes.address(), 4));
     radar.policy(!releasing && playback, !releasing && visibleScan);
+  }
+
+  private long lastManual = -5000;
+
+  private boolean acceptManual() {
+    long now = SystemClock.elapsedRealtime();
+    if (now - lastManual < 850 || flow != null && flow.busy) return false;
+    lastManual = now;
+    return true;
   }
 
   private void give() {
@@ -182,11 +286,7 @@ public final class Monitor extends Service {
     if (op == 6) {
       int count = Packets.worn(frame);
       if (count < 0) return;
-      int prev = directWear;
-      directWear = count;
-      scanPolicy();
-      if (prev >= 0 && count != prev) worn(Integer.compare(count, prev));
-      else if (prev < 0) players.forgetPause();
+      wearEvents.accept(count);
       return;
     }
     if (op != 4) return;
@@ -214,6 +314,7 @@ public final class Monitor extends Service {
     if (value >= 0 && value <= 100)
       prefs
           .edit()
+          .putBoolean("systemCached", false)
           .putInt("systemLevel", value)
           .putLong("systemAt", System.currentTimeMillis())
           .apply();
@@ -223,27 +324,24 @@ public final class Monitor extends Service {
   private PowerManager.WakeLock switchingLock;
 
   private Runnable incomingWake() {
-    PowerManager.WakeLock w =
-        getSystemService(PowerManager.class)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PodsLink:incoming");
-    w.setReferenceCounted(false);
-    w.acquire(13_000);
+    // One bounded lease per handoff. Do not stack a second lock if another
+    // request is refused while a transfer is already being handled.
+    if (switchingLock != null && switchingLock.isHeld()) return () -> {};
+    awake();
     return () -> {
-      try {
-        if (w.isHeld()) w.release();
-      } catch (RuntimeException ignored) {
-      }
+      if (flow == null || !flow.busy) releaseLock();
     };
   }
 
   private void awake() {
+    if (switchingLock != null && switchingLock.isHeld()) return;
     if (switchingLock == null) {
       switchingLock =
           getSystemService(PowerManager.class)
               .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PodsLink:handoff");
       switchingLock.setReferenceCounted(false);
     }
-    switchingLock.acquire(22_000);
+    switchingLock.acquire(29_000);
   }
 
   private void manual(int remaining) {
@@ -264,6 +362,15 @@ public final class Monitor extends Service {
     }
     if ("MODE".equals(action)) {
       if (mode < 2 || mode > 4) return;
+      if (modes != null && modes.usable && modes.waiting == mode) {
+        redraw();
+        return;
+      }
+      if (modes != null && modes.usable && modes.waiting == 0 && confirmedMode == mode) {
+        modeNote = "耳机已回读 · " + ListenMode.name(mode);
+        redraw();
+        return;
+      }
       if (modes != null && modes.usable && !modes.failed) {
         modes.set(mode);
         return;
@@ -295,6 +402,8 @@ public final class Monitor extends Service {
     main.removeCallbacks(startPort);
     main.removeCallbacks(retryChannel);
     if (modes != null) modes.close();
+    wearEvents.reset();
+    directWear = -1;
     modeAvailable = false;
     confirmedMode = 0;
     modes =
@@ -309,6 +418,7 @@ public final class Monitor extends Service {
                 if (!ok) {
                   confirmedMode = 0;
                   if (directWear >= 0) {
+                    wearEvents.reset();
                     directWear = -1;
                     players.forgetPause();
                     if (radar != null) radar.wear.reset();
@@ -353,6 +463,7 @@ public final class Monitor extends Service {
     modes = null;
     modeAvailable = false;
     confirmedMode = 0;
+    wearEvents.reset();
     directWear = -1;
     choice.clear();
     repairs = 0;
@@ -362,6 +473,7 @@ public final class Monitor extends Service {
 
   private void startHeadset() {
     if (routes == null || !connected || releasing) return;
+    if (!routes.paired()) return;
     if (power != null) power.attach(routes.pod);
     main.removeCallbacks(startPort);
     main.postDelayed(startPort, 350);
@@ -370,6 +482,7 @@ public final class Monitor extends Service {
   private boolean receiverOn;
   private BluetoothAdapter adapter;
   static Runnable uiChanged;
+  static boolean homeVisible, powerVisible;
 
   static void redraw() {
     if (uiChanged != null) uiChanged.run();
@@ -379,6 +492,7 @@ public final class Monitor extends Service {
     if (players != null) {
       players.enabled(Store.playerAccess(this));
       scanPolicy();
+      syncPeer();
     }
   }
 
@@ -398,6 +512,7 @@ public final class Monitor extends Service {
             if (state == BluetoothAdapter.STATE_OFF || state == BluetoothAdapter.STATE_ON) {
               configure();
               if (state == BluetoothAdapter.STATE_ON) {
+                if (prefs.getBoolean("switch", false)) return;
                 checkRecoveredPlayback = routes == null || !routes.available();
                 if (!checkRecoveredPlayback) checkPlayback();
                 queuePresence();
@@ -406,11 +521,25 @@ public final class Monitor extends Service {
           } else if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(i.getAction())) {
             BluetoothDevice d =
                 i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
-            if (d != null && routes != null && routes.pod.equals(d)) queuePresence();
+            if (d != null && routes != null && routes.pod.equals(d)) {
+              queuePresence();
+              redraw();
+            }
             if (d != null
                 && flow != null
                 && flow.peer instanceof Peer peer
                 && peer.other.equals(d.getAddress())) peer.appeared();
+          } else if (BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED.equals(i.getAction())
+              || BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(i.getAction())
+              || BluetoothA2dp.ACTION_PLAYING_STATE_CHANGED.equals(i.getAction())
+              || BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED.equals(i.getAction())) {
+            BluetoothDevice d =
+                i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
+            if (routes != null && routes.pod.equals(d)) {
+              if (flow != null) flow.routeEvent();
+              syncPeer();
+              redraw();
+            }
           } else if (BluetoothHeadset.ACTION_VENDOR_SPECIFIC_HEADSET_EVENT.equals(i.getAction())) {
             BluetoothDevice d =
                 i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
@@ -445,6 +574,7 @@ public final class Monitor extends Service {
   public void onCreate() {
     super.onCreate();
     prefs = Store.of(this);
+    prefs.registerOnSharedPreferenceChangeListener(noticeChanges);
     PlayerAccess.changed = this::syncAccess;
     visibilityChanged = this::onVisibility;
     present = this::companionAppeared;
@@ -459,24 +589,23 @@ public final class Monitor extends Service {
     nm.createNotificationChannel(
         new NotificationChannel(
             CHANNEL, getString(R.string.channel), NotificationManager.IMPORTANCE_LOW));
-    nm.createNotificationChannel(
-        new NotificationChannel(
-            HELP, getString(R.string.help), NotificationManager.IMPORTANCE_DEFAULT));
+    // Retire the old failure notification. Only the foreground listener remains.
+    nm.cancel(12);
+    if (nm.getNotificationChannel("pods_switch") != null)
+      nm.deleteNotificationChannel("pods_switch");
+    if (prefs.contains("helpAt")) prefs.edit().remove("helpAt").apply();
   }
 
   @Override
   public void onConfigurationChanged(android.content.res.Configuration config) {
     super.onConfigurationChanged(config);
+    if (Appearance.auto(prefs) && Appearance.follows(prefs)) LocaleRefresh.sync(this);
     if (config.getLocales().toLanguageTags().equals(channelLocales)) return;
     updateChannels();
     LocaleRefresh.sync(this);
     if (active) {
       NotificationManager manager = getSystemService(NotificationManager.class);
       manager.notify(ID, notice(connected ? "耳机已连接本机" : "等待耳机连接"));
-      if (prefs.getLong("helpAt", 0) > 0) {
-        for (var n : manager.getActiveNotifications())
-          if (n.getId() == 12) showHelp(prefs.getString("transferNote", ""));
-      }
     }
   }
 
@@ -503,6 +632,8 @@ public final class Monitor extends Service {
       return START_NOT_STICKY;
     }
     boolean wasActive = active;
+    if (!wasActive)
+      prefs.edit().remove("routeHelp").remove("transferNote").remove("transferTime").apply();
     Notification notification = notice(wasActive && connected ? "耳机已连接本机" : "耳机监听中");
     int serviceType = android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
     boolean hasLocation =
@@ -538,6 +669,10 @@ public final class Monitor extends Service {
       IntentFilter f = new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
       f.addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED);
       f.addAction(BluetoothDevice.ACTION_ACL_CONNECTED);
+      f.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
+      f.addAction(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED);
+      f.addAction(BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED);
+      f.addAction(BluetoothA2dp.ACTION_PLAYING_STATE_CHANGED);
       f.addAction("android.bluetooth.device.action.BATTERY_LEVEL_CHANGED");
       registerReceiver(updates, f, Context.RECEIVER_EXPORTED);
       IntentFilter vendor = new IntentFilter(BluetoothHeadset.ACTION_VENDOR_SPECIFIC_HEADSET_EVENT);
@@ -549,7 +684,9 @@ public final class Monitor extends Service {
     if (!wasActive || action == null || "RELOAD".equals(action)) {
       Presence.configure(this);
       configure();
-      if (!wasActive && (action == null || "RESTORE".equals(action) || "RELOAD".equals(action))) {
+      if (!wasActive
+          && !prefs.getBoolean("switch", false)
+          && (action == null || "RESTORE".equals(action) || "RELOAD".equals(action))) {
         checkRecoveredPlayback = routes == null || !routes.available();
         if (!checkRecoveredPlayback) checkPlayback();
       }
@@ -560,14 +697,19 @@ public final class Monitor extends Service {
       opening = true;
       opened(0);
     }
+    if ("DIRECT_BATTERY".equals(action) && connected && !releasing && power != null) {
+      power.directRequest();
+      if (modes != null && modes.usable) modes.refreshBattery();
+      else if (modes == null || modes.failed) modeAction("PROBE", 0);
+    }
     if ("BATTERY".equals(action) && power != null) {
       power.request(true);
       if (modes != null && modes.usable) modes.refreshBattery();
       else if (connected && (modes == null || modes.failed)) modeAction("PROBE", 0);
     }
     if ("CHECK".equals(action) && flow != null && flow.peer instanceof Peer peer) peer.check();
-    if ("GIVE".equals(action)) give();
-    if ("TAKE".equals(action)) manual(16);
+    if ("GIVE".equals(action) && acceptManual()) give();
+    if ("TAKE".equals(action) && acceptManual()) manual(16);
     else if ("PROBE".equals(action) || "KEYS".equals(action) || "MODE".equals(action))
       modeAction(action, intent.getIntExtra("mode", 0));
     redraw();
@@ -597,18 +739,28 @@ public final class Monitor extends Service {
             this,
             main,
             isPlaying -> {
-              if (flow != null
-                  && (flow.peer != null || backgroundEnabled())
-                  && !routes.connected()
-                  && isPlaying.getAsBoolean()) {
-                if (!routes.available()) {
-                  checkRecoveredPlayback = true;
-                  main.removeCallbacks(reconsider);
-                  main.postDelayed(reconsider, 1000);
-                } else flow.take(players::playingNow);
-              }
+              if (playback != null && isPlaying.getAsBoolean()) playback.start();
+            });
+    playback =
+        new PlaybackGate(
+            main::postDelayed,
+            players::playingNow,
+            () -> {
+              if (flow == null || routes == null || routes.connected() || releasing) return;
+              if (!routes.available()) {
+                checkRecoveredPlayback = true;
+                main.removeCallbacks(reconsider);
+                main.postDelayed(reconsider, 1000);
+              } else checkPlayback();
             });
     routes = new Routes(this, adapter, pod, this::updateConnection);
+    radio = routes::snapshot;
+    routes.contextChanged =
+        () -> {
+          if (flow != null) flow.conditionsChanged();
+          syncPeer();
+          redraw();
+        };
     routes.beforeRelease =
         () -> {
           releasing = true;
@@ -625,8 +777,24 @@ public final class Monitor extends Service {
             this::transferNote,
             () -> prefs.getBoolean("switch", false));
     flow.background = this::backgroundEnabled;
+    flow.stateChanged = this::syncPeer;
+    flow.protectPlayback = () -> prefs.getBoolean("protectPlayback", false);
+    flow.inForeground =
+        () -> homeVisible && uiChanged != null && prefs.getBoolean("autoOpen", true);
+    flow.allowIdle = () -> prefs.getBoolean("idleOpen", true);
+    flow.mediaActive = () -> players == null || players.playingNow();
     players.pauseEvent = flow::pauseEvent;
-    players.activityChanged = this::scanPolicy;
+    players.activityChanged =
+        () -> {
+          if (playback != null) playback.changed();
+          if (flow != null) flow.pauseEvent();
+          if (flow != null) {
+            if (players == null || !players.playingNow()) flow.playbackStopped();
+            flow.conditionsChanged();
+          }
+          scanPolicy();
+          syncPeer();
+        };
     String other = prefs.getString("peer", "");
     if (prefs.getBoolean("switch", false) && BluetoothAdapter.checkBluetoothAddress(other))
       flow.peer =
@@ -635,22 +803,32 @@ public final class Monitor extends Service {
               other,
               pod,
               main,
-              (addr, idle, answer) -> {
-                flow.release(addr, idle, answer);
-              },
+              flow::release,
               flow::receiveOffer,
               this::incomingWake,
-              flow::settled,
-              () ->
-                  (routes.canRequest(true) ? 1 : 0)
-                      | (Store.playerAccess(this) ? 2 : 0)
-                      | (routes.connected() ? 4 : 0)
-                      | (flow.busy || !routes.available() || !routes.released() ? 8 : 0),
+              success -> {
+                flow.settled(success);
+                syncPeer();
+              },
+              this::localState,
               msg -> {
                 peerNote = msg;
                 redraw();
               });
-    if (flow.peer instanceof Peer peer) peer.start();
+    if (flow.peer instanceof Peer peer) {
+      peer.onState =
+          flags -> {
+            peerFlags = flags;
+            flow.remoteState(flags);
+            redraw();
+          };
+      peer.onUnknown =
+          () -> {
+            flow.uncertain();
+            syncPeer();
+          };
+      peer.start();
+    }
     radar =
         new Radar(
             this,
@@ -691,7 +869,10 @@ public final class Monitor extends Service {
       main.removeCallbacks(endWearWindow);
       main.postDelayed(endWearWindow, 120_000);
     }
-    if (delta > 0 && prefs.getBoolean("resume", true)) {
+    if (delta > 0
+        && prefs.getBoolean("resume", true)
+        && wearResumeUntil > 0
+        && SystemClock.elapsedRealtime() <= wearResumeUntil) {
       players.resumeWear();
       wearResumeUntil = 0;
       main.removeCallbacks(endWearWindow);
@@ -706,7 +887,13 @@ public final class Monitor extends Service {
     boolean changed = isConnected != connected;
     boolean newly = isConnected && !connected;
     if (newly) {
-      if (flow != null) flow.arrived();
+      connectedSince = System.currentTimeMillis();
+      if (flow != null) {
+        flow.arrived();
+        flow.playbackStopped();
+      }
+      if (flow == null || !flow.busy)
+        prefs.edit().remove("transferNote").remove("transferTime").remove("routeHelp").apply();
       prefs.edit().putBoolean("lastOwner", true).apply();
       presencePending = false;
       main.removeCallbacks(onAppearance);
@@ -717,6 +904,7 @@ public final class Monitor extends Service {
       if (radar != null) radar.pauseForTransfer();
     }
     if (!isConnected) {
+      connectedSince = 0;
       releasing = false;
       stopHeadset();
     }
@@ -732,11 +920,10 @@ public final class Monitor extends Service {
     scanPolicy();
     if (newly) startHeadset();
     if (flow != null) flow.routeEvent();
+    syncPeer();
     if (presencePending && !main.hasCallbacks(onAppearance)) attemptPresence();
-    if (!changed && routes != null && routes.available()) return;
     redraw();
-    getSystemService(NotificationManager.class)
-        .notify(ID, notice(connected ? "耳机已连接本机" : "等待耳机连接"));
+    refreshNotice();
   }
 
   private Notification notice(String line) {
@@ -757,10 +944,29 @@ public final class Monitor extends Service {
             4,
             new Intent(this, Monitor.class).setAction(handOver ? "GIVE" : "TAKE"),
             PendingIntent.FLAG_IMMUTABLE);
+    long now = System.currentTimeMillis();
+    StatusBattery charge =
+        connected
+                && !releasing
+                && routes != null
+                && routes.address().equals(prefs.getString("pod", ""))
+            ? StatusBattery.read(this, prefs, connectedSince, now)
+            : StatusBattery.EMPTY;
+    main.removeCallbacks(expireNotice);
+    if (charge.nextChange() != Long.MAX_VALUE)
+      main.postDelayed(expireNotice, Math.max(1, charge.nextChange() - now));
+    String label = UiText.local(this, line);
+    String text = charge.text().isEmpty() ? label : charge.text();
+    displayedNotice = text + "|" + charge.number() + "|" + handOver + "|" + connected;
     return new Notification.Builder(this, CHANNEL)
-        .setSmallIcon(R.drawable.pods_icon)
+        .setSmallIcon(charge.icon(this))
+        .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        .setShowWhen(false)
         .setContentTitle(getString(R.string.brand))
-        .setContentText(UiText.local(this, line))
+        .setContentText(text)
+        .setStyle(
+            new Notification.BigTextStyle()
+                .bigText(charge.text().isEmpty() ? label : text + "\n" + label))
         .setContentIntent(home)
         .setOngoing(true)
         .setOnlyAlertOnce(true)
@@ -774,7 +980,8 @@ public final class Monitor extends Service {
   }
 
   private void transferNote(String line, boolean settings) {
-    if (flow != null && !flow.busy && routes != null && routes.available()) {
+    transferring = flow != null && flow.needsCpu();
+    if (flow != null && !flow.needsCpu() && routes != null && routes.available()) {
       boolean wasReleasing = releasing;
       boolean actual = routes.connected();
       if (actual != connected) updateConnection(actual);
@@ -784,33 +991,13 @@ public final class Monitor extends Service {
     prefs
         .edit()
         .putString("transferNote", line)
-        .putLong("helpAt", settings ? SystemClock.elapsedRealtime() : 0)
+        .putBoolean("routeHelp", settings)
+        .putLong("transferTime", System.currentTimeMillis())
         .apply();
-    if (flow != null && flow.busy) awake();
+    if (flow != null && flow.needsCpu()) awake();
     else releaseLock();
     redraw();
-    if (!settings) {
-      getSystemService(NotificationManager.class).cancel(12);
-      return;
-    }
-    showHelp(line);
-  }
-
-  private void showHelp(String line) {
-    PendingIntent open =
-        PendingIntent.getActivity(
-            this, 3, new Intent(Settings.ACTION_BLUETOOTH_SETTINGS), PendingIntent.FLAG_IMMUTABLE);
-    getSystemService(NotificationManager.class)
-        .notify(
-            12,
-            new Notification.Builder(this, HELP)
-                .setSmallIcon(R.drawable.pods_icon)
-                .setContentTitle(getString(R.string.help_title))
-                .setContentText(UiText.local(this, line))
-                .setContentIntent(open)
-                .setOnlyAlertOnce(true)
-                .setAutoCancel(true)
-                .build());
+    syncPeer();
   }
 
   private void teardown() {
@@ -822,6 +1009,10 @@ public final class Monitor extends Service {
     stopHeadset();
     if (power != null) power.close();
     power = null;
+    connectedSince = 0;
+    main.removeCallbacks(refreshWidgets);
+    nextWidgetExpiry = Long.MAX_VALUE;
+    main.removeCallbacks(expireNotice);
     connected = false;
     main.removeCallbacks(endWearWindow);
     wearResumeUntil = 0;
@@ -829,6 +1020,10 @@ public final class Monitor extends Service {
     main.removeCallbacks(keyTimeout);
 
     directWear = -1;
+    radio = null;
+    peerFlags = -1;
+    localStream = -1;
+    transferring = onCall = false;
     peerNote = "对端未启用";
     confirmedMode = 0;
     keyNote = "";
@@ -839,6 +1034,8 @@ public final class Monitor extends Service {
       e.apply();
       BatteryWidget.refresh(this);
     }
+    if (playback != null) playback.close();
+    playback = null;
     if (flow != null) flow.close();
     if (players != null) players.close();
     if (routes != null) routes.close();
@@ -854,6 +1051,7 @@ public final class Monitor extends Service {
     visibilityChanged = null;
     PlayerAccess.changed = null;
     active = false;
+    prefs.unregisterOnSharedPreferenceChangeListener(noticeChanges);
     connected = false;
     teardown();
     main.removeCallbacksAndMessages(null);
@@ -863,7 +1061,6 @@ public final class Monitor extends Service {
     }
     if (receiverOn) unregisterReceiver(updates);
     stopForeground(STOP_FOREGROUND_REMOVE);
-    getSystemService(NotificationManager.class).cancel(12);
     BatteryWidget.refresh(this);
     redraw();
     super.onDestroy();

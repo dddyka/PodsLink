@@ -21,10 +21,10 @@ final class Peer implements Handoff.Link {
   }
 
   interface Receiver {
-    void release(String address, boolean onlyIdle, Consumer<Integer> reply);
+    void release(String address, boolean onlyIdle, BooleanSupplier live, Consumer<Integer> reply);
   }
 
-  private static final UUID SERVICE = UUID.fromString("881cbbc8-cb3b-48c1-b03e-8d64a9605715");
+  private static final UUID SERVICE = UUID.fromString("a848672a-5104-4b83-a8a6-9a9d3c84af0e");
   final BluetoothAdapter adapter;
   final String other, pod;
   final Handler main;
@@ -45,7 +45,72 @@ final class Peer implements Handoff.Link {
   private int responding;
   private long lastUse;
   private boolean inspecting;
-  private int remoteFlags;
+  private int remoteFlags = -1;
+  private int lastLocal = -1;
+  private long nextWarm;
+  IntConsumer onState = bits -> {};
+  Runnable onUnknown = () -> {};
+  private static final long WARM_REST_MS = 90_000;
+  private boolean warmDial;
+  private final Runnable sendState = this::publish;
+  private final Runnable prepare = this::prepareLink;
+
+  // Coalesce profile/session callbacks. Never use an idle timer to initiate a connection.
+  void changed() {
+    if (!closed && !main.hasCallbacks(sendState)) main.postDelayed(sendState, 100);
+  }
+
+  private void publish() {
+    if (closed) return;
+    int flags = local.getAsInt();
+    boolean start = listening(flags) && (flags & KEEP_READY) != 0;
+    boolean was = listening(lastLocal) && (lastLocal & KEEP_READY) != 0;
+    lastLocal = flags;
+    if (online()) {
+      boolean reserved =
+          awaiting != null
+              || issuing != null
+              || responding > 0
+              || pending != null && pending.type != CHECK;
+      for (Channel c : links) {
+        // A temporary BUSY is only needed for a socket that actually saw it.
+        // Do not generate traffic solely because tickets were issued.
+        if (reserved && c.sentFlags >= 0 && (c.sentFlags & BUSY_FLAG) != 0)
+          c.publish(flags | BUSY_FLAG);
+        else c.publish(flags);
+      }
+    } else if (start && !was && !main.hasCallbacks(prepare)) {
+      main.postDelayed(prepare, 220);
+    }
+    if (!start) main.removeCallbacks(prepare);
+  }
+
+  private void prepareLink() {
+    if (closed
+        || online()
+        || pending != null
+        || dialing
+        || adapter == null
+        || SystemClock.elapsedRealtime() < nextWarm) return;
+    int flags = local.getAsInt();
+    if (!listening(flags) || (flags & (KEEP_READY | CALL | BUSY_FLAG)) != KEEP_READY) return;
+    // One attempt per real playback edge. No idle polling, heartbeats, or release requests.
+    nextWarm = SystemClock.elapsedRealtime() + WARM_REST_MS;
+    dialOnce(true);
+  }
+
+  private void remember(int flags) {
+    if (remoteFlags == flags) return;
+    remoteFlags = flags;
+    onState.accept(flags);
+  }
+
+  private void expireTicket() {
+    awaiting = null;
+    onUnknown.run();
+    changed();
+  }
+
   private long serial = 1;
   private Pending pending;
   private Ticket awaiting, issuing;
@@ -73,8 +138,17 @@ final class Peer implements Handoff.Link {
     final long rank;
     long seen = SystemClock.elapsedRealtime();
     int writes;
-    long lastRequest;
-    boolean dead;
+    long lastRequest, lastState;
+    int sentFlags = -1, receivedFlags = -1;
+
+    void publish(int flags) {
+      if (flags != sentFlags && !dead) {
+        sentFlags = flags;
+        send(STATE, serial++, flags);
+      }
+    }
+
+    volatile boolean dead, disconnected;
 
     Channel(BluetoothSocket s, boolean dialed) throws IOException {
       socket = s;
@@ -163,6 +237,7 @@ final class Peer implements Handoff.Link {
       main.postDelayed(idle, left);
       return;
     }
+    if (warm(local.getAsInt(), remoteFlags)) return;
     if (pending != null
         || issuing != null
         || awaiting != null
@@ -176,6 +251,7 @@ final class Peer implements Handoff.Link {
       io.execute(() -> drop(c.socket));
     }
     links.clear();
+    remember(-1);
     status("双机待机 · 播放或自检时连接");
   }
 
@@ -209,7 +285,7 @@ final class Peer implements Handoff.Link {
     while (!closed) {
       BluetoothServerSocket server = null;
       try {
-        server = own(adapter.listenUsingRfcommWithServiceRecord("PodsLink 5", SERVICE));
+        server = own(adapter.listenUsingRfcommWithServiceRecord("PodsLink 6", SERVICE));
         while (!closed) {
           BluetoothSocket s = own(server.accept());
           if (!trusted(s.getRemoteDevice()) || owned.size() > 5) {
@@ -265,6 +341,11 @@ final class Peer implements Handoff.Link {
       return;
     }
     pending.tries++;
+    dialOnce(false);
+  }
+
+  private void dialOnce(boolean warm) {
+    warmDial = warm;
     dialing = true;
     main.removeCallbacks(dial);
     io.execute(
@@ -301,6 +382,7 @@ final class Peer implements Handoff.Link {
       }
     } catch (Exception ignored) {
     } finally {
+      if (ch != null) ch.disconnected = true;
       drop(s);
       Channel ended = ch;
       if (ended != null) main.post(() -> lost(ended));
@@ -311,6 +393,10 @@ final class Peer implements Handoff.Link {
   private void dialFailed() {
     dialing = false;
     if (closed || !links.isEmpty()) return;
+    if (warmDial && pending == null) {
+      status("双机待机 · 播放或自检时连接");
+      return;
+    }
     status("未连到对端 · 确认两机均已更新并开启监听");
     retry();
   }
@@ -337,6 +423,8 @@ final class Peer implements Handoff.Link {
     links.add(c);
     links.sort((a, b) -> Long.compare(b.rank, a.rank));
     status("对端就绪 · 蓝牙双向连接");
+    if (links.get(0) == c) remember(-1);
+    c.publish(local.getAsInt());
     pump();
     main.postDelayed(this::prune, 1800);
   }
@@ -362,8 +450,9 @@ final class Peer implements Handoff.Link {
     if (closed || c.dead) return;
     c.dead = true;
     links.remove(c);
+    remember(links.isEmpty() ? -1 : links.get(0).receivedFlags);
     if (awaiting != null && awaiting.session == c) {
-      awaiting = null;
+      expireTicket();
       status("回执链路断开 · 未确认接入，不主动抢回");
     }
     if (issuing != null && issuing.session == c) issuing = null;
@@ -391,7 +480,7 @@ final class Peer implements Handoff.Link {
         CHECK,
         code -> {
           inspecting = false;
-          result.accept(code == READY && (remoteFlags & (4 | 8)) != 0 ? OCCUPIED : code);
+          result.accept(code == READY ? inspection(remoteFlags) : code);
         });
   }
 
@@ -415,8 +504,12 @@ final class Peer implements Handoff.Link {
     request(mac, TAKE, cb);
   }
 
-  public void requestIdle(String mac, Consumer<Integer> cb) {
-    request(mac, IDLE, cb);
+  public void requestIdleWhile(String mac, BooleanSupplier valid, Consumer<Integer> cb) {
+    if (!online() || inspection(remoteFlags) != IDLE_OWNER) {
+      cb.accept(OCCUPIED);
+      return;
+    }
+    request(mac, IDLE, valid, cb);
   }
 
   public void offer(String mac, Consumer<Integer> cb) {
@@ -447,20 +540,29 @@ final class Peer implements Handoff.Link {
         () -> {
           if (!closed && pending == p && !p.sent) complete(p.contacted ? UNAVAILABLE : NO_CONTACT);
         },
-        op == TAKE || inspecting ? 4500 : 8500);
+        op == TAKE ? 7200 : inspecting ? 4500 : 8500);
     pump();
   }
 
   private void pump() {
     Pending p = pending;
     if (closed || p == null || p.sent || p.checking) return;
+    if (!p.valid.getAsBoolean()) {
+      complete(BUSY);
+      return;
+    }
     if (links.isEmpty()) {
       connect();
       return;
     }
     Channel c = p.session = links.get(0);
     p.contacted = true;
-    if (p.type == CHECK || SystemClock.elapsedRealtime() - c.seen >= 60000) {
+    // A cold or long-idle connection needs a fresh identity and route check.
+    // A state push is never treated as an answer to a pending request.
+    if (p.type == CHECK
+        || c.receivedFlags < 0
+        || (p.type == TAKE && (c.receivedFlags & (CALL | BUSY_FLAG)) != 0)
+        || SystemClock.elapsedRealtime() - c.seen >= 60000) {
       p.checking = true;
       c.send(CHECK, p.id, 0);
       main.postDelayed(
@@ -477,6 +579,10 @@ final class Peer implements Handoff.Link {
   private void transmit(Pending p) {
     if (!p.valid.getAsBoolean()) {
       complete(BUSY);
+      return;
+    }
+    if (p.type == IDLE && inspection(p.session.receivedFlags) != IDLE_OWNER) {
+      complete(OCCUPIED);
       return;
     }
     p.sent = true;
@@ -496,6 +602,7 @@ final class Peer implements Handoff.Link {
     pending = null;
     main.removeCallbacks(dial);
     p.result.accept(code);
+    changed();
     if (!closed && links.size() > 1) main.postDelayed(this::prune, 1800);
   }
 
@@ -504,39 +611,52 @@ final class Peer implements Handoff.Link {
     touch();
     c.seen = SystemClock.elapsedRealtime();
     boolean same = pod.equals(m.address());
+    if (m.type() == STATE) {
+      if (!same) {
+        c.receivedFlags = -1;
+        if (!links.isEmpty() && links.get(0) == c) {
+          remember(-1);
+          status("两机选择的耳机不同");
+        }
+        return;
+      }
+      if (m.id() <= c.lastState) return;
+      c.lastState = m.id();
+      c.receivedFlags = m.value();
+      if (!links.isEmpty() && links.get(0) == c) remember(m.value());
+      return;
+    }
     if (m.type() == CHECK) {
-      c.send(
-          STATUS,
-          m.id(),
-          same
-              ? local.getAsInt()
-                  | (pending != null && (pending.type != CHECK || inspecting)
-                          || awaiting != null
-                          || issuing != null
-                          || responding > 0
-                      ? 8
-                      : 0)
-              : 0);
+      // Read-only inspections on both phones can coexist. A transient BUSY
+      // returned by STATUS must be cleared even when the physical route is unchanged.
+      boolean transaction =
+          pending != null && pending.type != CHECK
+              || awaiting != null
+              || issuing != null
+              || responding > 0;
+      int snapshot = same ? local.getAsInt() | (transaction ? BUSY_FLAG : 0) : 0;
+      if (same) c.sentFlags = snapshot;
+      c.send(STATUS, m.id(), snapshot);
       return;
     }
     if (m.type() == STATUS || m.type() == REPLY) {
       Pending p = pending;
       if (p == null || p.id != m.id() || p.session != c) return;
       if (!same) {
+        c.receivedFlags = -1;
+        remember(-1);
+        status("两机选择的耳机不同");
         complete(WRONG_DEVICE);
         return;
       }
       if (m.type() == STATUS && p.checking) {
         p.checking = false;
-        remoteFlags = m.value();
-        status(
-            "对端在线 · 同一副耳机 · "
-                + ((m.value() & 1) != 0 ? "已授权管理" : "缺少耳机授权")
-                + " · "
-                + ((m.value() & 2) != 0 ? "有媒体权限" : "无媒体权限")
-                + " · "
-                + ((m.value() & 4) != 0 ? "耳机在对端" : "对端未连接耳机"));
+        c.receivedFlags = m.value();
+        remember(m.value());
+        // The label describes identity only. The UI reads live flags for route and permissions.
+        status("对端在线 · 同一副耳机");
         if (p.type == CHECK) complete(READY);
+        else if (p.type == TAKE && (m.value() & (CALL | BUSY_FLAG)) != 0) complete(DEFERRED);
         else transmit(p);
       } else if (m.type() == REPLY && p.sent) {
         if (m.value() == YIELDED) issuing = new Ticket(c, m.id());
@@ -548,6 +668,7 @@ final class Peer implements Handoff.Link {
       if (same && awaiting != null && awaiting.session == c && awaiting.id == m.id()) {
         awaiting = null;
         settled.accept(m.value() == 1);
+        changed();
         main.postDelayed(this::prune, 1800);
       }
       return;
@@ -561,7 +682,7 @@ final class Peer implements Handoff.Link {
       return;
     }
     c.lastRequest = m.id();
-    if (awaiting != null) {
+    if (awaiting != null || issuing != null || responding > 0) {
       c.send(REPLY, m.id(), BUSY);
       return;
     }
@@ -570,13 +691,17 @@ final class Peer implements Handoff.Link {
     Consumer<Integer> respond =
         code -> {
           try {
-            if (closed || c.dead) return;
+            if (closed) return;
+            if (c.dead) {
+              if (code == YIELDED) onUnknown.run();
+              return;
+            }
             if (code == YIELDED) {
               Ticket ticket = awaiting = new Ticket(c, m.id());
               main.postDelayed(
                   () -> {
                     if (!closed && awaiting == ticket) {
-                      awaiting = null;
+                      expireTicket();
                       status("未收到接入确认 · 等待下次播放");
                       prune();
                     }
@@ -586,16 +711,19 @@ final class Peer implements Handoff.Link {
             c.send(REPLY, m.id(), code);
           } finally {
             responding--;
+            changed();
             release.run();
           }
         };
     if (m.type() == OFFER) respond.accept(offer.receive(pod) ? READY : BUSY);
-    else receiver.release(pod, m.type() == IDLE, respond);
+    else
+      receiver.release(pod, m.type() == IDLE, () -> !closed && !c.dead && !c.disconnected, respond);
   }
 
   public void finish(boolean ok) {
     Ticket t = issuing;
     issuing = null;
+    changed();
     if (!closed && t != null) t.session.send(RECEIPT, t.id, ok ? 1 : 0);
     if (!closed && links.size() > 1) main.postDelayed(this::prune, 1800);
   }
@@ -604,6 +732,8 @@ final class Peer implements Handoff.Link {
     closed = true;
     main.removeCallbacks(idle);
     main.removeCallbacks(dial);
+    main.removeCallbacks(sendState);
+    main.removeCallbacks(prepare);
     for (Closeable c : owned) drop(c);
     clock.shutdownNow();
     writer.shutdownNow();

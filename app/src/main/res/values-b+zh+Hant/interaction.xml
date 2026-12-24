@@ -1,0 +1,28 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="pin_wait">請在桌面確認加入，正在等候回覆…</string>
+  <string name="pin_done">已加入主畫面</string>
+  <string name="pin_pending">等待確認…</string>
+  <string name="pin_missing">尚未確認加入。請先查看主畫面，若沒有，長按空白處，在小工具中搜尋「隨聽」。</string>
+  <string name="pin_manual">主畫面未接受請求。請檢查版面鎖定和空間，或長按主畫面空白處，從小工具加入「隨聽」。</string>
+  <string name="pin_home">返回主畫面查看</string>
+  <string name="protect_playback">優先保留對方播放</string>
+  <string name="protect_hint">本機播放時只接手閒置耳機。若對方播放中，最多等 20 秒，暫停後再查一次。手動切換不受影響。</string>
+  <string name="unverified">附近估值，未驗證歸屬</string>
+  <string name="scan_path">已要求讀取。廣播補讀可在裝置設定中開啟。</string>
+  <string name="read_missing">未收到新電量，已保留上次讀數</string>
+  <string name="read_pending">正在讀取耳機資料…</string>
+  <string name="read_done">電量讀數已更新</string>
+  <string name="look_applied">已套用外觀</string>
+  <string name="contacting">正在確認連線狀態…</string>
+  <string name="operation_blocked">系統未接受操作，請檢查藍牙和權限</string>
+  <string name="mode_requested">等待耳機回報</string>
+  <string name="option_on">已開啟</string>
+  <string name="option_off">已關閉</string>
+  <string name="night_auto">深色模式跟隨系統</string>
+  <string name="scan_enable">開啟系統定位設定</string>
+  <string name="service_retry">藍牙連線暫不可用</string>
+  <string name="read_empty">尚未收到電量，請靠近耳機後再試</string>
+  <string name="probe_pending">正在檢測耳機控制通道…</string>
+  <string name="keys_pending">已要求讀取本機耳機密鑰，等待回應…</string>
+</resources>

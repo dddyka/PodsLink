@@ -1,2 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#153A36"/><corners android:radius="20dp"/></shape>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+  <solid android:color="#FFE8F4FF"/>
+  <corners android:radius="21dp"/>
+</shape>

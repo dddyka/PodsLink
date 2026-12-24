@@ -1,0 +1,28 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="pin_wait">홈 화면에서 추가를 확인하세요. 응답 대기 중…</string>
+  <string name="pin_done">홈 화면에 위젯을 추가했습니다</string>
+  <string name="pin_pending">확인 중…</string>
+  <string name="pin_missing">추가 확인이 없습니다. 홈 화면을 확인하고 위젯이 없으면 빈 공간을 길게 눌러 위젯에서 PodsLink를 찾으세요.</string>
+  <string name="pin_manual">추가 요청을 처리할 수 없습니다. 레이아웃 잠금과 공간을 확인하거나 홈 화면을 길게 눌러 위젯에서 PodsLink를 추가하세요.</string>
+  <string name="pin_home">홈 화면 확인</string>
+  <string name="protect_playback">상대 기기 재생 우선</string>
+  <string name="protect_hint">상대 기기 재생이 멈출 때까지 최대 20초 기다린 뒤 한 번 확인합니다. 수동 전환은 가능합니다.</string>
+  <string name="unverified">확인되지 않은 주변 기기 추정치</string>
+  <string name="scan_path">읽기를 요청했습니다. 기기 설정에서 스캔 권한을 확인하세요.</string>
+  <string name="read_missing">새 정보가 없어 이전 값을 유지합니다</string>
+  <string name="read_pending">이어폰 정보 읽는 중…</string>
+  <string name="read_done">배터리 정보 업데이트됨</string>
+  <string name="look_applied">스타일 적용됨</string>
+  <string name="contacting">연결 확인 중…</string>
+  <string name="operation_blocked">요청이 거부되었습니다. 블루투스 및 권한을 확인하세요</string>
+  <string name="mode_requested">이어폰 응답 대기 중</string>
+  <string name="option_on">켜짐</string>
+  <string name="option_off">꺼짐</string>
+  <string name="night_auto">시스템 다크 모드 따르기</string>
+  <string name="scan_enable">위치 설정 열기</string>
+  <string name="service_retry">블루투스 연결을 사용할 수 없습니다</string>
+  <string name="read_empty">배터리 정보가 없습니다. 이어폰 가까이에서 다시 시도하세요.</string>
+  <string name="probe_pending">이어폰 제어 연결 확인 중…</string>
+  <string name="keys_pending">이어폰 키 응답 대기 중…</string>
+</resources>

@@ -1,0 +1,7 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="44dp" android:height="44dp" android:viewportWidth="68" android:viewportHeight="68">
+  <path android:fillColor="#77FFFFFF" android:strokeColor="#552851B6" android:strokeWidth="4" android:pathData="M34,4a30,30 0,1 0,0 60a30,30 0,1 0,0 -60"/>
+  <group android:scaleX="-1" android:pivotX="34">
+    <path android:fillColor="#FFFFFF" android:strokeColor="#244471" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M36,18C18,14 11,40 32,40V51C32,58 43,58 43,51V30Q43,21 36,18ZM24,23L27,36M34,24L37,26"/>
+  </group>
+</vector>

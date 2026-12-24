@@ -1,11 +1,52 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <resources>
-  <string name="app_name">"隨聽 Pods 17"</string>
-  <string name="brand">"隨聽 Pods"</string>
+  <string name="app_name">"隨聽雙機"</string>
+  <string name="brand">"隨聽雙機"</string>
   <string name="back">"返回"</string>
   <string name="buds">"耳機"</string>
   <string name="dual">"雙機"</string>
   <string name="settings">"設定"</string>
+  <string name="switch_rules">"切換偏好"</string>
+  <string name="idle_open">"允許雙機閒置交接"</string>
+  <string name="idle_tip">"兩台手機都允許交接，且本機開啟上方選項時，打開隨聽會複查對方是否閒置。對方播放或通話中會保留原連線。"</string>
+  <string name="status_battery">"狀態列電量"</string>
+  <string name="icons_hidden">"系統隱藏了靜音通知圖示。可在系統通知設定中允許顯示。"</string>
+  <string name="status_hint">"顯示電量較低的一隻。下拉通知可查看左右耳和充電盒。"</string>
+  <string name="status_blocked">"允許隨聽傳送通知"</string>
+  <string name="channel_settings">"管理監聽通知"</string>
+  <string name="this_phone">"本機"</string>
+  <string name="live_idle">"媒體已連接 · 目前未播放"</string>
+  <string name="live_music">"正在透過耳機播放"</string>
+  <string name="live_call">"通話中 · 暫停切換"</string>
+  <string name="live_remote_idle">"對方已連接耳機，目前未播放"</string>
+  <string name="standby">"雙機待機 · 播放時聯絡對方"</string>
+  <string name="last_event">"最近紀錄"</string>
+  <string name="check_more">"詳細檢查"</string>
+  <string name="radio_detail">"藍牙連線詳情"</string>
+  <string name="classic">"傳統藍牙"</string>
+  <string name="audio_link">"媒體連線"</string>
+  <string name="call_link">"通話連線"</string>
+  <string name="audio_stream">"媒體傳輸"</string>
+  <string name="control_link">"手機間通道"</string>
+  <string name="radio_idle">"閒置"</string>
+  <string name="radio_play">"傳輸中"</string>
+  <string name="radio_none">"未連接"</string>
+  <string name="radio_join">"正在連接"</string>
+  <string name="radio_leave">"正在中斷"</string>
+  <string name="radio_unknown">"暫時無法使用"</string>
+  <string name="radio_park">"待機"</string>
+  <string name="idle_explained">"暫停播放時，耳機可以保持連線。媒體傳輸顯示閒置屬於正常狀態。"</string>
+  <string name="fallback_media">"可透過系統音訊偵測播放。需要控制播放器時，請開啟媒體控制。"</string>
+  <string name="status_lower">"狀態列取左右耳較低值。只有單耳或系統整體讀數時顯示可用值，充電盒不參與計算。"</string>
+  <string name="choose_devices">"雙機配對"</string>
+  <string name="auto_short">"自動切換"</string>
+  <string name="short_monitor">"監聽中"</string>
+  <string name="setting_options">"裝置與功能"</string>
+  <string name="check_power">"電量與模式檢測"</string>
+  <string name="notice_needed">"狀態列數字需要通知權限"</string>
+  <string name="need_paired">"先選擇另一台手機"</string>
+  <string name="link_check">"兩端均回報已連接，請重新自檢"</string>
+  <string name="scan_optional">"已收到耳機電量，廣播用於補讀缺失項。"</string>
   <string name="details">"詳情"</string>
   <string name="left">"左耳"</string>
   <string name="right">"右耳"</string>
@@ -20,6 +61,13 @@
   <string name="listening">"聽音模式"</string>
   <string name="other_phone">"另一台手機"</string>
   <string name="transfer_auto">"另一台開始播放時交出耳機"</string>
+  <string name="radio_status">"本機藍牙狀態"</string>
+  <string name="quick_link">"播放時保持雙機藍牙連線"</string>
+  <string name="remote_call">"對方正在通話"</string>
+  <string name="remote_playing">"對方已連接耳機，正在播放"</string>
+  <string name="remote_connected">"對方已連接耳機"</string>
+  <string name="remote_busy">"對方正在切換或暫時無法使用"</string>
+  <string name="remote_free">"對方未連接耳機"</string>
   <string name="switching">"切換狀態"</string>
   <string name="check">"檢查雙機連線與授權"</string>
   <string name="device_access">"裝置與背景監聽"</string>
@@ -54,12 +102,12 @@
   <string name="get_keys">"從耳機讀取金鑰"</string>
   <string name="enter_keys">"手動輸入 IRK / ENC"</string>
   <string name="widget_size">"添加到桌面"</string>
-  <string name="widget_guide">"點選尺寸，向系統請求添加。數字表示列數 × 行數。1×3 是竪排，3×1 是橫排。"</string>
+  <string name="widget_guide">"先選尺寸預覽，再點選「加入主畫面」。數字為欄數 × 列數，1×3 為直向，3×1 為橫向。"</string>
   <string name="widget_color">"小工具顏色"</string>
   <string name="widget_hint">"長按桌面小工具可調整大小。小尺寸用圓點標記上次讀數，ϟ 表示充電。點按可查看詳情。"</string>
   <string name="widget_manual">"請長按桌面空白處，在小工具列表中選擇隨聽。"</string>
   <string name="widget_desc">"左耳、右耳和充電盒的電量及充電狀態"</string>
-  <string name="about_text">"0.5.4 測試版 · Android 17\n由 AI 輔助開發。獨立項目，包含第三方元件。"</string>
+  <string name="about_text">"0.7.1 測試版 · Android 17\n由 AI 輔助開發。獨立項目，包含第三方元件。"</string>
   <string name="license">"開源許可與源碼"</string>
   <string name="license_text">"本程序可按 GPL 第 3 版使用、修改和再分發，在法律允許範圍內不提供擔保。第三方元件保留原許可。對應源碼隨安裝包提供。"</string>
   <string name="third_party">"第三方元件與許可"</string>
@@ -77,7 +125,7 @@
   <string name="need_access">"請授權系統管理這副耳機以便自動連線。"</string>
   <string name="need_monitor">"請開啟背景監聽"</string>
   <string name="bg_ready">"背景監聽已開啟"</string>
-  <string name="dual_hint">"兩台手機需先通過藍牙配對，在兩邊選擇同一副耳機和對方手機，並開啟背景監聽。"</string>
+  <string name="dual_hint">"兩部手機先透過藍牙配對，互選對方和同一副耳機，開啟監聽。保持連線只在狀態變化時通訊，可能略增耗電。對方離線時自動切換會暫停，可手動切至本機。"</string>
   <string name="change_phone">"更換對端手機"</string>
   <string name="choose_phone">"選擇另一台手機"</string>
   <string name="dual_off">"雙機切換已關閉"</string>
@@ -98,13 +146,11 @@
   <string name="media_manage">"管理媒體控制權限"</string>
   <string name="media_allow">"開啟媒體控制權限"</string>
   <string name="has_access">"已授權本機管理耳機"</string>
-  <string name="detail_name">"隨聽 · 系統耳機詳情"</string>
-  <string name="media_service">"隨聽 Pods · 控制媒體播放"</string>
+  <string name="detail_name">"隨聽雙機 · 系統耳機詳情"</string>
+  <string name="media_service">"隨聽雙機 · 控制媒體播放"</string>
   <string name="detail_description">"僅在你點按後，在已選耳機的系統藍牙詳情頁讀取電量或選擇聽音模式。每次最多 25 秒，只儲存讀數與操作結果。"</string>
   <string name="channel">"耳機監聽"</string>
-  <string name="help">"切換需要操作"</string>
   <string name="stop_short">"停止監聽"</string>
-  <string name="help_title">"AirPods Pro 3 · 切換"</string>
   <string name="license_error">"未能讀取許可檔案，請查看源碼中的 LICENSE 和 THIRD_PARTY.md。"</string>
   <string name="close">"關閉"</string>
   <string name="mode_pick">"選擇系統詳情中的模式"</string>
@@ -164,6 +210,17 @@
   <string name="widget_3_3">"隨聽電量 · 3×3"</string>
   <string name="widget_4_4">"隨聽電量 · 4×4"</string>
   <string-array name="status_display">
+    <item>"正在再次確認耳機是否閒置…"</item>
+    <item>"對方狀態變動中，稍後複查"</item>
+    <item>"對方正在通話"</item>
+    <item>"對方正在播放，已保留連線"</item>
+    <item>"耳機仍在對方，這部手機播放時可切換"</item>
+    <item>"對方正在切換或暫時無法使用"</item>
+    <item>"對方上線 · 同一副耳機"</item>
+    <item>"正在檢查耳機是否持續閒置…"</item>
+    <item>"對方離線，已暫停自動接管"</item>
+    <item>"兩部手機都在使用音訊，保留目前連線"</item>
+    <item>"未收到接入確認，等待下次播放"</item>
     <item>"開啟雙機切換後，可在打開 App 時檢查對端是否空閒"</item>
     <item>"對端未接受接管，請確認兩機均更新、已開啟雙機監聽"</item>
     <item>"未聯繫到對端，請確認兩台手機都已開啟監聽並互選"</item>
@@ -190,7 +247,6 @@
     <item>"本次未收到可識別的耳機或充電盒廣播"</item>
     <item>"無法掃描，請檢查附近裝置權限和藍牙"</item>
     <item>"已識別附近唯一的 Pro 3 廣播"</item>
-    <item>"對端未確認空閒，可點「切到本機」"</item>
     <item>"連線超時，請在藍牙設定中點選耳機"</item>
     <item>"播放器未確認暫停，已保留本機連線"</item>
     <item>"未能自動取回耳機，可打開藍牙設定"</item>

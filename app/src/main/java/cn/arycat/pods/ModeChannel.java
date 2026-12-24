@@ -29,6 +29,8 @@ final class ModeChannel implements AutoCloseable {
   volatile boolean usable, closed, failed;
   volatile int waiting;
   private volatile long commandNumber;
+  private volatile long written = -1;
+  private long lastRefresh = -10000;
   volatile boolean exchanged, receivedEvent, handshake, retryable;
 
   private String path = "";
@@ -74,6 +76,13 @@ final class ModeChannel implements AutoCloseable {
       out.write(bytes);
       out.flush();
     }
+  }
+
+  private synchronized boolean acknowledge(int mode) {
+    if (mode != waiting || written != commandNumber) return false;
+    waiting = 0;
+    main.removeCallbacks(noEcho);
+    return true;
   }
 
   void requestKeys() {
@@ -145,7 +154,17 @@ final class ModeChannel implements AutoCloseable {
               byte[] buf = new byte[4096];
               InputStream in = attempt.getInputStream();
               Packets stream = new Packets();
-              for (int n; !closed && (n = in.read(buf)) > 0; ) {
+              int buffered = 0;
+              boolean opening = true;
+              for (int n; !closed && (n = in.read(buf, buffered, buf.length - buffered)) > 0; ) {
+                n += buffered;
+                buffered = 0;
+                if (opening && buf[0] == 1 && n < 18) {
+                  // The initial reply may span reads. Never treat a partial header as success.
+                  buffered = n;
+                  continue;
+                }
+                opening = false;
                 if (n >= 18
                     && buf[0] == 1
                     && buf[1] == 0
@@ -165,6 +184,9 @@ final class ModeChannel implements AutoCloseable {
                         460,
                         TimeUnit.MILLISECONDS);
                   }
+                  if (n == 18) continue;
+                  n -= 18;
+                  System.arraycopy(buf, 18, buf, 0, n);
                 }
                 stream.feed(
                     buf,
@@ -174,10 +196,7 @@ final class ModeChannel implements AutoCloseable {
                       ready();
                       int mode = ListenMode.echo(frame, frame.length);
                       if (mode != 0) {
-                        if (mode == waiting) {
-                          waiting = 0;
-                          main.removeCallbacks(noEcho);
-                        }
+                        acknowledge(mode);
                         report(
                             true, waiting == 0 ? "耳机已回读 · " + ListenMode.name(mode) : "正在确认新模式…");
                       }
@@ -213,7 +232,11 @@ final class ModeChannel implements AutoCloseable {
   }
 
   void refreshBattery() {
-    if (!closed && !failed && usable) after(socket, 0, ListenMode.SUBSCRIBE);
+    long t = SystemClock.elapsedRealtime();
+    if (!closed && !failed && usable && t - lastRefresh >= 1500) {
+      lastRefresh = t;
+      after(socket, 0, ListenMode.SUBSCRIBE);
+    }
   }
 
   private synchronized void ready() {
@@ -224,25 +247,36 @@ final class ModeChannel implements AutoCloseable {
     }
   }
 
-  void set(int mode) {
-    if (!usable || failed || closed) return;
+  synchronized void set(int mode) {
+    if (!usable || failed || closed || waiting == mode) return;
     byte[] packet = ListenMode.command(mode);
     long id = ++commandNumber;
     waiting = mode;
     report(true, "等待耳机确认…");
     main.removeCallbacks(noEcho);
     main.postDelayed(noEcho, 4000);
-    writer.execute(
+    writer.schedule(
         () -> {
+          if (closed || failed || id != commandNumber || waiting != mode) return;
           try {
-            if (id == commandNumber && waiting == mode) {
-              write(packet);
-              after(socket, 650, ListenMode.SUBSCRIBE);
-            }
+            written = id;
+            write(packet);
+            writer.schedule(
+                () -> {
+                  if (!closed && !failed && id == commandNumber && waiting == mode)
+                    try {
+                      write(ListenMode.SUBSCRIBE);
+                    } catch (IOException ignored) {
+                    }
+                },
+                650,
+                TimeUnit.MILLISECONDS);
           } catch (Exception ex) {
             fail("发送失败，请重新检测听音模式");
           }
-        });
+        },
+        135,
+        TimeUnit.MILLISECONDS);
   }
 
   private void report(boolean available, String text) {

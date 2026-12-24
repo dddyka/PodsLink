@@ -1,0 +1,28 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="pin_wait">请在桌面确认添加，正在等待回执…</string>
+  <string name="pin_done">桌面已添加小组件</string>
+  <string name="pin_pending">等待确认…</string>
+  <string name="pin_missing">尚未确认添加。请先查看桌面，若没有，长按空白处，在小组件中搜索「随听」。</string>
+  <string name="pin_manual">桌面未接受请求。检查桌面布局锁定和可用空间，或长按桌面空白处，从小组件中添加「随听」。</string>
+  <string name="pin_home">返回桌面查看</string>
+  <string name="protect_playback">优先保留对端播放</string>
+  <string name="protect_hint">本机播放时只接管空闲耳机。对端在播放时，最多等 20 秒，期间暂停才复查一次。手动切换不受此选项影响。</string>
+  <string name="unverified">附近估值，未验证归属</string>
+  <string name="scan_path">已请求读取。广播补读可在「设备与后台监听」中开启。</string>
+  <string name="read_missing">未收到新电量，已保留上次读数</string>
+  <string name="read_pending">正在读取耳机数据…</string>
+  <string name="read_done">电量读数已更新</string>
+  <string name="look_applied">外观已应用</string>
+  <string name="contacting">正在确认连接状态…</string>
+  <string name="operation_blocked">系统未接受操作，请检查蓝牙和权限</string>
+  <string name="mode_requested">等待耳机回读</string>
+  <string name="option_on">已开启</string>
+  <string name="option_off">已关闭</string>
+  <string name="night_auto">深色模式跟随系统</string>
+  <string name="scan_enable">打开系统定位设置</string>
+  <string name="service_retry">蓝牙连接暂不可用</string>
+  <string name="read_empty">暂未收到电量，请靠近耳机后再试</string>
+  <string name="probe_pending">正在检测耳机控制通道…</string>
+  <string name="keys_pending">已请求读取本机耳机密钥，等待应答…</string>
+</resources>

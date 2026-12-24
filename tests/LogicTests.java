@@ -29,7 +29,19 @@ public final class LogicTests {
         mediaPaused;
     boolean async, confirmed, ignorePause, dual = true, background;
     int inspections;
-    boolean changing;
+    boolean changing, hfpUp, classicUp, online;
+
+    public boolean handsFreeReleased() {
+      return !hfpUp;
+    }
+
+    public boolean classicLinkUp() {
+      return classicUp;
+    }
+
+    public boolean online() {
+      return online;
+    }
 
     public void inspect(Consumer<Integer> result) {
       inspections++;
@@ -101,8 +113,14 @@ public final class LogicTests {
       else done.accept(reply);
     }
 
-    public void requestIdle(String mac, Consumer<Integer> done) {
-      request(mac, done);
+    int idleRequests;
+    int idleReply = YIELDED;
+
+    public void requestIdleWhile(String mac, BooleanSupplier valid, Consumer<Integer> done) {
+      idleRequests++;
+      if (!valid.getAsBoolean()) done.accept(BUSY);
+      else if (async) pending = done;
+      else done.accept(idleReply);
     }
 
     public void finish(boolean ok) {
@@ -293,7 +311,11 @@ public final class LogicTests {
     r = new Rig();
     r.reply = Handoff.Link.UNAVAILABLE;
     r.h.manual();
-    check("manual attempt can recover when peer unavailable", r.changes == 1);
+    check("manual action cannot second-guess a lost reply", r.changes == 0);
+    r = new Rig();
+    r.reply = Handoff.Link.NO_CONTACT;
+    r.h.manual();
+    check("manual tap can recover if the peer was never reached", r.changes == 1);
     r = new Rig();
     r.connected = true;
     r.ignorePause = true;
@@ -305,7 +327,9 @@ public final class LogicTests {
     r = new Rig();
     r.reply = Handoff.Link.OCCUPIED;
     r.h.opened();
-    check("opening the app honours peer playback", r.asks == 1 && r.changes == 0 && !r.h.busy);
+    check(
+        "opening uses only a read-only inspection",
+        r.inspections == 1 && r.asks == 0 && r.changes == 0 && !r.h.busy);
     r = new Rig();
     r.connected = true;
     r.h.release(r.address, true, v -> reply[0] = v);
@@ -315,11 +339,12 @@ public final class LogicTests {
     r = new Rig();
     r.async = true;
     r.h.opened();
+    var staleOpen = r.pending;
     r.take();
-    r.pending.accept(Handoff.Link.OCCUPIED);
+    staleOpen.accept(Handoff.Link.READY);
     check(
         "actual new playback while checking idle gets a separate handoff",
-        r.asks == 2 && r.changes == 0);
+        r.asks == 1 && r.inspections == 1 && r.changes == 0);
     r.pending.accept(Handoff.Link.YIELDED);
     r.connected = true;
     r.h.routeEvent();
@@ -333,7 +358,9 @@ public final class LogicTests {
     r.h.routeEvent();
     r.connected = false;
     r.h.opened();
-    check("opening again during cooldown cannot reclaim the route", r.asks == 1 && r.changes == 1);
+    check(
+        "opening again during cooldown cannot reclaim the route",
+        r.inspections == 1 && r.asks == 0 && r.changes == 1);
     r = new Rig();
     r.h.peer = null;
     r.h.opened();
@@ -764,10 +791,9 @@ public final class LogicTests {
     r.background = true;
     r.reply = Handoff.Link.NO_CONTACT;
     r.take();
-    check(
-        "active playback without a peer can use one local request", r.changes == 1 && r.asks == 1);
+    check("dual auto playback requires a peer answer", r.changes == 0 && r.asks == 1 && !r.manual);
     r.advance(30000);
-    check("no repeated fallback after timeout", r.changes == 1 && !r.h.busy && r.queue.isEmpty());
+    check("no repeated fallback after timeout", r.changes == 0 && !r.h.busy && r.queue.isEmpty());
     for (int refusal :
         new int[] {
           Handoff.Link.UNAVAILABLE,
@@ -839,6 +865,197 @@ public final class LogicTests {
     r.h.heardHeadset(true, () -> false);
     check(
         "old phone never reclaims while awaiting a receipt", r.changes == 1 && r.inspections == 0);
+
+    r = new Rig();
+    r.connected = true;
+    r.ignorePause = true;
+    boolean[] live = {true};
+    reply[0] = 0;
+    r.h.release(r.address, false, () -> live[0], v -> reply[0] = v);
+    live[0] = false;
+    r.ignorePause = false;
+    r.h.pauseEvent();
+    check(
+        "peer lost during pause keeps both the route and original media",
+        !r.mediaPaused && r.changes == 0 && reply[0] == Handoff.Link.BUSY);
+    r = new Rig();
+    r.connected = true;
+    r.h.release(r.address, false, () -> false, v -> reply[0] = v);
+    check(
+        "queued request from a dead peer cannot release audio",
+        !r.mediaPaused && r.changes == 0 && reply[0] == Handoff.Link.BUSY);
+    // Regression cases for the API 37 handoff.
+    r = new Rig();
+    r.connected = r.hfpUp = r.classicUp = true;
+    r.playing = false;
+    reply[0] = 0;
+    r.h.release(r.address, v -> reply[0] = v);
+    r.connected = false;
+    r.h.routeEvent();
+    r.advance(900);
+    check("A2DP down alone cannot release a live hands-free route", reply[0] == 0);
+    r.hfpUp = false;
+    r.h.routeEvent();
+    r.advance(60);
+    check("profile release waits briefly for the classic transport", reply[0] == 0);
+    r.classicUp = false;
+    r.h.routeEvent();
+    check(
+        "ACL down dispatches a single immediate grant",
+        reply[0] == Handoff.Link.YIELDED && r.changes == 1);
+    r.playing = true;
+    r.advance(2000);
+    r.take();
+    check("old owner cannot reclaim while receipt is outstanding", r.asks == 0);
+    r.h.uncertain();
+    r.advance(90_000);
+    check(
+        "lost receipt retires the ticket without taking ownership", !r.h.yielded && r.changes == 1);
+    r.take();
+    check("new playback can recover after a lost receipt", r.asks == 1);
+    r = new Rig();
+    r.connected = r.classicUp = true;
+    r.playing = false;
+    reply[0] = 0;
+    r.h.release(r.address, v -> reply[0] = v);
+    r.connected = false;
+    r.h.routeEvent();
+    r.advance(449);
+    check("an unrelated ACL gets a bounded grace period", reply[0] == 0);
+    r.advance(1);
+    check("residual ACL does not stall both phones", reply[0] == Handoff.Link.YIELDED);
+    r = new Rig();
+    r.connected = r.hfpUp = true;
+    r.playing = false;
+    reply[0] = 0;
+    r.h.release(r.address, v -> reply[0] = v);
+    r.connected = false;
+    r.advance(9000);
+    check(
+        "a stuck HFP connection never becomes a successful grant",
+        reply[0] == Handoff.Link.MANUAL && !r.h.yielded);
+    r = new Rig();
+    r.connected = true;
+    r.playing = false;
+    r.h.allowIdle = () -> false;
+    r.h.release(r.address, true, v -> reply[0] = v);
+    check(
+        "disabled idle transfer keeps a paused owner",
+        reply[0] == Handoff.Link.OCCUPIED && r.changes == 0);
+    r = new Rig();
+    r.changing = true;
+    r.take();
+    check("no claim while Android is connecting", r.asks == 0);
+    r = new Rig();
+    r.hfpUp = true;
+    r.h.release(r.address, v -> reply[0] = v);
+    check("HFP-only owner does not advertise the headset as free", reply[0] == Handoff.Link.BUSY);
+    r = new Rig();
+    r.connected = true;
+    r.alternate = true;
+    r.h.release(r.address, v -> reply[0] = v);
+    check(
+        "other audio outputs cannot be paused by the remote phone",
+        r.changes == 0 && !r.mediaPaused);
+
+    for (int code :
+        new int[] {Handoff.Link.NO_CONTACT, Handoff.Link.UNAVAILABLE, Handoff.Link.MANUAL}) {
+      r = new Rig();
+      r.online = true;
+      r.background = true;
+      r.reply = code;
+      for (int i = 0; i < 120; i++) {
+        r.take();
+        r.advance(5000);
+      }
+      check(
+          "dual backoff even with a live control channel " + code,
+          r.asks == 4 && r.changes == 0 && r.queue.isEmpty());
+      r.h.remoteState(PeerWire.CONNECTED);
+      r.take();
+      check("a newly confirmed remote owner lifts failed-attempt backoff " + code, r.asks == 5);
+      r.advance(3000);
+      r.h.remoteState(PeerWire.CONNECTED | PeerWire.PLAYING);
+      r.take();
+      check("same owner updates do not reset backoff " + code, r.asks == 5);
+    }
+    r = new Rig();
+    r.reply = Handoff.Link.READY;
+    r.online = true;
+    for (int i = 0; i < 120; i++) {
+      r.take();
+      r.advance(5000);
+    }
+    check(
+        "dual mode with both earbuds in the case cannot loop on video changes",
+        r.changes == 4 && r.asks == 4);
+
+    idleCases();
+    release070();
+    final Rig device = new Rig();
+    int[] starts = {0};
+    PlaybackGate gate = new PlaybackGate(device.h.main, () -> device.playing, () -> starts[0]++);
+    gate.start();
+    device.advance(200);
+    device.playing = false;
+    gate.changed();
+    device.advance(500);
+    check("short media bursts never claim the route", starts[0] == 0);
+    device.playing = true;
+    gate.start();
+    device.advance(150);
+    gate.start();
+    device.advance(250);
+    gate.start();
+    device.advance(1500);
+    check("session and mixer make one request for continuous media", starts[0] == 1);
+    device.playing = false;
+    gate.changed();
+    device.playing = true;
+    gate.start();
+    device.advance(340);
+    check("a later genuine play event is accepted", starts[0] == 2);
+    device.playing = false;
+    gate.changed();
+    device.playing = true;
+    gate.start();
+    gate.close();
+    device.advance(700);
+    check("stopped monitor invalidates a queued media event", starts[0] == 2);
+
+    int warm = PeerWire.KEEP_READY;
+    int activeFlags = PeerWire.CONNECTED | PeerWire.PLAYING;
+    check(
+        "both peers must enable warm standby",
+        !PeerWire.warm(activeFlags, warm) && !PeerWire.warm(warm, activeFlags));
+    check(
+        "unknown peer, silence and calls alone do not keep a link",
+        !PeerWire.warm(warm | activeFlags, -1)
+            && !PeerWire.warm(warm, warm | PeerWire.CONNECTED)
+            && !PeerWire.warm(warm | PeerWire.CALL, warm));
+    check(
+        "warm link works in either direction",
+        PeerWire.warm(warm | activeFlags, warm) && PeerWire.warm(warm, warm | activeFlags));
+    var bytes = new java.io.ByteArrayOutputStream();
+    new PeerWire(java.io.InputStream.nullInputStream(), bytes)
+        .send(new PeerWire.Message(PeerWire.STATE, 1, device.address, PeerWire.FLAGS));
+    var state =
+        new PeerWire(
+                new java.io.ByteArrayInputStream(bytes.toByteArray()),
+                java.io.OutputStream.nullOutputStream())
+            .read();
+    check(
+        "16-byte push state conveys flags but no media data",
+        bytes.size() == 16 && state.value() == PeerWire.FLAGS && state.type() == PeerWire.STATE);
+    for (int flags : new int[] {-1, 128, 255}) {
+      try {
+        new PeerWire.Message(PeerWire.STATE, 1, device.address, flags).validate();
+        throw new AssertionError("unassigned state bit");
+      } catch (java.io.IOException expected) {
+      }
+    }
+    check("unassigned route flags rejected", true);
+
     check(
         "Traditional Chinese detail fields",
         Arrays.equals(DetailText.levels("左耳機電量 0% 右耳機 86% 充電盒 99%"), new int[] {0, 86, 99, -1}));
@@ -858,5 +1075,322 @@ public final class LogicTests {
             && DetailText.mode("적응형 오디오") == 4
             && DetailText.mode("노이즈 캔슬링 강도") == 0);
     System.out.println(count + " checks passed");
+  }
+
+  static void release070() {
+    int owner = PeerWire.CONNECTED | PeerWire.MANAGED;
+    Rig tail = new Rig();
+    tail.hfpUp = true;
+    tail.take();
+    check("no page during HFP tail", tail.asks == 0 && tail.changes == 0);
+    tail.hfpUp = false;
+    tail.h.routeEvent();
+    tail.advance(250);
+    check(
+        "HFP disconnect resumes pending playback exactly once",
+        tail.asks == 1 && tail.changes == 1);
+    Rig r = new Rig();
+    r.h.protectPlayback = () -> true;
+    r.h.remoteState(owner | PeerWire.PLAYING);
+    r.reply = Handoff.Link.LISTENING;
+    r.take();
+    check(
+        "protected play inspects, never pauses a playing owner",
+        r.inspections == 1 && r.asks == 0 && r.changes == 0);
+    r.reply = Handoff.Link.IDLE_OWNER;
+    r.h.remoteState(owner);
+    r.advance(1000);
+    check(
+        "owner stops, recheck once then use IDLE, never TAKE",
+        r.inspections == 2 && r.idleRequests == 1 && r.asks == 0 && r.changes == 1);
+    for (int k = 0; k < 5; k++) {
+      Rig x = new Rig();
+      x.h.protectPlayback = () -> true;
+      x.reply = Handoff.Link.LISTENING;
+      x.h.remoteState(owner | PeerWire.PLAYING);
+      x.take();
+      switch (k) {
+        case 0 -> x.h.playbackStopped();
+        case 1 -> x.advance(21000);
+        case 2 -> x.alternate = true;
+        case 3 -> x.h.close();
+        case 4 -> x.playing = false;
+      }
+      x.reply = Handoff.Link.IDLE_OWNER;
+      x.h.remoteState(owner);
+      x.advance(22000);
+      check(
+          "protected play cancellation " + k, x.changes == 0 && x.idleRequests == 0 && x.asks == 0);
+    }
+    r = new Rig();
+    r.h.protectPlayback = () -> true;
+    r.reply = Handoff.Link.IDLE_OWNER;
+    r.idleReply = Handoff.Link.OCCUPIED;
+    r.take();
+    r.advance(23000);
+    check(
+        "protected automatic rejection never escalates",
+        r.asks == 0 && r.idleRequests == 1 && r.changes == 0);
+    r.h.manual();
+    check("manual claim still explicit with protection enabled", r.asks == 1);
+    r = new Rig();
+    r.h.protectPlayback = () -> true;
+    r.async = true;
+    r.take();
+    r.take();
+    r.h.playbackStopped();
+    r.pending.accept(Handoff.Link.READY);
+    check("cancelled priority check cannot connect", r.inspections == 1 && r.changes == 0);
+    for (int k = 0; k < 5; k++) {
+      Rig x = new Rig();
+      x.online = true;
+      x.h.remoteState(owner | PeerWire.BUSY_FLAG);
+      x.reply = Handoff.Link.DEFERRED;
+      x.take();
+      switch (k) {
+        case 1 -> x.h.playbackStopped();
+        case 2 -> x.online = false;
+        case 3 -> x.h.remoteState(owner | PeerWire.CALL);
+        case 4 -> x.h.close();
+      }
+      x.advance(1349);
+      check("no immediate busy loop " + k, x.inspections == 0);
+      x.advance(10000);
+      check(
+          "one live preflight recheck, never replay sent TAKE " + k,
+          x.inspections == (k == 0 ? 1 : 0) && x.asks == 1 && x.changes == 0);
+    }
+    r = new Rig();
+    r.reply = Handoff.Link.YIELDED;
+    r.take();
+    r.classicUp = true;
+    r.advance(2600);
+    check("classic link in progress suppresses local connect retry", r.changes == 1);
+    r = new Rig();
+    r.reply = Handoff.Link.YIELDED;
+    r.take();
+    r.hfpUp = true;
+    r.advance(2600);
+    check("hands-free in progress suppresses local connect retry", r.changes == 1);
+    r = new Rig();
+    r.connected = true;
+    r.playing = true;
+    r.h.mediaActive = () -> true;
+    int[] result = {-1};
+    r.h.release(r.address, v -> result[0] = v);
+    r.advance(2100);
+    check(
+        "a second active session prevents forced disconnection",
+        r.changes == 0 && result[0] == Handoff.Link.BUSY);
+    r = new Rig();
+    List<Integer> events = new ArrayList<>();
+    WearDebounce wear = new WearDebounce(r.h.main, events::add);
+    wear.accept(2);
+    wear.accept(1);
+    r.advance(110);
+    wear.accept(2);
+    r.advance(500);
+    check("direct wear transient rejected", events.equals(List.of(2)));
+    wear.accept(1);
+    wear.accept(1);
+    r.advance(220);
+    check("one stable direct removal needs no second packet", events.equals(List.of(2, 1)));
+    wear.accept(2);
+    r.advance(349);
+    check("reinsertion does not resume early", events.size() == 2);
+    r.advance(1);
+    check("stable direct insertion produces one event", events.equals(List.of(2, 1, 2)));
+    wear.accept(0);
+    wear.reset();
+    r.advance(300);
+    check("pending removal cancelled on detach", events.size() == 3);
+    wear.accept(-1);
+    wear.accept(3);
+    check("invalid worn counts ignored", events.size() == 3);
+    wear.accept(0);
+    check("new session takes a baseline", events.equals(List.of(2, 1, 2, 0)));
+  }
+
+  static void idleCases() {
+    int owner = PeerWire.MANAGED | PeerWire.CONNECTED;
+    check(
+        "idle with audio fallback and no listener permission",
+        PeerWire.inspection(owner) == Handoff.Link.IDLE_OWNER);
+    check(
+        "idle with listener permission",
+        PeerWire.inspection(owner | PeerWire.MEDIA_ACCESS) == Handoff.Link.IDLE_OWNER);
+    check(
+        "a call outranks playback",
+        PeerWire.inspection(owner | PeerWire.CALL | PeerWire.PLAYING) == Handoff.Link.IN_CALL);
+    check(
+        "playing cannot be classified idle",
+        PeerWire.inspection(owner | PeerWire.PLAYING) == Handoff.Link.LISTENING);
+    check(
+        "unmanaged connected owner never idle",
+        PeerWire.inspection(PeerWire.CONNECTED) == Handoff.Link.OCCUPIED);
+    check("unknown is never free", PeerWire.inspection(-1) == Handoff.Link.UNAVAILABLE);
+    check("HFP transition is busy", PeerWire.inspection(PeerWire.BUSY_FLAG) == Handoff.Link.BUSY);
+    check("unattached known route", PeerWire.inspection(PeerWire.MANAGED) == Handoff.Link.READY);
+    for (int code :
+        new int[] {
+          Handoff.Link.IN_CALL,
+          Handoff.Link.LISTENING,
+          Handoff.Link.UNAVAILABLE,
+          Handoff.Link.OCCUPIED,
+          Handoff.Link.NO_CONTACT,
+          Handoff.Link.WRONG_DEVICE
+        }) {
+      Rig x = new Rig();
+      x.reply = code;
+      x.h.opened();
+      x.advance(12000);
+      check(
+          "non-idle snapshots preserve the other phone " + code,
+          x.asks == 0 && x.idleRequests == 0 && x.changes == 0 && !x.note.contains("未确认空闲"));
+    }
+    Rig r = new Rig();
+    r.reply = Handoff.Link.IDLE_OWNER;
+    r.h.opened();
+    check(
+        "foreground open requests only IDLE", r.idleRequests == 1 && r.asks == 0 && r.changes == 1);
+    r.connected = true;
+    r.h.routeEvent();
+    check("IDLE uses the normal receipt", r.confirmed && !r.h.busy);
+    r = new Rig();
+    r.reply = Handoff.Link.IDLE_OWNER;
+    r.h.allowIdle = () -> false;
+    r.h.opened();
+    check("requester can opt out", r.idleRequests == 0 && r.changes == 0);
+    r = new Rig();
+    r.reply = Handoff.Link.IDLE_OWNER;
+    r.idleReply = Handoff.Link.OCCUPIED;
+    r.h.opened();
+    check(
+        "legacy refusal never downgrades to a forced TAKE",
+        r.asks == 0 && r.changes == 0 && !r.h.busy);
+    r = new Rig();
+    r.reply = Handoff.Link.BUSY;
+    r.h.opened();
+    r.advance(949);
+    check("cold proxy gets one delayed read", r.inspections == 1 && r.asks == 0);
+    r.advance(30000);
+    check(
+        "busy proxy cannot make a poll loop",
+        r.inspections == 2 && r.changes == 0 && r.queue.isEmpty());
+    r = new Rig();
+    r.reply = Handoff.Link.BUSY;
+    r.h.opened();
+    r.reply = Handoff.Link.READY;
+    r.advance(960);
+    check("transient busy followed by confirmed free", r.changes == 1 && r.inspections == 2);
+    r = new Rig();
+    r.reply = Handoff.Link.BUSY;
+    r.h.opened();
+    r.h.inForeground = () -> false;
+    r.advance(2000);
+    check("leaving the screen cancels deferred check", r.inspections == 1 && r.changes == 0);
+    r = new Rig();
+    r.async = true;
+    r.h.opened();
+    r.pending.accept(Handoff.Link.IDLE_OWNER);
+    r.h.inForeground = () -> false;
+    r.pending.accept(Handoff.Link.YIELDED);
+    check(
+        "background requester returns negative receipt after a grant",
+        !r.confirmed && r.changes == 0 && !r.h.busy);
+    for (int i = 0; i < 9; i++) {
+      Rig o = new Rig();
+      o.connected = true;
+      o.playing = false;
+      int[] answer = {0};
+      boolean[] live = {true};
+      o.h.release(o.address, true, () -> live[0], v -> answer[0] = v);
+      o.advance(1199);
+      check(
+          "silence interval blocks early release " + i,
+          answer[0] == 0 && o.changes == 0 && !o.mediaPaused);
+      switch (i) {
+        case 0 -> o.playing = true;
+        case 1 -> o.call = true;
+        case 2 -> live[0] = false;
+        case 3 -> o.alternate = true;
+        case 4 -> o.dual = false;
+        case 5 -> o.allow = false;
+        case 6 -> o.h.mediaActive = () -> true;
+        case 7 -> {
+          o.playing = true;
+          o.h.conditionsChanged();
+          o.playing = false;
+        }
+        case 8 -> o.h.allowIdle = () -> false;
+      }
+      o.advance(501);
+      check(
+          "silence invalidated safely " + i,
+          answer[0] == Handoff.Link.OCCUPIED && o.changes == 0 && !o.mediaPaused && !o.h.busy);
+    }
+    Rig old = new Rig();
+    old.connected = old.hfpUp = true;
+    old.playing = false;
+    int[] answer = {0};
+    old.h.release(old.address, true, v -> answer[0] = v);
+    old.advance(1200);
+    check(
+        "stable owner disconnects without a media key",
+        old.changes == 1 && !old.mediaPaused && answer[0] == 0);
+    old.connected = false;
+    old.h.routeEvent();
+    check("IDLE waits for HFP", answer[0] == 0);
+    old.hfpUp = false;
+    old.h.routeEvent();
+    check(
+        "owner acknowledges after profiles clear",
+        answer[0] == Handoff.Link.YIELDED && old.h.yielded);
+    old.h.settled(true);
+    old.advance(4000);
+    old.h.opened();
+    check("no reverse passive transfer shortly after handoff", old.inspections == 0);
+    for (int i = 0; i < 4; i++) {
+      Rig x = new Rig();
+      x.h.remoteState(PeerWire.CALL | owner);
+      x.reply = Handoff.Link.DEFERRED;
+      x.take();
+      if (i == 1) x.playing = false;
+      if (i == 2) x.advance(21_000);
+      if (i == 3) x.h.playbackStopped();
+      x.reply = Handoff.Link.YIELDED;
+      x.h.remoteState(owner);
+      x.h.remoteState(owner | PeerWire.KEEP_READY);
+      x.advance(1000);
+      check(
+          "preflight retry remains scoped to current playback " + i,
+          x.asks == (i == 0 ? 2 : 1) && x.changes == (i == 0 ? 1 : 0));
+    }
+    Rig during = new Rig();
+    during.async = true;
+    during.h.remoteState(owner);
+    during.h.opened();
+    during.pending.accept(Handoff.Link.IDLE_OWNER);
+    during.take();
+    during.pending.accept(Handoff.Link.OCCUPIED);
+    during.advance(805);
+    check(
+        "a new play during a declined idle check gets its own claim",
+        during.asks == 1 && during.idleRequests == 1);
+    Rig localCall = new Rig();
+    localCall.call = true;
+    localCall.take();
+    localCall.call = false;
+    localCall.h.conditionsChanged();
+    localCall.advance(250);
+    check(
+        "local call ending starts a single handshake even with a sleeping channel",
+        localCall.asks == 1);
+    Rig p = new Rig();
+    p.reply = Handoff.Link.BUSY;
+    p.take();
+    p.h.remoteState(owner);
+    p.advance(5000);
+    check("actual BUSY reply does not replay TAKE", p.asks == 1 && p.changes == 0);
   }
 }

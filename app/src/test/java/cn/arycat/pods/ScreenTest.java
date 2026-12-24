@@ -29,7 +29,7 @@ public final class ScreenTest {
       TextView message = dialog.findViewById(android.R.id.message);
       String text = message.getText().toString();
       assertTrue(text.contains("GPL-3.0-only"));
-      assertTrue(text.contains("PodsLink-0.5.4-source.zip"));
+      assertTrue(text.contains("PodsLink-0.7.1-source.zip"));
       assertTrue(text.contains("Version 3, 29 June 2007"));
       assertTrue(text.contains("END OF TERMS AND CONDITIONS"));
       dialog.dismiss();
@@ -231,7 +231,7 @@ public final class ScreenTest {
   public void advancedControlsStayBehindNavigationAndThemePersists() {
     try (ActivityController<Home> c = Robolectric.buildActivity(Home.class).setup()) {
       Home a = c.get();
-      assertEquals("随听 Pods", a.title.getText());
+      assertEquals("随听双机", a.title.getText());
       assertFalse(a.podButton.isShown());
       a.tabs[2].performClick();
       assertTrue(a.languageButton.isShown());
@@ -242,7 +242,12 @@ public final class ScreenTest {
       assertEquals(Home.SETTINGS, a.page);
       assertFalse(a.manualKeys.isShown());
       a.showPage(2);
+      assertFalse(a.manualKeys.isShown());
+      assertTrue(a.keysButton.isShown());
+      a.keysButton.performClick();
       assertTrue(a.manualKeys.isShown());
+      a.nav.performClick();
+      assertEquals(Home.DIAGNOSTICS, a.page);
       a.nav.performClick();
       assertEquals(1, a.page);
       Store.of(a).edit().putInt("appColor", 0xffaa4400).commit();
@@ -464,20 +469,21 @@ public final class ScreenTest {
     b.setOutputStream(a.getInputStreamFeeder());
     String[] statuses = {"", ""};
     int[] requests = {0, 0}, responses = {0, 0}, receipts = {0, 0};
+    int[] context = {7, 3}, mirrors = {-1, -1}, events = {0, 0}, unknown = {0, 0};
     Peer x =
         new Peer(
             null,
             d2.getAddress(),
             mac,
             main,
-            (address, idle, reply) -> {
+            (address, idle, live, reply) -> {
               requests[0]++;
               reply.accept(6);
             },
             address -> true,
             () -> () -> {},
             success -> receipts[0] = success ? 1 : 2,
-            () -> 7,
+            () -> context[0],
             msg -> statuses[0] = msg);
     Peer y =
         new Peer(
@@ -485,15 +491,27 @@ public final class ScreenTest {
             d1.getAddress(),
             mac,
             main,
-            (address, idle, reply) -> {
+            (address, idle, live, reply) -> {
               requests[1]++;
               reply.accept(6);
             },
             address -> true,
             () -> () -> {},
             success -> receipts[1] = success ? 1 : 2,
-            () -> 3,
+            () -> context[1],
             msg -> statuses[1] = msg);
+    x.onState =
+        n -> {
+          mirrors[0] = n;
+          events[0]++;
+        };
+    y.onState =
+        n -> {
+          mirrors[1] = n;
+          events[1]++;
+        };
+    x.onUnknown = () -> unknown[0]++;
+    y.onUnknown = () -> unknown[1]++;
     var threads = java.util.concurrent.Executors.newFixedThreadPool(2);
     try {
       assertEquals(d2, s1.getRemoteDevice());
@@ -501,13 +519,37 @@ public final class ScreenTest {
       threads.execute(() -> x.runSocket(s1, true));
       threads.execute(() -> y.runSocket(s2, false));
       await(() -> statuses[0].contains("就绪") && statuses[1].contains("就绪"));
+      await(() -> mirrors[0] == 3 && mirrors[1] == 7);
+      assertArrayEquals(new int[] {0, 0}, requests);
+      var clock = Shadows.shadowOf(android.os.Looper.getMainLooper());
+      context[0] |= PeerWire.PLAYING | PeerWire.KEEP_READY;
+      context[1] |= PeerWire.KEEP_READY;
+      x.changed();
+      y.changed();
+      clock.idleFor(java.time.Duration.ofMillis(110));
+      await(() -> mirrors[1] == context[0] && mirrors[0] == context[1]);
+      int[] before = events.clone();
+      for (int i = 0; i < 100; i++) {
+        x.changed();
+        y.changed();
+      }
+      clock.idleFor(java.time.Duration.ofSeconds(140));
+      assertArrayEquals(before, events);
+      assertTrue(x.online() && y.online());
+      assertArrayEquals(new int[] {0, 0}, requests);
+      context[0] = 7;
+      context[1] = 3;
+      x.changed();
+      y.changed();
+      clock.idleFor(java.time.Duration.ofMillis(110));
+      await(() -> mirrors[1] == 7 && mirrors[0] == 3);
       x.check();
       await(() -> statuses[0].contains("同一副耳机"));
       int[] inspection = {0, 0};
       x.inspect(v -> inspection[0] = v);
       await(() -> inspection[0] == Handoff.Link.READY);
       y.inspect(v -> inspection[1] = v);
-      await(() -> inspection[1] == Handoff.Link.OCCUPIED);
+      await(() -> inspection[1] == Handoff.Link.IDLE_OWNER);
       assertArrayEquals(new int[] {0, 0}, requests);
       y.request(mac, reply -> responses[1] = reply);
       await(() -> responses[1] == 6);
@@ -523,8 +565,23 @@ public final class ScreenTest {
       x.offer(mac, reply -> responses[0] = reply);
       await(() -> responses[0] == 1);
       assertArrayEquals(new int[] {1, 1}, requests);
+      // Deliberately lose a receipt. This must end the old reservation only once.
+      responses[1] = 0;
+      y.request(mac, v -> responses[1] = v);
+      await(() -> responses[1] == Handoff.Link.YIELDED);
+      clock.idleFor(java.time.Duration.ofSeconds(16));
+      assertArrayEquals(new int[] {1, 0}, unknown);
+      y.finish(true);
+      // Drain the asynchronous writer with a read-only round trip before advancing the
+      // simulated clock past the idle timeout. A late receipt must not revive the old ticket.
+      inspection[1] = 0;
+      y.inspect(v -> inspection[1] = v);
+      await(() -> inspection[1] == Handoff.Link.IDLE_OWNER);
+      clock.idleFor(java.time.Duration.ofMillis(100));
+      assertArrayEquals(new int[] {1, 2}, receipts);
       Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(76));
       await(() -> statuses[0].contains("双机待机") && statuses[1].contains("双机待机"));
+      assertArrayEquals(new int[] {-1, -1}, mirrors);
       x.appeared();
       y.appeared();
       Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMinutes(12));
@@ -582,7 +639,11 @@ public final class ScreenTest {
       reply[0] = reply[6] = 1;
       reply[2] = 4;
       reply[8] = 2;
-      response.write(reply);
+      response.write(reply, 0, 5);
+      response.flush();
+      Thread.sleep(25);
+      assertFalse(c.usable);
+      response.write(reply, 5, reply.length - 5);
       response.flush();
       await(
           () -> {
@@ -600,6 +661,9 @@ public final class ScreenTest {
       assertTrue(packets.isEmpty());
       byte[] battery = {4, 0, 4, 0, 4, 0, 3, 4, 1, 91, 5, 1, 2, 1, 72, 5, 1, 8, 1, 33, 1, 1};
 
+      c.set(2);
+      c.set(4);
+      c.set(3);
       c.set(3);
       await(
           () -> {
@@ -1167,6 +1231,641 @@ public final class ScreenTest {
                   new android.util.SizeF(wh[0], wh[1]),
                   new android.util.SizeF(wh[0] + 2, wh[1] + 3))));
       assertEquals(wh[2], BatteryWidget.responsive(app, options).getLayoutId());
+    }
+  }
+
+  @Test
+  public void repeatedAutomaticAndManualFailuresStayInAppUntilUserTapsSettings() {
+    var app = RuntimeEnvironment.getApplication();
+    var adapter = enabledBluetooth();
+    var model =
+        org.robolectric.shadow.api.Shadow.newInstanceOf(android.bluetooth.BluetoothA2dp.class);
+    Shadows.shadowOf(adapter).setProfileProxy(android.bluetooth.BluetoothProfile.A2DP, model);
+    Shadows.shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+    var p = Store.of(app);
+    var nm = app.getSystemService(android.app.NotificationManager.class);
+    nm.createNotificationChannel(
+        new android.app.NotificationChannel(
+            "pods_switch", "legacy", android.app.NotificationManager.IMPORTANCE_DEFAULT));
+    nm.notify(
+        12,
+        new android.app.Notification.Builder(app, "pods_switch")
+            .setSmallIcon(R.drawable.pods_icon)
+            .setContentTitle("legacy")
+            .build());
+    p.edit()
+        .putString("pod", "11:22:33:44:55:66")
+        .putBoolean("autoOpen", false)
+        .putBoolean("listeningWanted", true)
+        .putLong("helpAt", 7)
+        .commit();
+    var service = Robolectric.buildService(Monitor.class).create();
+    try (var screen = Robolectric.buildActivity(Home.class).setup()) {
+      Monitor monitor = service.get();
+      monitor.onStartCommand(
+          new android.content.Intent(app, Monitor.class).setAction("RESTORE"), 0, 1);
+      assertNull(nm.getNotificationChannel("pods_switch"));
+      assertFalse(p.contains("helpAt"));
+      var home = screen.get();
+      home.showPage(Home.DUAL);
+      for (int i = 0; i < 100; i++) {
+        org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+            monitor,
+            "transferNote",
+            org.robolectric.util.ReflectionHelpers.ClassParameter.from(
+                String.class, "耳机接入超时，可在蓝牙设置连接"),
+            org.robolectric.util.ReflectionHelpers.ClassParameter.from(boolean.class, true));
+      }
+      home.render();
+      Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+      assertTrue(p.getBoolean("routeHelp", false));
+      assertTrue(p.getLong("transferTime", 0) > 0);
+      assertEquals("耳机接入超时，可在蓝牙设置连接", p.getString("transferNote", ""));
+      assertTrue(home.openBluetooth.isShown());
+      assertNull(Shadows.shadowOf(app).getNextStartedActivity());
+      for (var note : nm.getActiveNotifications()) assertEquals(11, note.getId());
+      assertEquals(
+          android.app.NotificationManager.IMPORTANCE_LOW,
+          nm.getNotificationChannel(Monitor.CHANNEL).getImportance());
+      home.openBluetooth.performClick();
+      assertEquals(
+          android.provider.Settings.ACTION_BLUETOOTH_SETTINGS,
+          Shadows.shadowOf(app).getNextStartedActivity().getAction());
+    } finally {
+      service.destroy();
+    }
+  }
+
+  @Test
+  public void radioIndicatorsDistinguishTransportMediaAndUnknownHandsFree() {
+    var a = new Routes.Snapshot(2, 0, -1, 0);
+    assertEquals(R.string.connected_short, a.field(0));
+    assertEquals(R.string.radio_none, a.field(1));
+    assertEquals(R.string.radio_unknown, a.field(3));
+    var b = new Routes.Snapshot(2, 1, 3, -1);
+    assertEquals(R.string.radio_join, b.field(1));
+    assertEquals(R.string.radio_leave, b.field(3));
+    assertEquals(R.string.radio_play, new Routes.Snapshot(2, 2, 2, 2).field(2));
+    assertEquals(R.string.radio_idle, new Routes.Snapshot(2, 2, 2, 0).field(2));
+    assertEquals(R.string.radio_unknown, new Routes.Snapshot(2, 2, 2, -1).field(2));
+  }
+
+  @Test
+  public void associationAloneNeverTriggersPairingForUnbondedHeadset() {
+    var app = RuntimeEnvironment.getApplication();
+    var adapter = enabledBluetooth();
+    var profile =
+        org.robolectric.shadow.api.Shadow.newInstanceOf(android.bluetooth.BluetoothA2dp.class);
+    Shadows.shadowOf(adapter).setProfileProxy(android.bluetooth.BluetoothProfile.A2DP, profile);
+    String mac = "11:22:33:44:55:66";
+    var association =
+        org.robolectric.shadows.AssociationInfoBuilder.newBuilder()
+            .setId(44)
+            .setDeviceMacAddress(mac)
+            .setPackageName(app.getPackageName())
+            .build();
+    Shadows.shadowOf(app.getSystemService(android.companion.CompanionDeviceManager.class))
+        .addAssociation(association);
+    Routes r = new Routes(app, adapter, mac, b -> {});
+    try {
+      r.start();
+      Shadows.shadowOf(r.pod).setBondState(android.bluetooth.BluetoothDevice.BOND_NONE);
+      assertTrue(r.associated());
+      assertFalse(r.canRequest(true));
+      assertFalse(r.change(true));
+      assertEquals(0, Shadows.shadowOf(r.pod).getConnectCount());
+      assertNull(Shadows.shadowOf(app).getNextStartedActivity());
+      Shadows.shadowOf(r.pod).setBondState(android.bluetooth.BluetoothDevice.BOND_BONDED);
+      assertTrue(r.canRequest(true));
+      r.audio.setMode(android.media.AudioManager.MODE_IN_COMMUNICATION);
+      assertFalse(r.change(true));
+      assertEquals(0, Shadows.shadowOf(r.pod).getConnectCount());
+    } finally {
+      r.close();
+    }
+  }
+
+  @Test
+  public void openingDiagnosticsShowsBothPhonesWithoutLaunchingSettings() {
+    var app = RuntimeEnvironment.getApplication();
+    Store.of(app)
+        .edit()
+        .putString("pod", "11:22:33:44:55:66")
+        .putBoolean("autoOpen", false)
+        .putBoolean("switch", true)
+        .putString("peer", "10:11:22:33:44:55")
+        .commit();
+    try (var controller = Robolectric.buildActivity(Home.class).setup()) {
+      var home = controller.get();
+      Monitor.active = true;
+      Monitor.radio = () -> new Routes.Snapshot(2, 2, 0, 2);
+      Monitor.peerFlags = PeerWire.CALL;
+      home.showPage(Home.DUAL);
+      home.render();
+      assertEquals("对端正在通话", home.remoteRoute.getText());
+      Monitor.peerFlags = PeerWire.CONNECTED | PeerWire.PLAYING;
+      home.render();
+      assertEquals("对端已连接耳机，正在播放", home.remoteRoute.getText());
+      home.showPage(Home.DIAGNOSTICS);
+      home.render();
+      assertFalse(home.radioValues[0].isShown());
+      home.radioButton.performClick();
+      assertTrue(home.radioValues[0].isShown());
+      assertEquals("传输中", home.radioValues[2].getText().toString());
+      assertEquals("已连接", home.radioValues[4].getText().toString());
+      assertNull(Shadows.shadowOf(app).getNextStartedActivity());
+    } finally {
+      Monitor.active = false;
+      Monitor.radio = null;
+      Monitor.peerFlags = -1;
+    }
+  }
+
+  @Test
+  public void twoPhonesSwitchBothWaysOverOneLiveSocketAndProtectCalls() throws Exception {
+    var app = RuntimeEnvironment.getApplication();
+    Shadows.shadowOf(app)
+        .grantPermissions(
+            android.Manifest.permission.BLUETOOTH_CONNECT,
+            android.Manifest.permission.BLUETOOTH_SCAN);
+    var main = new android.os.Handler(android.os.Looper.getMainLooper());
+    var clock = Shadows.shadowOf(android.os.Looper.getMainLooper());
+    String target = "11:22:33:44:55:66";
+    var d1 = paired("10:11:22:33:44:55");
+    var d2 = paired("20:11:22:33:44:55");
+    var s1 =
+        org.robolectric.shadow.api.Shadow.newInstanceOf(android.bluetooth.BluetoothSocket.class);
+    var s2 =
+        org.robolectric.shadow.api.Shadow.newInstanceOf(android.bluetooth.BluetoothSocket.class);
+    org.robolectric.util.ReflectionHelpers.setField(s1, "mRemoteDevice", java.util.Optional.of(d2));
+    org.robolectric.util.ReflectionHelpers.setField(s2, "mRemoteDevice", java.util.Optional.of(d1));
+    org.robolectric.shadows.ShadowBluetoothSocket a = org.robolectric.shadow.api.Shadow.extract(s1);
+    org.robolectric.shadows.ShadowBluetoothSocket b = org.robolectric.shadow.api.Shadow.extract(s2);
+    a.setOutputStream(b.getInputStreamFeeder());
+    b.setOutputStream(a.getInputStreamFeeder());
+
+    class Phone implements Handoff.Route, Handoff.Media {
+      final Handoff flow;
+      final Peer link;
+      int connects, disconnects, pauses, flags = -1;
+      boolean attached, playing, call, hf;
+
+      Phone(String remote) {
+        flow =
+            new Handoff(
+                main::postDelayed,
+                android.os.SystemClock::elapsedRealtime,
+                this,
+                this,
+                (text, settings) -> {},
+                () -> true);
+        link =
+            new Peer(
+                null,
+                remote,
+                target,
+                main,
+                flow::release,
+                flow::receiveOffer,
+                () -> () -> {},
+                flow::settled,
+                () ->
+                    PeerWire.MANAGED
+                        | PeerWire.KEEP_READY
+                        | (attached ? PeerWire.CONNECTED : 0)
+                        | (attached && playing ? PeerWire.PLAYING : 0)
+                        | (call ? PeerWire.CALL : 0),
+                text -> {});
+        link.onUnknown = flow::uncertain;
+        link.onState =
+            n -> {
+              flags = n;
+              flow.remoteState(n);
+            };
+        flow.peer = link;
+      }
+
+      public boolean available() {
+        return true;
+      }
+
+      public String address() {
+        return target;
+      }
+
+      public boolean connected() {
+        return attached;
+      }
+
+      public boolean released() {
+        return !attached;
+      }
+
+      public boolean handsFreeReleased() {
+        return !hf;
+      }
+
+      public boolean blockedByCall() {
+        return call;
+      }
+
+      public boolean streaming() {
+        return attached && playing;
+      }
+
+      public boolean competingOutput() {
+        return false;
+      }
+
+      public boolean canRequest(boolean connect) {
+        return true;
+      }
+
+      public boolean change(boolean connect) {
+        if (connect) connects++;
+        else disconnects++;
+        return true;
+      }
+
+      public boolean pause(boolean resumable) {
+        pauses++;
+        playing = false;
+        return true;
+      }
+
+      public boolean pauseObserved() {
+        return !playing;
+      }
+
+      public void resume() {
+        playing = true;
+      }
+
+      public void forgetPause() {}
+
+      void play() {
+        playing = true;
+        flow.take(() -> playing);
+      }
+
+      void profile(boolean audio, boolean voice) {
+        attached = audio;
+        hf = voice;
+        flow.routeEvent();
+        link.changed();
+      }
+    }
+    Phone first = new Phone(d2.getAddress()), second = new Phone(d1.getAddress());
+    first.attached = first.playing = first.hf = true;
+    var group = java.util.concurrent.Executors.newFixedThreadPool(2);
+    try {
+      group.execute(() -> first.link.runSocket(s1, true));
+      group.execute(() -> second.link.runSocket(s2, false));
+      await(() -> first.flags >= 0 && PeerWire.listening(second.flags));
+      second.play();
+      await(() -> first.disconnects == 1);
+      assertEquals(1, first.pauses);
+      first.profile(false, true);
+      clock.idleFor(java.time.Duration.ofMillis(200));
+      assertEquals(0, second.connects);
+      first.profile(false, false);
+      await(() -> second.connects == 1);
+      second.profile(true, true);
+      await(() -> !first.flow.yielded && !second.flow.busy);
+      assertFalse(first.attached);
+      assertTrue(second.attached);
+
+      clock.idleFor(java.time.Duration.ofSeconds(2));
+      second.call = true;
+      second.link.changed();
+      clock.idleFor(java.time.Duration.ofMillis(120));
+      await(() -> (first.flags & PeerWire.CALL) != 0);
+      first.play();
+      await(() -> !first.flow.busy);
+      assertEquals(0, second.disconnects);
+      assertEquals(0, second.pauses);
+      first.playing = false;
+      second.call = false;
+      second.link.changed();
+      clock.idleFor(java.time.Duration.ofSeconds(4));
+      await(() -> (first.flags & PeerWire.CALL) == 0);
+      first.play();
+      await(() -> second.disconnects == 1);
+      assertEquals(1, second.pauses);
+      second.profile(false, false);
+      await(() -> first.connects == 1);
+      first.profile(true, true);
+      await(() -> !first.flow.busy && !second.flow.yielded);
+      assertTrue(first.attached && !second.attached);
+      assertEquals(1, first.disconnects);
+      assertEquals(1, second.connects);
+
+      // Neither endpoint receives a media-session capability bit. Actual playback still wins.
+      clock.idleFor(java.time.Duration.ofSeconds(18));
+      second.flow.opened();
+      await(
+          () ->
+              !org.robolectric.util.ReflectionHelpers.<Boolean>getField(second.flow, "inspecting"));
+      assertEquals(1, first.disconnects);
+      first.playing = false;
+      first.link.changed();
+      clock.idleFor(java.time.Duration.ofMillis(6200));
+      await(() -> !PeerWire.listening(second.flags));
+      second.flow.opened();
+      await(() -> first.flow.busy);
+      clock.idleFor(java.time.Duration.ofMillis(1100));
+      assertEquals(1, first.disconnects);
+      clock.idleFor(java.time.Duration.ofMillis(120));
+      await(() -> first.disconnects == 2);
+      assertEquals(1, first.pauses);
+      first.profile(false, true);
+      clock.idleFor(java.time.Duration.ofMillis(300));
+      assertEquals(1, second.connects);
+      first.profile(false, false);
+      await(() -> second.connects == 2);
+      second.profile(true, true);
+      await(() -> !first.flow.yielded && !second.flow.busy);
+      assertTrue(!first.attached && second.attached);
+
+      // A preflight blocked by a call can now proceed on the end event without a second play tap.
+      clock.idleFor(java.time.Duration.ofSeconds(2));
+      second.call = true;
+      second.link.changed();
+      clock.idleFor(java.time.Duration.ofMillis(130));
+      await(() -> (first.flags & PeerWire.CALL) != 0);
+      first.play();
+      await(() -> !first.flow.busy);
+      assertEquals(1, second.disconnects);
+      second.call = false;
+      second.link.changed();
+      clock.idleFor(java.time.Duration.ofMillis(120));
+      await(() -> (first.flags & PeerWire.CALL) == 0);
+      clock.idleFor(java.time.Duration.ofMillis(1000));
+      await(() -> second.disconnects == 2);
+      second.profile(false, false);
+      await(() -> first.connects == 2);
+      first.profile(true, true);
+      await(() -> !first.flow.busy && !second.flow.yielded);
+      assertTrue(first.attached && !second.attached);
+    } finally {
+      first.flow.close();
+      second.flow.close();
+      a.getInputStreamFeeder().close();
+      b.getInputStreamFeeder().close();
+      group.shutdownNow();
+      group.awaitTermination(1, java.util.concurrent.TimeUnit.SECONDS);
+    }
+  }
+
+  @Test
+  public void noticeUsesOnlyThisConnectionAndNeverPresentsTheCaseAsEarbuds() {
+    var app = RuntimeEnvironment.getApplication();
+    var p = Store.of(app);
+    long now = System.currentTimeMillis();
+    var e = p.edit();
+    Store.reading(p, e, "left", 87, false, 3, now - 30);
+    Store.reading(p, e, "right", 61, true, 3, now - 30);
+    Store.reading(p, e, "box", 2, true, 3, now - 30);
+    e.commit();
+    var combined = StatusBattery.read(app, p, now - 100, now);
+    assertEquals(61, combined.number());
+    assertEquals(R.drawable.status_pct_61, combined.icon(app));
+    assertEquals("左 87%  ·  右 61%ϟ  ·  盒 2%ϟ", combined.text());
+    assertEquals(StatusBattery.EMPTY, StatusBattery.read(app, p, now - 10, now));
+    assertEquals(StatusBattery.EMPTY, StatusBattery.read(app, p, now - 100, now + 600_000L));
+    assertTrue(StatusBattery.read(app, p, now - 100, now + 90_000L).text().contains("上次"));
+    p.edit().putBoolean("rightLive", false).commit();
+    assertEquals(87, StatusBattery.read(app, p, now - 100, now).number());
+    p.edit().putBoolean("leftLive", false).commit();
+    var justCase = StatusBattery.read(app, p, now - 100, now);
+    assertEquals(-1, justCase.number());
+    assertEquals(R.drawable.pods_icon, justCase.icon(app));
+    p.edit().putLong("systemAt", now - 8).putInt("systemLevel", 51).commit();
+    var system = StatusBattery.read(app, p, now - 100, now);
+    assertEquals(51, system.number());
+    assertFalse(system.text().contains("左"));
+    assertTrue(system.text().contains("系统整体读数"));
+    p.edit().putInt("systemLevel", 110).commit();
+    assertEquals(-1, StatusBattery.read(app, p, now - 100, now).number());
+    p.edit().putInt("left", 0).putBoolean("leftLive", true).commit();
+    assertEquals(0, StatusBattery.read(app, p, now - 100, now).number());
+    p.edit().putBoolean("statusBattery", false).commit();
+    assertEquals(StatusBattery.EMPTY, StatusBattery.read(app, p, now - 100, now));
+  }
+
+  @Test
+  public void statusDrawablesAreRealNotificationResourcesForAllLevels() {
+    var app = RuntimeEnvironment.getApplication();
+    var icons = new java.util.HashSet<Integer>();
+    for (int pct = 0; pct <= 100; pct++) {
+      int id = new StatusBattery(pct, "", 0).icon(app);
+      assertEquals("status_pct_" + pct, app.getResources().getResourceEntryName(id));
+      assertTrue(icons.add(id));
+      assertNotNull(app.getDrawable(id));
+    }
+    assertEquals(101, icons.size());
+  }
+
+  @Test
+  public void monitorUpdatesTheSingleOngoingNotificationOnBatteryChangeAndDisconnect() {
+    var app = RuntimeEnvironment.getApplication();
+    var adapter = enabledBluetooth();
+    var profile =
+        org.robolectric.shadow.api.Shadow.newInstanceOf(android.bluetooth.BluetoothA2dp.class);
+    Shadows.shadowOf(adapter).setProfileProxy(android.bluetooth.BluetoothProfile.A2DP, profile);
+    Shadows.shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+    var clock = Shadows.shadowOf(android.os.Looper.getMainLooper());
+    var p = Store.of(app);
+    var nm = app.getSystemService(android.app.NotificationManager.class);
+    String mac = "11:22:33:44:55:66";
+    p.edit()
+        .putString("pod", mac)
+        .putBoolean("listeningWanted", true)
+        .putLong("leftAt", System.currentTimeMillis() - 5000)
+        .putBoolean("leftLive", true)
+        .putInt("left", 3)
+        .commit();
+    var service = Robolectric.buildService(Monitor.class).create();
+    try {
+      Monitor m = service.get();
+      m.onStartCommand(new android.content.Intent(app, Monitor.class).setAction("RESTORE"), 0, 1);
+      Routes r = org.robolectric.util.ReflectionHelpers.getField(m, "routes");
+      var pod = r.pod;
+      Shadows.shadowOf(pod).setBondState(android.bluetooth.BluetoothDevice.BOND_BONDED);
+      var broadcast =
+          new android.content.Intent(
+                  android.bluetooth.BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
+              .putExtra(android.bluetooth.BluetoothDevice.EXTRA_DEVICE, pod);
+      Shadows.shadowOf(profile).addDevice(pod, android.bluetooth.BluetoothProfile.STATE_CONNECTED);
+      app.sendBroadcast(broadcast);
+      clock.idleFor(java.time.Duration.ofMillis(2));
+      assertTrue(Monitor.connected);
+      assertEquals(
+          R.drawable.pods_icon,
+          nm.getActiveNotifications()[0].getNotification().getSmallIcon().getResId());
+      var edit = p.edit();
+      long now = System.currentTimeMillis();
+      Store.reading(p, edit, "left", 95, false, 3, now);
+      Store.reading(p, edit, "right", 78, false, 3, now);
+      Store.reading(p, edit, "box", 30, true, 3, now);
+      edit.commit();
+      clock.idleFor(java.time.Duration.ofMillis(205));
+      assertEquals(1, nm.getActiveNotifications().length);
+      assertEquals(Monitor.ID, nm.getActiveNotifications()[0].getId());
+      var n = nm.getActiveNotifications()[0].getNotification();
+      assertEquals(R.drawable.status_pct_78, n.getSmallIcon().getResId());
+      assertTrue(
+          n.extras
+              .getCharSequence(android.app.Notification.EXTRA_TEXT)
+              .toString()
+              .contains("盒 30%"));
+      assertTrue((n.flags & android.app.Notification.FLAG_ONLY_ALERT_ONCE) != 0);
+      p.edit().putBoolean("statusBattery", false).commit();
+      clock.idleFor(java.time.Duration.ofMillis(205));
+      assertEquals(
+          R.drawable.pods_icon,
+          nm.getActiveNotifications()[0].getNotification().getSmallIcon().getResId());
+      p.edit().putBoolean("statusBattery", true).putInt("right", 100).commit();
+      clock.idleFor(java.time.Duration.ofMillis(205));
+      assertEquals(
+          R.drawable.status_pct_95,
+          nm.getActiveNotifications()[0].getNotification().getSmallIcon().getResId());
+      Shadows.shadowOf(profile)
+          .addDevice(pod, android.bluetooth.BluetoothProfile.STATE_DISCONNECTED);
+      app.sendBroadcast(broadcast);
+      clock.idleFor(java.time.Duration.ofMillis(220));
+      assertFalse(Monitor.connected);
+      assertEquals(1, nm.getActiveNotifications().length);
+      assertEquals(
+          R.drawable.pods_icon,
+          nm.getActiveNotifications()[0].getNotification().getSmallIcon().getResId());
+    } finally {
+      service.destroy();
+    }
+  }
+
+  @Test
+  public void thirdLevelNavigationHasStableBackStackAndFreshRoutingInfo() {
+    var app = RuntimeEnvironment.getApplication();
+    var p = Store.of(app);
+    p.edit()
+        .putString("pod", "11:22:33:44:55:66")
+        .putString("peer", "10:11:22:33:44:55")
+        .putBoolean("autoOpen", false)
+        .putBoolean("switch", true)
+        .putString("transferNote", "对端未确认空闲，可点「切到本机」")
+        .putLong("transferTime", 1)
+        .commit();
+    try (var c = Robolectric.buildActivity(Home.class).setup()) {
+      Home a = c.get();
+      Monitor.active = Monitor.connected = true;
+      Monitor.localStream = 0;
+      Monitor.radio = () -> new Routes.Snapshot(2, 2, 2, 0);
+      Monitor.peerFlags = PeerWire.MANAGED;
+      a.render();
+      assertTrue(a.homeAuto.isShown());
+      assertTrue(a.homeAuto.isChecked());
+      assertFalse(a.brief.getText().toString().contains("未确认空闲"));
+      assertFalse(a.link.getText().toString().contains("未确认空闲"));
+      assertTrue(a.link.getText().toString().contains("未播放"));
+      a.tabs[1].performClick();
+      assertTrue(a.dualAuto.isChecked());
+      a.showPage(Home.DIAGNOSTICS);
+      assertFalse(a.probe.isShown());
+      assertFalse(a.manualKeys.isShown());
+      assertTrue(a.mediaShortcut.isShown());
+      a.radioButton.performClick();
+      assertEquals(Home.RADIO, a.page);
+      assertEquals("空闲", a.radioValues[2].getText());
+      assertEquals("已连接", a.radioValues[1].getText());
+      c.recreate();
+      a = c.get();
+      assertEquals(Home.RADIO, a.page);
+      assertTrue(a.tabs[1].isSelected());
+      a.back.onBackInvoked();
+      assertEquals(Home.DIAGNOSTICS, a.page);
+      a.testsButton.performClick();
+      assertTrue(a.probe.isShown());
+      assertFalse(a.manualKeys.isShown());
+      a.nav.performClick();
+      a.keysButton.performClick();
+      assertTrue(a.manualKeys.isShown());
+      assertFalse(a.probe.isShown());
+      a.nav.performClick();
+      a.nav.performClick();
+      assertEquals(Home.DUAL, a.page);
+      a.tabs[2].performClick();
+      assertTrue(a.statusToggle.isShown());
+      a.statusToggle.performClick();
+      assertFalse(p.getBoolean("statusBattery", true));
+    } finally {
+      Monitor.active = Monitor.connected = false;
+      Monitor.localStream = Monitor.peerFlags = -1;
+      Monitor.radio = null;
+    }
+  }
+
+  @Test
+  public void switchingPreferencesSyncBothTopLevelShortcutsWithoutTouchingOtherSettings() {
+    try (var c = Robolectric.buildActivity(Home.class).setup()) {
+      Home a = c.get();
+      assertFalse(a.homeAuto.isChecked());
+      a.homeAuto.performClick();
+      a.tabs[1].performClick();
+      assertTrue(a.dualAuto.isChecked());
+      a.dualAuto.performClick();
+      assertFalse(a.homeAuto.isChecked());
+      a.showPage(Home.RULES);
+      assertTrue(a.idleToggle.isShown());
+      a.idleToggle.performClick();
+      assertFalse(Store.of(a).getBoolean("idleOpen", true));
+      assertTrue(Store.of(a).getBoolean("quickLink", true));
+      a.nav.performClick();
+      assertEquals(Home.DUAL, a.page);
+    }
+  }
+
+  @Test
+  public void readingDirectTelemetryNeverRedirectsToLocationSettings() {
+    var app = RuntimeEnvironment.getApplication();
+    Shadows.shadowOf(app)
+        .grantPermissions(
+            android.Manifest.permission.BLUETOOTH_CONNECT,
+            android.Manifest.permission.BLUETOOTH_SCAN);
+    Store.of(app)
+        .edit()
+        .putString("pod", "11:22:33:44:55:66")
+        .putBoolean("autoOpen", false)
+        .commit();
+    try (var c = Robolectric.buildActivity(Home.class).setup()) {
+      Monitor.active = Monitor.connected = Monitor.modeAvailable = true;
+      c.get().readBattery();
+      assertEquals("DIRECT_BATTERY", Shadows.shadowOf(app).getNextStartedService().getAction());
+      assertNull(Shadows.shadowOf(app).getNextStartedActivity());
+    } finally {
+      Monitor.active = Monitor.connected = Monitor.modeAvailable = false;
+    }
+  }
+
+  @Test
+  public void selectingAWidgetCannotInitiateAnIdleHandoff() {
+    var app = RuntimeEnvironment.getApplication();
+    Shadows.shadowOf(app)
+        .grantPermissions(
+            android.Manifest.permission.BLUETOOTH_CONNECT,
+            android.Manifest.permission.BLUETOOTH_SCAN);
+    Store.of(app)
+        .edit()
+        .putString("pod", "11:22:33:44:55:66")
+        .putBoolean("autoOpen", true)
+        .commit();
+    try (var c =
+        Robolectric.buildActivity(
+                Home.class, new android.content.Intent(app, Home.class).setAction("WIDGET"))
+            .setup()) {
+      assertEquals(Home.READINGS, c.get().page);
+      assertFalse(Monitor.homeVisible);
+      assertNull(Shadows.shadowOf(app).getNextStartedService());
     }
   }
 }

@@ -1,0 +1,33 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="appearance">外观</string>
+  <string name="app_style">界面风格</string>
+  <string name="look_glass">云端浅蓝</string>
+  <string name="look_simple">经典简约</string>
+  <string name="look_night">星夜蓝</string>
+  <string name="look_peach">杏桃奶油</string>
+  <string name="preview_sample">小组件预览 · 示例电量</string>
+  <string name="match_app">跟随应用风格和颜色</string>
+  <string name="default_color">恢复当前风格的默认色</string>
+  <string name="glass_opacity">玻璃不透明度</string>
+  <string name="app_glass_note">默认显示浅蓝云朵。打开后，支持模糊的手机还会透出少量壁纸颜色。</string>
+  <string name="widget_glass_note">点选风格或颜色可单独设置小组件。半透明面板会透出桌面壁纸。</string>
+  <string name="wallpaper_blur">透出桌面壁纸</string>
+  <string name="size_short">尺寸</string>
+  <string name="display_mode">显示模式</string>
+  <string name="mode_automatic">跟随系统</string>
+  <string name="mode_light">浅色</string>
+  <string name="mode_dark">深色</string>
+  <string name="mi_grant">设置桌面权限</string>
+  <string name="mi_hint">若未弹窗，请在「其他权限」允许「创建桌面快捷方式」，再返回添加。</string>
+  <string name="mi_wait">已请求添加，正在检查桌面…</string>
+  <string name="mi_unconfirmed">尚未确认，请先查看桌面。</string>
+  <string name="pin_retry">重新添加</string>
+  <string name="pin_layout">桌面设置</string>
+  <string name="pin_layout_tip">检查桌面是否锁定布局，并为所选尺寸留出空间。</string>
+  <string name="pin_return">请先查看桌面。还没添加时，点「重新添加」。</string>
+  <string name="pin_failed">桌面未接受添加请求，请检查桌面权限或布局。</string>
+  <string name="earbuds_known">已选择耳机</string>
+  <string name="earbuds_empty">尚未选择耳机</string>
+  <string name="pending_earbuds">等待耳机连接</string>
+</resources>

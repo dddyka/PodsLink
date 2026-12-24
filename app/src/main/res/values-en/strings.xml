@@ -1,11 +1,52 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <resources>
-  <string name="app_name">"PodsLink 17"</string>
-  <string name="brand">"PodsLink"</string>
+  <string name="app_name">"PodsLink Duo"</string>
+  <string name="brand">"PodsLink Duo"</string>
   <string name="back">"Back"</string>
   <string name="buds">"Earbuds"</string>
   <string name="dual">"Switch"</string>
   <string name="settings">"Settings"</string>
+  <string name="switch_rules">"Switching preferences"</string>
+  <string name="idle_open">"Allow idle handoff"</string>
+  <string name="idle_tip">"Enable on both phones with auto-connect on launch. Opening the app leaves calls and playback untouched."</string>
+  <string name="status_battery">"Battery in status bar"</string>
+  <string name="icons_hidden">"Silent icons are hidden. Show them in system notification settings."</string>
+  <string name="status_hint">"Shows the lower earbud level. Expand the notification for each earbud and the case."</string>
+  <string name="status_blocked">"Allow notifications"</string>
+  <string name="channel_settings">"Monitoring notifications"</string>
+  <string name="this_phone">"This phone"</string>
+  <string name="live_idle">"Connected · no media playing"</string>
+  <string name="live_music">"Playing through earbuds"</string>
+  <string name="live_call">"Call in progress · switching paused"</string>
+  <string name="live_remote_idle">"Other phone · connected, no media playing"</string>
+  <string name="standby">"Standby · connects on playback"</string>
+  <string name="last_event">"Last update"</string>
+  <string name="check_more">"Detailed checks"</string>
+  <string name="radio_detail">"Bluetooth details"</string>
+  <string name="classic">"Classic Bluetooth"</string>
+  <string name="audio_link">"Media connection"</string>
+  <string name="call_link">"Call connection"</string>
+  <string name="audio_stream">"Media stream"</string>
+  <string name="control_link">"Phone link"</string>
+  <string name="radio_idle">"Idle"</string>
+  <string name="radio_play">"Streaming"</string>
+  <string name="radio_none">"Disconnected"</string>
+  <string name="radio_join">"Connecting"</string>
+  <string name="radio_leave">"Disconnecting"</string>
+  <string name="radio_unknown">"Unavailable"</string>
+  <string name="radio_park">"Standby"</string>
+  <string name="idle_explained">"Earbuds can stay connected while paused. An idle stream is normal."</string>
+  <string name="fallback_media">"System audio can detect playback. Allow media control to pause supported players."</string>
+  <string name="status_lower">"Uses the lower earbud, one available earbud or the system level. The case is excluded."</string>
+  <string name="choose_devices">"Phone pairing"</string>
+  <string name="auto_short">"Auto switch"</string>
+  <string name="short_monitor">"Monitoring"</string>
+  <string name="setting_options">"Devices and controls"</string>
+  <string name="check_power">"Battery and mode tests"</string>
+  <string name="notice_needed">"Allow notifications for the status icon"</string>
+  <string name="need_paired">"Choose a second phone first"</string>
+  <string name="link_check">"Both phones report a connection. Check again."</string>
+  <string name="scan_optional">"Earbud readings received. Scanning checks for missing values."</string>
   <string name="details">"Details"</string>
   <string name="left">"Left"</string>
   <string name="right">"Right"</string>
@@ -20,6 +61,13 @@
   <string name="listening">"Listening mode"</string>
   <string name="other_phone">"Other phone"</string>
   <string name="transfer_auto">"Switch when the other phone plays"</string>
+  <string name="radio_status">"Local Bluetooth status"</string>
+  <string name="quick_link">"Keep a Bluetooth link ready while listening"</string>
+  <string name="remote_call">"Other phone · on a call"</string>
+  <string name="remote_playing">"Other phone · playing through the earbuds"</string>
+  <string name="remote_connected">"Other phone · earbuds connected"</string>
+  <string name="remote_busy">"Other phone · switching or unavailable"</string>
+  <string name="remote_free">"Other phone · earbuds disconnected"</string>
   <string name="switching">"Switch status"</string>
   <string name="check">"Check both phones"</string>
   <string name="device_access">"Devices &amp; background"</string>
@@ -54,12 +102,12 @@
   <string name="get_keys">"Read keys from earbuds"</string>
   <string name="enter_keys">"Enter IRK / ENC manually"</string>
   <string name="widget_size">"Add to home screen"</string>
-  <string name="widget_guide">"Tap a size to request a widget. Sizes are columns × rows. 1×3 is vertical and 3×1 is horizontal."</string>
+  <string name="widget_guide">"Choose a size to preview, then tap Add to home screen. Sizes are columns × rows."</string>
   <string name="widget_color">"Widget color"</string>
   <string name="widget_hint">"Touch and hold a widget to resize. In compact layouts a dot marks the last reading. ϟ indicates charging. Tap for details."</string>
   <string name="widget_manual">"Touch and hold the home screen and find PodsLink under Widgets."</string>
   <string name="widget_desc">"Battery and charging status for both earbuds and the case"</string>
-  <string name="about_text">"0.5.4 beta · Android 17\nIndependent, AI-assisted project with third-party components."</string>
+  <string name="about_text">"0.7.1 beta · Android 17\nIndependent, AI-assisted project with third-party components."</string>
   <string name="license">"License &amp; source"</string>
   <string name="license_text">"Use, modify and redistribute under GPL version 3 only. No warranty to the extent permitted by law. Third-party licenses are retained. Source accompanies the APK."</string>
   <string name="third_party">"Third-party licenses"</string>
@@ -77,7 +125,7 @@
   <string name="need_access">"Allow earbud management to enable automatic connections."</string>
   <string name="need_monitor">"Start background monitoring"</string>
   <string name="bg_ready">"Background monitoring is on"</string>
-  <string name="dual_hint">"Pair the phones over Bluetooth. Select the same earbuds and the other phone on both devices, then start monitoring."</string>
+  <string name="dual_hint">"Pair both phones and select each other and the same earbuds. Start monitoring on both. The ready link sends changes only and can use more power. If the other phone is offline, tap Switch here to connect manually."</string>
   <string name="change_phone">"Change phone"</string>
   <string name="choose_phone">"Select other phone"</string>
   <string name="dual_off">"Phone switching is off"</string>
@@ -98,13 +146,11 @@
   <string name="media_manage">"Manage media access"</string>
   <string name="media_allow">"Allow media control"</string>
   <string name="has_access">"This phone can manage the earbuds"</string>
-  <string name="detail_name">"PodsLink · Earbud settings"</string>
-  <string name="media_service">"PodsLink · Media control"</string>
+  <string name="detail_name">"PodsLink Duo · Earbud settings"</string>
+  <string name="media_service">"PodsLink Duo · Media control"</string>
   <string name="detail_description">"After you tap, reads battery levels or selects a listening mode on the chosen device page for up to 25 seconds. Only readings and results are saved."</string>
   <string name="channel">"Earbud monitoring"</string>
-  <string name="help">"Switch needs attention"</string>
   <string name="stop_short">"Stop"</string>
-  <string name="help_title">"AirPods Pro 3 · Switch"</string>
   <string name="license_error">"Could not load licenses. See LICENSE and THIRD_PARTY.md in the source."</string>
   <string name="close">"Close"</string>
   <string name="mode_pick">"Choose a system listening mode"</string>
@@ -164,6 +210,17 @@
   <string name="widget_3_3">"PodsLink · 3×3"</string>
   <string name="widget_4_4">"PodsLink · 4×4"</string>
   <string-array name="status_display">
+    <item>"Checking that the earbuds are still idle…"</item>
+    <item>"Other phone changing state. Checking again shortly."</item>
+    <item>"Other phone is on a call"</item>
+    <item>"Playback on the other phone continues"</item>
+    <item>"Connected to the other phone. Play here to switch."</item>
+    <item>"Other phone switching or unavailable"</item>
+    <item>"Online · same earbuds"</item>
+    <item>"Checking for continued silence…"</item>
+    <item>"Other phone offline. Automatic switching paused."</item>
+    <item>"Both phones are using audio. Keeping the current connection."</item>
+    <item>"Handoff not confirmed. Waiting for new playback."</item>
     <item>"Enable phone switching to check availability on launch"</item>
     <item>"Switch declined. Update both phones and enable monitoring."</item>
     <item>"Cannot reach the other phone. Select each other and start monitoring on both."</item>
@@ -190,7 +247,6 @@
     <item>"No recognized earbud or case broadcasts"</item>
     <item>"Cannot scan. Check Bluetooth and Nearby devices access."</item>
     <item>"One nearby Pro 3 signal found"</item>
-    <item>"No idle confirmation. Tap Connect here."</item>
     <item>"Timed out. Select the earbuds in Bluetooth settings."</item>
     <item>"Pause unconfirmed. Connection kept."</item>
     <item>"Reconnection failed. Open Bluetooth settings."</item>

@@ -58,7 +58,13 @@ final class StandardBattery extends BluetoothGattCallback {
       finish("耳机未提供标准电量连接");
       return;
     }
-    if (state == BluetoothProfile.STATE_CONNECTED && !g.discoverServices()) finish("无法发现标准电量服务");
+    if (state == BluetoothProfile.STATE_CONNECTED) {
+      try {
+        if (!g.discoverServices()) finish("无法发现标准电量服务");
+      } catch (RuntimeException lost) {
+        finish("系统未允许标准电量读取");
+      }
+    }
   }
 
   @Override
@@ -91,13 +97,21 @@ final class StandardBattery extends BluetoothGattCallback {
     }
     part = null;
     BluetoothGattDescriptor desc = queue.peek().getDescriptor(uuid("2901"));
-    if (desc == null || !gatt.readDescriptor(desc)) readLevel();
+    try {
+      if (desc == null || !gatt.readDescriptor(desc)) readLevel();
+    } catch (RuntimeException lost) {
+      finish("系统未允许标准电量读取");
+    }
   }
 
   void readLevel() {
-    if (!gatt.readCharacteristic(queue.peek())) {
-      queue.remove();
-      next();
+    try {
+      if (!gatt.readCharacteristic(queue.peek())) {
+        queue.remove();
+        next();
+      }
+    } catch (RuntimeException lost) {
+      finish("系统未允许标准电量读取");
     }
   }
 
@@ -118,9 +132,9 @@ final class StandardBattery extends BluetoothGattCallback {
       int level = bytes[0] & 255;
       SharedPreferences.Editor e = prefs.edit();
       if (part != null) {
-        Store.reading(prefs, e, part, level, null, 3, now);
-        e.putLong("readAt", now);
-      } else e.putInt("systemLevel", level).putLong("systemAt", now);
+        if (Store.reading(prefs, e, part, level, null, 6, now)) e.putLong("readAt", now);
+      } else
+        e.putBoolean("systemCached", false).putInt("systemLevel", level).putLong("systemAt", now);
       e.apply();
       received = true;
       BatteryWidget.refresh(ctx);
@@ -139,6 +153,10 @@ final class StandardBattery extends BluetoothGattCallback {
     BluetoothGatt old = gatt;
     gatt = null;
     queue.clear();
-    if (old != null) old.close();
+    if (old != null)
+      try {
+        old.close();
+      } catch (RuntimeException ignored) {
+      }
   }
 }

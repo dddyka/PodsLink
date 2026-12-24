@@ -1,0 +1,33 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+  <string name="appearance">外觀</string>
+  <string name="app_style">介面風格</string>
+  <string name="look_glass">雲端淺藍</string>
+  <string name="look_simple">經典簡約</string>
+  <string name="look_night">星夜藍</string>
+  <string name="look_peach">杏桃奶油</string>
+  <string name="preview_sample">小工具預覽 · 範例電量</string>
+  <string name="match_app">跟隨應用程式風格和顏色</string>
+  <string name="default_color">還原目前風格的預設顏色</string>
+  <string name="glass_opacity">玻璃不透明度</string>
+  <string name="app_glass_note">預設顯示淺藍雲朵。開啟後，支援模糊的手機也會透出少量桌布色彩。</string>
+  <string name="widget_glass_note">點選風格或顏色可單獨設定小工具。半透明面板會透出桌布。</string>
+  <string name="wallpaper_blur">顯示霧面桌布</string>
+  <string name="size_short">尺寸</string>
+  <string name="display_mode">顯示模式</string>
+  <string name="mode_automatic">跟隨系統</string>
+  <string name="mode_light">淺色</string>
+  <string name="mode_dark">深色</string>
+  <string name="mi_grant">設定桌面權限</string>
+  <string name="mi_hint">小米桌面若未顯示提示，可在「其他權限」允許「建立桌面捷徑」，返回後再新增。</string>
+  <string name="mi_wait">已要求新增，正在檢查桌面…</string>
+  <string name="mi_unconfirmed">桌面尚未確認。請先查看桌面，若沒有小工具，再檢查權限。</string>
+  <string name="pin_retry">重新新增</string>
+  <string name="pin_layout">桌面設定</string>
+  <string name="pin_layout_tip">檢查桌面配置是否鎖定，並為所選大小留出空間。</string>
+  <string name="pin_return">請先查看桌面。尚未新增時，點選「重新新增」。</string>
+  <string name="pin_failed">桌面未接受要求，請檢查桌面權限或配置。</string>
+  <string name="earbuds_known">已選擇耳機</string>
+  <string name="earbuds_empty">尚未選擇耳機</string>
+  <string name="pending_earbuds">等待耳機連線</string>
+</resources>

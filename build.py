@@ -22,7 +22,7 @@ def build():
     parser = argparse.ArgumentParser()
     parser.add_argument('--platform', type=Path, help='directory containing API 37 android.jar')
     parser.add_argument('--tools', type=Path, help='directory containing aapt2, zipalign, lib/d8.jar, lib/apksigner.jar')
-    parser.add_argument('--out', type=Path, default=ROOT/'build/PodsLink-0.5.4.apk')
+    parser.add_argument('--out', type=Path, default=ROOT/'build/PodsLink-0.7.1.apk')
     args = parser.parse_args()
     sdk = Path(os.environ.get('ANDROID_HOME', os.environ.get('ANDROID_SDK_ROOT', '.')))
     platform = args.platform or sdk / 'platforms/android-37.0'
@@ -35,7 +35,7 @@ def build():
         raise SystemExit('Unexpected AndroidHiddenApiBypass 6.2 hash. Check THIRD_PARTY.md.')
     output = args.out.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
-    key = Path(os.environ.get('PODSLINK_KEYSTORE', str(Path.home()/'.android/podslink-test.p12')))
+    key = Path(os.environ.get('PODSLINK_KEYSTORE', str(Path.home()/'.android/podslink-dual-test.p12')))
     key.parent.mkdir(parents=True, exist_ok=True)
     if not os.environ.get('PODSLINK_STORE_PASSWORD'):
         password = getpass.getpass('Local signing password (6+ characters): ')
@@ -60,17 +60,20 @@ def build():
         manifest.write(t/'manifest.xml', encoding='utf-8', xml_declaration=True)
         run(tools/'aapt2','compile','--dir',SRC/'res','-o',t/'res.zip')
         run(tools/'aapt2','link','-I',jar,'--manifest',t/'manifest.xml','--java',gen,'-A',SRC/'assets',
-            '--min-sdk-version','37','--target-sdk-version','37','--version-code','9','--version-name','0.5.4',
-            '--rename-manifest-package','cn.arycat.pods.android17','-o',t/'base.apk',t/'res.zip')
+            '--min-sdk-version','37','--target-sdk-version','37','--version-code','14','--version-name','0.7.1',
+            '--rename-manifest-package','cn.arycat.pods.android17.dual','-o',t/'base.apk',t/'res.zip')
         sources = sorted((SRC/'java').rglob('*.java')) + sorted(gen.rglob('*.java'))
         run('java','-m','jdk.compiler/com.sun.tools.javac.Main','-source','17','-target','17','-encoding','UTF-8',
             '-classpath',os.pathsep.join(map(str,[jar,compat])),'-d',classes,*sources)
         with zipfile.ZipFile(t/'program.jar','w') as z:
-            for f in classes.rglob('*.class'): z.write(f,f.relative_to(classes))
+            for f in sorted(classes.rglob('*.class')):
+                z.writestr(zipfile.ZipInfo(f.relative_to(classes).as_posix()), f.read_bytes())
         run('java','-cp',tools/'lib/d8.jar','com.android.tools.r8.D8','--release','--min-api','36',
             '--lib',jar,'--output',dex,t/'program.jar',compat)
         with zipfile.ZipFile(t/'base.apk','a') as z:
-            for f in sorted(dex.glob('*.dex')): z.write(f,f.name,compress_type=zipfile.ZIP_DEFLATED)
+            # Archive timestamps also affect the APK signature. Use the fixed ZIP epoch.
+            for f in sorted(dex.glob('*.dex')):
+                z.writestr(zipfile.ZipInfo(f.name), f.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
         run(tools/'zipalign','-f','4',t/'base.apk',t/'aligned.apk')
         signer = ['java','-jar',tools/'lib/apksigner.jar']
         run(*signer,'sign','--ks',key,'--ks-pass','env:PODSLINK_STORE_PASSWORD','--ks-key-alias','podslink',

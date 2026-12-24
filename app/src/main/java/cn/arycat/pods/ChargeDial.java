@@ -8,16 +8,18 @@ import android.view.View;
 /** Resolution-independent battery arc. Text alongside the drawing is accessible separately. */
 final class ChargeDial extends View {
   private final int part, ink, base;
+  private final MeterArt art;
   private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final Path path = new Path();
   private int level = -1;
   private boolean stale, charging;
 
-  ChargeDial(Context c, int part, int ink, int base) {
+  ChargeDial(Context c, int part, Appearance look) {
     super(c);
     this.part = part;
-    this.ink = ink;
-    this.base = base;
+    ink = look.heroText;
+    base = look.primary;
+    art = look.simple ? null : new MeterArt(look, part);
     setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     p.setStrokeCap(Paint.Cap.ROUND);
     p.setStrokeJoin(Paint.Join.ROUND);
@@ -56,6 +58,11 @@ final class ChargeDial extends View {
     float side = Math.min(getWidth(), getHeight());
     c.save();
     c.translate((getWidth() - side) / 2, (getHeight() - side) / 2);
+    if (art != null) {
+      art.draw(c, side, level, stale, charging);
+      c.restore();
+      return;
+    }
     c.scale(side / 68f, side / 68f);
     p.setStyle(Paint.Style.STROKE);
     p.setStrokeWidth(4);
